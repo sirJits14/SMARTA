@@ -109,10 +109,23 @@ export function PassRequestHistory({ requests, busy, onWithdraw }) {
   );
 }
 
+// The choosing view: the class list, or the notice that requests are switched off.
+export function PassRequestChoosing({ closed, ...list }) {
+  if (closed) return <p className="class-note" role="status">{S.passRequestClosed}</p>;
+  return <PassRequestList {...list} />;
+}
+
+// A failed send shows beside the Send button. Without that foot it joins the answer at the top,
+// except the "closed" refusal, which the closed view already says.
+export function answerErrorFor({ listShown, closed, error }) {
+  if (listShown) return '';
+  return closed && error === S.passRequestClosed ? '' : error;
+}
+
 // An adviser's temporary pass requests for one class: choose learners and send, or follow what was sent.
 // The caller keys it by class, so choices never carry over to another one.
 export default function PassRequestSheet({ sectionId, classLabel, onClose }) {
-  const { learners, requests, loading, error: loadError, refresh } = usePassRequests(sectionId);
+  const { learners, requests, closed, loading, error: loadError, refresh } = usePassRequests(sectionId);
   const [view, setView] = useState('choose'); // 'choose' | 'sent'
   const [picks, setPicks] = useState({});
   const [note, setNote] = useState('');
@@ -122,8 +135,8 @@ export default function PassRequestSheet({ sectionId, classLabel, onClose }) {
   const [once] = useState(createOneAtATime);
   const answerBox = useRef(null);
   const choosing = view === 'choose';
-  // A failed send shows beside the Send button. Without that foot (Sent requests, or no list) it joins the answer.
-  const answerError = choosing && learners ? '' : error;
+  const listShown = choosing && Boolean(learners) && !closed;
+  const answerError = answerErrorFor({ listShown, closed: choosing && closed, error });
   useEffect(() => { if (learners) setPicks((current) => prunePicks(current, learners)); }, [learners]);
   // Send is at the foot of a long list and Withdraw far down a long history, so the answer at the top is brought into view.
   useEffect(() => { if (answer || answerError) answerBox.current?.scrollIntoView?.({ block: 'nearest' }); }, [answer, answerError]);
@@ -158,7 +171,7 @@ export default function PassRequestSheet({ sectionId, classLabel, onClose }) {
   const show = (next) => { setView(next); setError(''); setAnswer(null); };
 
   return (
-    <Sheet title={S.passRequestTitle} hint={choosing ? `${classLabel} · ${S.passRequestHint}` : classLabel} busy={busy} onClose={onClose}>
+    <Sheet title={S.passRequestTitle} hint={choosing && !closed ? `${classLabel} · ${S.passRequestHint}` : classLabel} busy={busy} onClose={onClose}>
       <div className="class-session-switch pass-switch" role="group" aria-label={S.passRequestTitle}>
         <button type="button" aria-pressed={choosing} disabled={busy} onClick={() => show('choose')}>{S.passRequestChoose}</button>
         <button type="button" aria-pressed={!choosing} disabled={busy} onClick={() => show('sent')}>{S.passRequestHistory}</button>
@@ -169,11 +182,11 @@ export default function PassRequestSheet({ sectionId, classLabel, onClose }) {
       {loadError && <Banner tone="danger" action={<Btn variant="ghost" onClick={refresh}>{S.passRequestRetry}</Btn>}>{loadError}</Banner>}
       {!learners && loading && <Spinner label={S.loading} />}
       {choosing && learners && (
-        <PassRequestList learners={learners} picks={picks} note={note} busy={busy} loading={loading} error={error}
+        <PassRequestChoosing closed={closed} learners={learners} picks={picks} note={note} busy={busy} loading={loading} error={error}
           onToggle={toggle} onChoose={choose} onNote={setNote} onSend={send} onClose={onClose} />
       )}
       {!choosing && requests && <PassRequestHistory requests={requests} busy={busy} onWithdraw={withdraw} />}
-      {!(choosing && learners) && <Btn variant="ghost" disabled={busy} onClick={onClose} style={{ width: '100%', marginTop: 10 }}>{S.requestsClose}</Btn>}
+      {!listShown && <Btn variant="ghost" disabled={busy} onClick={onClose} style={{ width: '100%', marginTop: 10 }}>{S.requestsClose}</Btn>}
     </Sheet>
   );
 }

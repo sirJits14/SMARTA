@@ -61,10 +61,14 @@ export function sendOutcome({ created, skipped }, learners) {
 
 // A loaded list belongs to one class: another class (or a disabled one) gets nothing from it.
 export function passListFor(state, sectionId, active) {
-  if (!active || state.sectionId !== sectionId) return { learners: null, requests: null, loading: active, error: '' };
-  const { learners, requests, loading, error } = state;
-  return { learners, requests, loading, error };
+  if (!active || state.sectionId !== sectionId) return { learners: null, requests: null, closed: false, loading: active, error: '' };
+  const { learners, requests, closed, loading, error } = state;
+  return { learners, requests, closed: closed === true, loading, error };
 }
+
+// The state for a class list that just arrived. Only an explicit "not open" closes requests.
+export const loadedList = (sectionId, data) => ({ sectionId, learners: data.learners, requests: data.requests,
+  closed: data.requestsOpen === false, loading: false, error: '' });
 
 // One send or withdraw at a time. The list is refreshed after every attempt, because a send can fail
 // partway and leave some requests created. Resolves to null when another attempt is still running.

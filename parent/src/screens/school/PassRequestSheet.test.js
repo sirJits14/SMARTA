@@ -2,7 +2,8 @@ import { describe, expect, it, vi } from 'vitest';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import S from '../../strings.js';
-import { PassRequestAnswer, PassRequestList, PassRequestHistory } from './PassRequestSheet.jsx';
+import { PassRequestAnswer, PassRequestChoosing, PassRequestList, PassRequestHistory, answerErrorFor } from './PassRequestSheet.jsx';
+import { PASS_REQUESTS_CLOSED } from '../../../../shared/tempPassRequests.js';
 
 vi.mock('../../firebase.js', () => ({ app: {}, db: {}, auth: { currentUser: null }, callable: () => async () => ({ data: {} }) }));
 
@@ -155,5 +156,33 @@ describe('PassRequestHistory', () => {
   });
   it('says when there is nothing yet', () => {
     expect(history({ requests: [] })).toContain(S.passRequestEmpty);
+  });
+});
+
+describe('requests switched off', () => {
+  const choosing = (props) => renderToStaticMarkup(createElement(PassRequestChoosing, {
+    learners, picks: { S1: '' }, note: '', busy: false, loading: false, error: '', onToggle() {}, onChoose() {}, onNote() {}, onSend() {}, onClose() {}, ...props,
+  }));
+  it('uses the same words as the server', () => {
+    expect(S.passRequestClosed).toBe(PASS_REQUESTS_CLOSED);
+  });
+  it('shows the closed message in place of the learners, the note and Send', () => {
+    const html = choosing({ closed: true });
+    expect(html).toContain(S.passRequestClosed);
+    expect(html).toContain('role="status"');
+    for (const gone of ['<input', '<textarea', '<button', 'ABAD, BEN']) expect(html).not.toContain(gone);
+  });
+  it('shows the class list when requests are open', () => {
+    const html = choosing({ closed: false });
+    expect(html).toContain('ABAD, BEN');
+    expect(html).toContain(S.passRequestSend);
+    expect(html).not.toContain(S.passRequestClosed);
+  });
+  it('does not repeat the closed refusal above the closed message, but shows any other failure', () => {
+    expect(answerErrorFor({ listShown: false, closed: true, error: S.passRequestClosed })).toBe('');
+    expect(answerErrorFor({ listShown: false, closed: true, error: 'No connection.' })).toBe('No connection.');
+    expect(answerErrorFor({ listShown: false, closed: false, error: 'No connection.' })).toBe('No connection.');
+    // With the list on screen the error sits beside Send instead.
+    expect(answerErrorFor({ listShown: true, closed: false, error: 'No connection.' })).toBe('');
   });
 });
