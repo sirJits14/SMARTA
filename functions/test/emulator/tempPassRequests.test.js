@@ -495,6 +495,63 @@ describe('requests that can no longer be met (9)', () => {
   });
 });
 
+describe('requests switched off', () => {
+  const CLOSED = 'Temporary pass requests are closed for now.';
+  const refused = { code: 'failed-precondition', message: CLOSED };
+  const turn = (enabled) => db().doc('settings/app').update({ passRequestsEnabled: enabled });
+
+  it('refuses a new request, files nothing and does not use up the rate limit', async () => {
+    await turn(false);
+    await expect(ask([item('S1')])).rejects.toMatchObject(refused);
+    expect(await all()).toEqual([]);
+    expect(await audits()).toEqual([]);
+    expect(await read('rate_limits/adv')).toBeUndefined();
+  });
+  it('accepts requests again when switched back on', async () => {
+    await turn(false);
+    await turn(true);
+    expect((await ask([item('S1')])).created).toHaveLength(1);
+  });
+  it('stops the remaining learners when switched off during a call, keeping those already filed', async () => {
+    const real = db();
+    // Switches off right after the first learner's filing commits.
+    const switching = new Proxy(real, { get(target, key) {
+      if (key === 'runTransaction') {
+        return async (work) => {
+          const result = await target.runTransaction(work);
+          if (result?.requestId) await turn(false);
+          return result;
+        };
+      }
+      const value = target[key];
+      return typeof value === 'function' ? value.bind(target) : value;
+    } });
+    await expect(requestTempPasses({ ...school('adv'), db: switching }, { sectionId: 'SEC1', items: [item('S1'), item('S3')] }))
+      .rejects.toMatchObject(refused);
+    expect((await pending()).map((r) => r.studentId)).toEqual(['S1']);
+  });
+  it('tells the adviser whether requests are open', async () => {
+    const open = async () => (await getTempPassRequests(school('adv'), { sectionId: 'SEC1' })).requestsOpen;
+    expect(await open()).toBe(true);
+    await turn(false);
+    expect(await open()).toBe(false);
+    await turn(true);
+    expect(await open()).toBe(true);
+  });
+  it('still lets waiting requests be withdrawn, prepared, printed and declined', async () => {
+    const a = await filed('S1');
+    const b = await filed('S3');
+    const c = await filed('S2', 'new', 'adv2');
+    await turn(false);
+    await expect(withdrawTempPassRequest(school('adv'), { requestId: b })).resolves.toEqual({ ok: true });
+    expect((await fulfil([a])).issued).toHaveLength(1);
+    await expect(markPrinted([a])).resolves.toEqual({ printed: 1 });
+    await expect(decline(c)).resolves.toEqual({ ok: true });
+    expect((await list()).requests).toEqual([]);
+    expect((await issueDirect(['S3'])).issued).toHaveLength(1);
+  });
+});
+
 describe('callable wrappers', () => {
   const call = (uid, email, data, verified = true) => ({ app: { appId: 'local-test' }, auth: { uid, token: {
     email, email_verified: verified, auth_time: Math.floor(Date.now() / 1000) + 5, firebase: { sign_in_provider: 'password' },
