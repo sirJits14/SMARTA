@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { passRequestBlocker, reasonError, isActivePassFor, cleanPassText, readyNotice, declinedNotice, canPrintGrade,
-  MAX_PENDING_PASS_REQUESTS, PASS_NOTE_MAX } from './tempPassRequests.js';
+  MAX_PENDING_PASS_REQUESTS, PASS_NOTE_MAX, passRequestsOpen, PASS_REQUESTS_CLOSED } from './tempPassRequests.js';
 
 const year = '2026-2027';
 const student = { lrn: '100000000001', status: 'active' };
@@ -62,5 +62,17 @@ describe('text and notices', () => {
     expect(canPrintGrade({ role: 'glc', gradeLevel: 8 }, 9)).toBe(false);
     expect(canPrintGrade({ role: 'jhs_coord' }, 8)).toBe(false);
     expect(MAX_PENDING_PASS_REQUESTS).toBe(40);
+  });
+});
+
+describe('the adviser request switch', () => {
+  it('is off only when passRequestsEnabled is exactly false', () => {
+    expect(passRequestsOpen({ passRequestsEnabled: false })).toBe(false);
+    for (const settings of [undefined, null, {}, { passRequestsEnabled: true }, { passRequestsEnabled: 'false' }, { passRequestsEnabled: 0 }]) {
+      expect(passRequestsOpen(settings), JSON.stringify(settings)).toBe(true);
+    }
+  });
+  it('has one closed message', () => {
+    expect(PASS_REQUESTS_CLOSED).toBe('Temporary pass requests are closed for now.');
   });
 });

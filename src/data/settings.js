@@ -14,3 +14,7 @@ const shape = (f) => ({
 });
 
 export const updateSettings = (f) => setDoc(doc(db, 'settings', 'app'), shape(f), { merge: true });
+
+// Whether class advisers can send new temporary pass requests. Administrators change it on the
+// Requests tab; only this field is written.
+export const setPassRequestsEnabled = (enabled) => setDoc(doc(db, 'settings', 'app'), { passRequestsEnabled: enabled === true }, { merge: true });

@@ -10,6 +10,7 @@ import { passSectionLine, previewKey } from '../../lib/tempPass.js';
 import { S, T } from '../../styles.js';
 import { usePassPrinting } from './usePassPrinting.js';
 import { NotPreparedList, PrintButtons, PrintMessages } from './PassPrintParts.jsx';
+import RequestSwitch from './RequestSwitch.jsx';
 
 // Adviser requests for temporary passes (spec 2026-11-27 requests): administrators, grade level
 // coordinators (own grade) and logistic operators prepare, print and mark them, or decline them.
@@ -172,6 +173,7 @@ export default function PassRequestsTab({ me, schoolYear, sections, enrollments,
     <>
       <div className="id-cards-controls" style={{ fontFamily: T.body, color: T.ink }}>
         <Card style={{ padding: 20, marginBottom: 16 }}>
+          <RequestSwitch me={me} settings={settingsResource.data} loading={settingsResource.loading} error={settingsResource.error} />
           <PrintMessages printing={printing} admin={admin} principalMissing={principalMissing} />
           {declined && <p role="status" style={{ margin: '0 0 8px', fontSize: 13 }}>{declined}</p>}
           <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between' }}>

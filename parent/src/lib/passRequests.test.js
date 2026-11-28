@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import S from '../strings.js';
-import { blockerText, createOneAtATime, passItems, passListFor, prunePicks, sendOutcome, skipText, unchosenCount } from './passRequests.js';
+import { blockerText, createOneAtATime, loadedList, passItems, passListFor, prunePicks, sendOutcome, skipText, unchosenCount } from './passRequests.js';
 
 const learner = (studentId, extra = {}) => ({ studentId, displayName: `NAME ${studentId}`, hasPhoto: true, hasActivePass: false, blocker: null, ...extra });
 
@@ -94,13 +94,27 @@ describe('sendOutcome', () => {
 });
 
 describe('passListFor', () => {
-  const state = { sectionId: 'sec-1', learners: [learner('A')], requests: [], loading: false, error: '' };
+  const state = { sectionId: 'sec-1', learners: [learner('A')], requests: [], closed: false, loading: false, error: '' };
   it('hands out the list only for the class it was loaded for', () => {
-    expect(passListFor(state, 'sec-1', true)).toEqual({ learners: state.learners, requests: [], loading: false, error: '' });
-    expect(passListFor(state, 'sec-2', true)).toEqual({ learners: null, requests: null, loading: true, error: '' });
+    expect(passListFor(state, 'sec-1', true)).toEqual({ learners: state.learners, requests: [], closed: false, loading: false, error: '' });
+    expect(passListFor(state, 'sec-2', true)).toEqual({ learners: null, requests: null, closed: false, loading: true, error: '' });
   });
   it('hands out nothing while disabled', () => {
-    expect(passListFor(state, 'sec-1', false)).toEqual({ learners: null, requests: null, loading: false, error: '' });
+    expect(passListFor({ ...state, closed: true }, 'sec-1', false)).toEqual({ learners: null, requests: null, closed: false, loading: false, error: '' });
+  });
+  it('keeps the closed state with its class', () => {
+    expect(passListFor({ ...state, closed: true }, 'sec-1', true).closed).toBe(true);
+    expect(passListFor({ ...state, closed: true }, 'sec-2', true).closed).toBe(false);
+  });
+});
+
+describe('loadedList', () => {
+  const data = { learners: [learner('A')], requests: [] };
+  it('is closed only when the server says requests are not open', () => {
+    expect(loadedList('sec-1', { ...data, requestsOpen: false })).toEqual({ sectionId: 'sec-1', ...data, closed: true, loading: false, error: '' });
+    expect(loadedList('sec-1', { ...data, requestsOpen: true }).closed).toBe(false);
+    // An older server does not send the field.
+    expect(loadedList('sec-1', data).closed).toBe(false);
   });
 });
 

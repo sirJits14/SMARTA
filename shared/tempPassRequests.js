@@ -9,6 +9,11 @@ export const MAX_PENDING_PASS_REQUESTS = 40;
 export const PASS_NOTE_MAX = 500;
 export const DECLINE_REASON_MAX = 300;
 
+// Administrators switch new adviser requests off in SIMS (settings/app.passRequestsEnabled).
+// Only an explicit false is off, so a project that never set it keeps accepting requests.
+export const passRequestsOpen = (settings) => settings?.passRequestsEnabled !== false;
+export const PASS_REQUESTS_CLOSED = 'Temporary pass requests are closed for now.';
+
 // True only for this school year's active pass for the learner's current LRN.
 export const isActivePassFor = (pass, student, schoolYear) =>
   pass?.status === 'active' && pass.schoolYear === schoolYear && pass.lrn === student?.lrn;

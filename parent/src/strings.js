@@ -428,6 +428,7 @@ const S = {
   passRequestPreparing: 'Being printed',
   passRequestEmpty: 'No temporary pass requests yet.',
   passRequestRetry: 'Try again',
+  passRequestClosed: 'Temporary pass requests are closed for now.',
   passBlockedOfficial: 'Has an official ID',
   passBlockedRequested: 'Request already waiting',
   passBlockedNoLrn: 'No LRN on record',
