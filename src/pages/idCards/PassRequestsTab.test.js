@@ -98,6 +98,19 @@ describe('pass requests tab', () => {
   it('keeps every control out of the printed page', () => {
     expect(render({ role: 'logistic' })).toMatch(/^<div class="[^"]*id-cards-controls/);
   });
+
+  it('shows the adviser request switch above the filters, with the button for administrators only', () => {
+    fixture.settings = { principalName: 'Paul O. Orong', principalTitle: 'Secondary Principal IV', passRequestsEnabled: false };
+    const html = render({ role: 'admin' });
+    expect(html).toContain('>Adviser requests: Off<');
+    expect(html).toContain('>Enable requests</button>');
+    expect(html.indexOf('Adviser requests: Off')).toBeLessThan(html.indexOf('aria-label="Show requests"'));
+    // The waiting list stays usable while requests are off.
+    expect(row(html, 'ABAD, ANA')).toContain('>Decline<');
+    const logistic = render({ role: 'logistic' });
+    expect(logistic).toContain('>Adviser requests: Off<');
+    expect(logistic).not.toContain('Enable requests');
+  });
 });
 
 describe('requestTargets', () => {
