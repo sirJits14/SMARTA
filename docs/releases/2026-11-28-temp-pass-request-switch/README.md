@@ -8,7 +8,7 @@ Base everything on **production, not `master`**: see
 request #110, not yet merged into `master`, on branch `claude/temp-pass-requests-record`). Check for
 newer releases (including ones without a record) before each step. No rules, indexes or kiosk change.
 
-The prepared kit of that release (the "kit") is local and git-ignored, at
+The prepared kit of that release (the "kit", `<kit>` in commands) is local and git-ignored, at
 `.claude/worktrees/temp-student-id-pass-97a900/.superpowers/releases/temp-pass-requests/`
 (path from the repository root).
 
@@ -17,27 +17,40 @@ The prepared kit of that release (the "kit") is local and git-ignored, at
 > No Parent App deploy from `master` is needed before step 1: an older function simply never reports
 > "closed". Publish SIMS last, so the button never appears before the server obeys it.
 
+Below, `<new>` is a new release folder, `.superpowers/releases/<name>`, in a clean checkout of the
+merged `master` that contains this feature. Run commands from that checkout's root; it needs the
+root `node_modules` (for `firebase-tools` and `vite`).
+
 ### 1. Functions, by name only (never bare `--only functions`)
 
-- [ ] Prepare a new backend tree as in the 2026-11-28 record (school-family `prepareBackend.mjs`,
-      then the kit's `functions/apply-pass-check.mjs` for the scan tests). Its `shared/` must contain
-      `tempPassRequests.js`. Its `backend/functions/node_modules` is a junction to the main checkout's
-      `functions/node_modules`; remove it with `.Delete()` before deleting any folder around it.
-- [ ] On the prepared tree, run the unit suite (`npm test`) and the emulator suite
+- [ ] Note the checkout's revision, then prepare the backend tree (it copies that checkout's
+      `functions/` and `shared/`; the output folder must not exist yet, and without the argument it is
+      `.superpowers/releases/school-family/backend`):
+      `node docs/releases/2026-10-18-school-family/prepareBackend.mjs <new>/functions/backend`
+- [ ] Copy the kit's `functions/apply-pass-check.mjs` and `functions/firebase.json` into
+      `<new>/functions/`, beside `backend/`. Run that copy (needed for the scan tests):
+      `node <new>/functions/apply-pass-check.mjs`. It patches the tree beside itself, so the kit's own
+      script aborts on the kit's already patched tree.
+- [ ] Create the `node_modules` junction, which the preparer does not (PowerShell):
+      `New-Item -ItemType Junction -Path "<new>\functions\backend\functions\node_modules" -Target "<main checkout>\functions\node_modules"`.
+      Remove it with `.Delete()` before deleting any folder around it.
+- [ ] Check that `<new>/functions/backend/shared/tempPassRequests.js` exports `passRequestsOpen` (the
+      file itself was already there at `191e348`, the last release).
+- [ ] In `<new>/functions/backend/functions`, run the unit suite (`npm test`) and the emulator suite
       (`npm run test:emulator` under the `auth` and `firestore` emulators, project `demo-bnhs`).
 - [ ] Compare the live source of both functions with the prepared tree; stop if the difference is
       more than this feature.
 - [ ] Write down the current revisions for rollback. The 2026-11-28 record has
       `requesttemppassesfn-00001-qen` and `gettemppassrequestsfn-00001-leg`, with 88 functions live.
-- [ ] Read-only pre-check, modelled on the record's `check-live.cjs` (adapt a copy in the new release
-      folder under `.superpowers/releases/`; it loads `firebase-tools` from three levels up): both
-      functions are at the written revisions and the function count is as expected.
+- [ ] Read-only pre-check, modelled on the record's `check-live.cjs` (adapt a copy as
+      `<new>/check-live.cjs`; it loads `firebase-tools` from three levels up): both functions are at
+      the written revisions and the function count is as expected.
 - [ ] In the deploy shell set `NODE_OPTIONS=--dns-result-order=ipv4first` and
       `FUNCTIONS_DISCOVERY_TIMEOUT=120`.
-- [ ] Create a temporary `.env` in the prepared `backend/functions` folder containing
+- [ ] Create a temporary `.env` in `<new>/functions/backend/functions` containing
       `PORTAL_URL=https://bnhs-parent.web.app` (ASCII). Remove it afterwards, even if the deploy fails.
-- [ ] Deploy `requestTempPassesFn` and `getTempPassRequestsFn` with the prepared `firebase.json`
-      (`--project bnhs-sims --only functions:requestTempPassesFn,functions:getTempPassRequestsFn`).
+- [ ] Deploy. Never drop `--config`: without it the root `functions/` source is deployed.
+      `npx firebase deploy --config <new>/functions/firebase.json --project bnhs-sims --only functions:requestTempPassesFn,functions:getTempPassRequestsFn`
       Answer **N** to any question about deleting functions.
 - [ ] Read-only post-check: both are `ACTIVE` on new revisions and the function count is unchanged.
 
@@ -52,20 +65,25 @@ The prepared kit of that release (the "kit") is local and git-ignored, at
       differs and find the newer release.
 - [ ] Never publish a root build. The live tree is
       `.claude/worktrees/temp-student-id-pass-97a900/.superpowers/releases/temp-pass-requests/sims/tree/sims/`
-      (inside that worktree, not at the repository root). Port onto a copy of it, as the record's
-      `port-sims.mjs` did with its base: `src/data/settings.js`, `src/pages/idCards/RequestSwitch.jsx`
-      (new), `src/pages/idCards/PassRequestsTab.jsx`, `shared/tempPassRequests.js` and their tests.
-      Copy a file only if the tree's copy equals the release source it came from; otherwise hand-port.
-- [ ] In the ported tree run `npm test`, then build into `dist-tree/`. The live tree has no `.env`:
-      give the build the `VITE_FIREBASE_*` values (it stops without them) and
-      `VITE_RECAPTCHA_SITE_KEY` (it does not stop without it). Never print them.
+      (inside that worktree, not at the repository root). Copy the kit's `sims/tree/`, with its
+      `.firebaserc`, to `<new>/sims/tree/`, leaving out `node_modules`, `dist` and `dist-tree`, so
+      old output cannot be published and still pass the byte check.
+- [ ] Port onto the copy, as the record's `port-sims.mjs` did with its base: `src/data/settings.js`,
+      `src/pages/idCards/RequestSwitch.jsx` (new), `src/pages/idCards/PassRequestsTab.jsx`,
+      `shared/tempPassRequests.js` and their tests. Copy a file only if the tree's copy equals the
+      release source it came from; otherwise hand-port.
+- [ ] In `<new>/sims/tree/sims`, run `npm test`, then `npx vite build --outDir dist-tree`
+      (`npm run build` writes `dist/`). The tree has no `.env`: give the build the `VITE_FIREBASE_*`
+      values (it stops without them) and `VITE_RECAPTCHA_SITE_KEY` (it does not stop without it).
+      Never print them.
 - [ ] Check the bundle has the reCAPTCHA site key and no emulator addresses.
-- [ ] Publish `hosting:sims` with a hosting config laid out like the kit's: `sims/firebase.json`
-      (target `sims`, serves `tree/sims/dist-tree`) with `sims/.firebaserc` beside it, or the deploy
-      stops. `tree/sims/firebase.json` serves `dist` instead; the last release did not publish with it.
-      Keep `Permissions-Policy: camera=(self)`.
+- [ ] Copy the kit's `sims/firebase.json` and `sims/.firebaserc` into `<new>/sims/`. The first serves
+      `tree/sims/dist-tree` as target `sims`; the second, beside it, defines that target. Keep
+      `Permissions-Policy: camera=(self)`.
+- [ ] Publish. Never drop `--config`: without it the root `dist` is served.
+      `npx firebase deploy --config <new>/sims/firebase.json --project bnhs-sims --only hosting:sims`
 - [ ] Byte-check the live site against the build with the kit's `verify-hosting.mjs`:
-      `node verify-hosting.mjs <dist-tree> https://bnhs-sims.web.app --json <result.json>`.
+      `node <kit>/verify-hosting.mjs <new>/sims/tree/sims/dist-tree https://bnhs-sims.web.app --json <new>/sims-live-verification.json`
 
 ## Rollback
 
