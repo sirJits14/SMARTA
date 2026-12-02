@@ -18,6 +18,14 @@ describe('signInErrorMessage', () => {
     expect(signInErrorMessage({ code: 'auth/firebase-app-check-token-is-invalid.' })).toBe(M.appCheck);
     expect(signInErrorMessage({ code: 'auth/firebase-app-check-token-is-invalid' })).toBe(M.appCheck);
   });
+  it('names reCAPTCHA, the likely blockers and a way out in the App Check message', () => {
+    expect(M.appCheck).toMatch(/reCAPTCHA/);
+    expect(M.appCheck).toMatch(/google\.com\/recaptcha/);
+    expect(M.appCheck).toMatch(/ad-blocker/);
+    expect(M.appCheck).toMatch(/Brave Shields/);
+    expect(M.appCheck).toMatch(/private window/);
+    expect(M.appCheck).toMatch(/password wasn't checked/);
+  });
   it('explains rate limiting and network failures', () => {
     expect(signInErrorMessage({ code: 'auth/too-many-requests' })).toBe(M.tooMany);
     expect(signInErrorMessage({ code: 'auth/network-request-failed' })).toBe(M.network);

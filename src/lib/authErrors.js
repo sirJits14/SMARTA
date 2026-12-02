@@ -8,7 +8,7 @@ export const AUTH_MESSAGES = {
   invalidEmail: 'Enter a valid email address.',
   tooMany: 'Too many sign-in attempts. Wait a few minutes, then try again.',
   network: "Can't reach the server. Check your internet connection and try again.",
-  appCheck: "This browser didn't pass the site's security check. Turn off ad-blockers or Brave Shields for this site, or try Chrome or Edge.",
+  appCheck: "Sign-in was blocked because this browser couldn't complete Google's reCAPTCHA security check, so your password wasn't checked. An ad-blocker, privacy extension, Brave Shields or a network filter is likely blocking google.com/recaptcha. Pause it for this site, or try a private window in Chrome or Edge.",
   failed: "Sign-in didn't work. Try again in a moment.",
 };
 
