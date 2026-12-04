@@ -18,6 +18,7 @@ import { formatScanTime, localDate } from '../../../../shared/dates.js';
 import './ClassTab.css';
 
 const RemoveLearnerSheet = lazy(() => import('./RemoveLearnerSheet.jsx'));
+const NewSlipSheet = lazy(() => import('./NewSlipSheet.jsx'));
 
 // Same scan line as the guardian's History.
 function eventMeta(ev) {
@@ -76,6 +77,7 @@ export default function LearnerHistory({ sectionId, studentId, navigate }) {
   const requests = useLearnerRequests(sectionId);
   const removal = requests.requests ? removalFor(requests.requests, studentId) : null;
   const [removeOpen, setRemoveOpen] = useState(false);
+  const [slipOpen, setSlipOpen] = useState(false);
   const [requestBusy, setRequestBusy] = useState(false);
   const [requestError, setRequestError] = useState('');
   const requestLock = useRef(false);
@@ -92,6 +94,7 @@ export default function LearnerHistory({ sectionId, studentId, navigate }) {
   };
   const withdrawRemoval = () => runRequest(() => callable('withdrawLearnerRequestFn')({ requestId: removal.id }));
   useEffect(() => { import('./RemoveLearnerSheet.jsx').catch(() => {}); }, []);
+  useEffect(() => { import('./NewSlipSheet.jsx').catch(() => {}); }, []);
 
   const loadOlder = () => { keepFromBottom.current = document.documentElement.scrollHeight - window.scrollY; load(cursor); };
   useLayoutEffect(() => {
@@ -149,10 +152,18 @@ export default function LearnerHistory({ sectionId, studentId, navigate }) {
                 {requestError && !removeOpen && <span className="learner-field-error" role="alert">{requestError}</span>}
               </div>
             )}
+            <div className="learner-actions">
+              <button type="button" className="class-link" onClick={() => setSlipOpen(true)}>{S.newSlipButton}</button>
+            </div>
           </div>}
       {removeOpen && learner && (
         <Suspense fallback={null}>
           <RemoveLearnerSheet displayName={learner.displayName} busy={requestBusy} error={requestError} onSubmit={sendRemoval} onClose={() => setRemoveOpen(false)} />
+        </Suspense>
+      )}
+      {slipOpen && learner && (
+        <Suspense fallback={null}>
+          <NewSlipSheet studentId={studentId} displayName={learner.displayName} onClose={() => setSlipOpen(false)} />
         </Suspense>
       )}
     </>
