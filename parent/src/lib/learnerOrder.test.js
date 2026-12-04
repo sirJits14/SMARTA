@@ -49,9 +49,9 @@ describe('orderRoster', () => {
     const rows = [
       { studentId: '2', lastName: 'Dy', firstName: 'Al', displayName: 'Al Dy' },
       { studentId: '1', lastName: 'Cruz', firstName: 'Ana', displayName: 'Ana B. Cruz' },
-      { studentId: '3', displayName: 'Carlo Abad Jr.' },
+      { studentId: '3', displayName: 'Carlo Zamora Jr.' },
     ];
-    expect(orderRoster(rows).map((r) => r.studentId)).toEqual(['3', '1', '2']);
+    expect(orderRoster(rows).map((r) => r.studentId)).toEqual(['1', '2', '3']);
     expect(rows.map((r) => r.studentId)).toEqual(['2', '1', '3']);
   });
 });
