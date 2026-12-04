@@ -32,7 +32,7 @@ import {
   requestTempPasses, withdrawTempPassRequest, getTempPassRequests, listTempPassRequests, fulfilTempPassRequests, markTempPassRequestsPrinted,
   declineTempPassRequest,
 } from './src/handlers/tempPassRequests.js';
-import { requestQrReprints, withdrawQrReprint, getQrReprintRequests, listQrReprintRequests, approveQrReprint, declineQrReprint } from './src/handlers/qrReprints.js';
+import { requestQrReprints, withdrawQrReprint, getQrReprintRequests, listQrReprintRequests, approveQrReprint, declineQrReprint, closePrintedQrReprints } from './src/handlers/qrReprints.js';
 
 setGlobalOptions({ region: 'asia-southeast1', minInstances: 0, maxInstances: 10, memory: '256MiB' });
 
@@ -170,11 +170,14 @@ export const getQrReprintRequestsFn = schoolCall(getQrReprintRequests);
 export const listQrReprintRequestsFn = adminCall(listQrReprintRequests);
 export const approveQrReprintFn = adminCall(approveQrReprint);
 export const declineQrReprintFn = adminCall(declineQrReprint);
-// The pass is settled first, so a Storage failure only leaves the photo delete to retry.
+// The pass is settled first, then printed QR requests, so a Storage failure only leaves the photo delete to retry.
 export const onStudentWritten = onDocumentWritten({ document: 'students/{studentId}', retry: true }, async (event) => {
   const { studentId } = event.params;
   await reconcileTempPass(db, studentId);
   const before = event.data?.before?.data();
+  const after = event.data?.after?.data();
+  // A newly printed official card closes approved QR reprint requests (spec 2026-12-04).
+  await closePrintedQrReprints(db, studentId, before, after);
   if (before?.photo && !event.data?.after?.exists) await deletePhotoFile(bucket(), studentId);
 });
 export const onEnrollmentWritten = onDocumentWritten({ document: 'enrollments/{id}', retry: true }, async (event) => {

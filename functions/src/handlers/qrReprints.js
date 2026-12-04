@@ -260,3 +260,29 @@ export async function declineQrReprint(deps, input) {
     return { ok: true };
   });
 }
+
+// ---- Printing (onStudentWritten): SIMS writes students/{id}.idCard.printedAt when a card prints, from the
+// Saved batch or By section. A new print for the current LRN closes the learner's approved requests. ----
+
+const printedMillis = (student) => millis(student?.idCard?.printedAt);
+
+export async function closePrintedQrReprints(db, studentId, before, after) {
+  const printed = printedMillis(after);
+  if (printed === null || printed === printedMillis(before) || after.idCard.lrn !== after.lrn) return 0;
+  const approved = await requestsOf(db).where('studentId', '==', studentId).where('status', '==', 'approved').get();
+  let closed = 0;
+  for (const doc of approved.docs) {
+    const done = await db.runTransaction(async (tx) => {
+      const [request, settings] = await Promise.all([tx.get(doc.ref), tx.get(db.doc('settings/app'))]);
+      const r = request.data();
+      // A retried trigger finds it printed already and sends nothing twice.
+      if (r?.status !== 'approved') return false;
+      tx.update(doc.ref, { status: 'printed', open: false, printedBy: after.idCard.printedBy || '', decidedAt: FieldValue.serverTimestamp() });
+      notify(db, tx, r, doc.id, 'printed', qrReadyNotice({ name: r.displayName || '', place: settings.data()?.passPickupPlace }));
+      audit(db, tx, 'system', 'system', 'qrReprint.printed', doc.id, { studentId, sectionId: r.sectionId, gradeLevel: r.gradeLevel });
+      return true;
+    });
+    if (done) closed += 1;
+  }
+  return closed;
+}

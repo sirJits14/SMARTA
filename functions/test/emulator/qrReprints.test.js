@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { Timestamp } from 'firebase-admin/firestore';
 import { db, clearAll, seedSchool } from './helpers.js';
-import { requestQrReprints, withdrawQrReprint, getQrReprintRequests, listQrReprintRequests, approveQrReprint, declineQrReprint } from '../../src/handlers/qrReprints.js';
+import { requestQrReprints, withdrawQrReprint, getQrReprintRequests, listQrReprintRequests, approveQrReprint, declineQrReprint, closePrintedQrReprints } from '../../src/handlers/qrReprints.js';
 import { inboxRef } from '../../src/handlers/schoolAccess.js';
 import { requestQrReprintsFn, withdrawQrReprintFn, getQrReprintRequestsFn } from '../../index.js';
 
@@ -153,5 +153,34 @@ describe('declineQrReprint', () => {
     await expect(declineQrReprint(admin(), { requestId: id, reason: ' ' })).rejects.toMatchObject({ code: 'invalid-argument' });
     await withdrawQrReprint(school(), { requestId: id });
     await expect(declineQrReprint(admin(), { requestId: id, reason: 'Late' })).rejects.toMatchObject({ code: 'failed-precondition' });
+  });
+});
+
+describe('closePrintedQrReprints', () => {
+  const printedAt = (ms) => ({ printedAt: Timestamp.fromMillis(ms), printedBy: 'admin@x.test', lrn: '100000000001' });
+  const student = async () => (await db().doc('students/S1').get()).data();
+  it('marks the approved request printed and tells the adviser where to pick it up', async () => {
+    const id = await filed();
+    await approveQrReprint(admin(), { requestId: id });
+    const before = await student();
+    const after = { ...before, idCard: printedAt(5000) };
+    expect(await closePrintedQrReprints(db(), 'S1', before, after)).toBe(1);
+    expect(await request(id)).toMatchObject({ status: 'printed', open: false, printedBy: 'admin@x.test', decidedAt: expect.any(Timestamp) });
+    expect(await inbox('adv', id)).toMatchObject({ type: 'qr_reprint_request', status: 'printed', title: 'QR card ready',
+      body: 'QR card for Ana B. Cruz is ready for pick-up at the Guidance Office.' });
+  });
+  it('does nothing when printedAt did not change, or the card is for an old LRN', async () => {
+    const id = await filed();
+    await approveQrReprint(admin(), { requestId: id });
+    const before = await student();
+    expect(await closePrintedQrReprints(db(), 'S1', before, { ...before, firstName: 'Anna' })).toBe(0);
+    expect(await closePrintedQrReprints(db(), 'S1', before, { ...before, idCard: { ...printedAt(6000), lrn: 'old' } })).toBe(0);
+    expect((await request(id)).status).toBe('approved');
+  });
+  it('leaves a waiting (not yet approved) request alone', async () => {
+    const id = await filed();
+    const before = await student();
+    expect(await closePrintedQrReprints(db(), 'S1', before, { ...before, idCard: printedAt(7000) })).toBe(0);
+    expect((await request(id)).status).toBe('pending');
   });
 });
