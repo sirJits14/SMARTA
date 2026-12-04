@@ -19,7 +19,8 @@ chevron, blue unread dot), which `.learner-row` already follows.
    The three groups go away; the summary line (`N entered · N flagged`) stays.
 3. **Parent list:** order unchanged: boys, then girls, each by last name (`orderLearners`).
 4. **Subtitle = latest kiosk tap.**
-   - Tapped today: subtitle `Entered` or `Left`; the tap time at the right (`7:10 AM`).
+   - Tapped today: subtitle `Entered` or `Left`; the tap time at the right (`07:10 AM`, the app's existing
+     `formatScanTime` format).
    - No tap today: subtitle `Last tap: Left, 4:32 PM` (or `Entered`); the day at the right: `Yesterday`, else
      `Dec 3` (with the year only when it is not this year).
    - Never tapped (no recent events): subtitle `No tap yet`; nothing at the right.
@@ -34,7 +35,7 @@ chevron, blue unread dot), which `.learner-row` already follows.
 ## Row anatomy
 
 ```
- •  (photo)  Dela Cruz, Juan S.                 7:10 AM  ›
+ •  (photo)  Dela Cruz, Juan S.                07:10 AM  ›
              Entered                            [Late]
 ```
 
@@ -92,7 +93,7 @@ at once:
 
 - Loading, error, empty class, ended school year, past day: unchanged screens and banners.
 - A learner with a long name: one line with ellipsis; the full name is in the accessible label.
-- Accessible label of a row: `Dela Cruz, Juan S., in school, entered 7:10 AM, Late` (parts omitted when absent).
+- Accessible label of a row: `Dela Cruz, Juan S., in school, Entered 07:10 AM, Late` (parts omitted when absent).
 
 ## Out of scope
 
@@ -101,13 +102,16 @@ notification texts.
 
 ## Files
 
+- `shared/learnerTap.js` (new, pure, used by functions and Parent) — pick the latest tap from a learner summary
+  (`latestTap`), a past day's latest gate time (`gateTap`), and the A–Z comparator (`compareLearners`); with unit tests.
 - `functions/src/handlers/sessionAttendance.js` — roster rows: `formalName`, `lastName`, `firstName`, `lastTap`, A–Z sort.
-- `functions/src/lib/lastTap.js` (new, pure) — pick the latest tap from a learner summary; with unit tests.
 - `parent/src/lib/lastTap.js` (new, pure) — subtitle and right-hand label from a tap and today's date
-  (`Entered` / `Last tap: Left, 4:32 PM` / `Yesterday` / `Dec 3`); A–Z comparator; status badge; with unit tests.
-- `parent/src/screens/Home.jsx` — earlier-tap fallback, blue dot, photo avatar.
-- `parent/src/screens/school/ClassTab.jsx` — one list, new row, badge, selection rule.
-- `parent/src/components/LearnerAvatar.jsx` (new) — photo-or-initials with the lazy, limited loading.
+  (`Entered` / `Last tap: Left, 04:32 PM` / `Yesterday` / `Dec 3`), status badge, row label; with unit tests.
+- `parent/src/lib/learnerOrder.js` (`orderRoster`), `parent/src/lib/classSession.js` (`canFlag`).
+- `parent/src/components/HomeLearnerRow.jsx` (new, moved out of `Home.jsx`) — earlier-tap fallback, blue dot, photo avatar.
+- `parent/src/screens/school/ClassTab.jsx` — one list, new row (exported `ClassRow`), badge, selection rule.
+- `parent/src/components/LearnerAvatar.jsx` (new), `parent/src/hooks/useNearScreen.js` (new), and a 4-at-a-time limiter
+  in `parent/src/lib/studentPhoto.js` used by `useStudentPhoto` — photo-or-initials with lazy, limited loading.
 - `parent/src/app.css`, `parent/src/screens/school/ClassTab.css` — dot, photo avatar, badge, dimmed rows.
 - `parent/src/strings.js` — new copy.
 
