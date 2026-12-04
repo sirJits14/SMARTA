@@ -126,8 +126,8 @@
 .slip-preview { display: block; width: 100%; height: auto; border-radius: 8px; margin: 8px 0; }
 .slip-print-root { display: none; }
 @media print {
-  @page { size: A4 portrait; margin: 8mm; }
-  body > *:not(.slip-print-root) { display: none !important; }
-  .slip-print-root { display: block; }
-  .slip-print-root img { display: block; width: 97mm; height: 39mm; }
+  /* Only while NewSlipSheet's print portal is mounted (it adds slip-printing to <html> and the @page rule). */
+  html.slip-printing body > *:not(.slip-print-root) { display: none !important; }
+  html.slip-printing .slip-print-root { display: block; }
+  html.slip-printing .slip-print-root img { display: block; width: 97mm; height: 39mm; }
 }
