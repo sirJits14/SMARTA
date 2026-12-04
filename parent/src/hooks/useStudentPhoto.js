@@ -4,9 +4,14 @@ import { createLimiter, createPhotoCache } from '../lib/studentPhoto.js';
 
 // A class list can ask for many photos at once: at most four requests run together.
 const limit = createLimiter(4);
-const photos = createPhotoCache((studentId) => limit(() => callable('getStudentPhotoFn')({ studentId })).then((result) => result.data));
+// Bumped on sign-out and account changes, so a request still waiting its turn never reaches the network afterwards.
+let epoch = 0;
+const photos = createPhotoCache((studentId) => {
+  const mine = epoch;
+  return limit(() => (mine === epoch ? callable('getStudentPhotoFn')({ studentId }) : { data: null })).then((result) => result.data);
+});
 // Sign-out and account changes: the next account must not see these photos.
-export const forgetStudentPhotos = photos.clear;
+export const forgetStudentPhotos = () => { epoch += 1; photos.clear(); };
 
 // The learner's photo as a data URL, or '' (none asked for, loading or refused).
 // No version, no request.
