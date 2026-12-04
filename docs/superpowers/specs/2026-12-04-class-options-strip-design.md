@@ -35,10 +35,11 @@ must stay one tap away; the result just has to look calm and ordered.
 - Hover/press: the square darkens slightly; press feedback uses the existing short ease-out
   transitions and respects `prefers-reduced-motion`. Focus: the Class tab's existing
   `2px solid var(--t-focus)` outline on the tile.
-- Unavailable tile: the square uses a neutral wash (`--t-hover`) and the icon and label use
+- Unavailable tile: the square uses `--t-disabled-bg` and the icon and label use
   `--t-disabled-ink`. It stays focusable and tappable (`aria-disabled="true"`, not `disabled`), so a tap can
   explain itself.
-- Badge: a small pill on the tile's top right corner, `--t-absent` fill with white text, 11–12 px
+- Badge: a small pill on the tile's top right corner, `--t-absent` fill with `--t-on-primary` text (white in
+  light, near-black in dark, where `--t-absent` is a light red and white text would fail contrast), 11–12 px
   number, ringed with the page color so it reads against the square (as the nav's unread dot does).
   Counts above 9 show `9+`.
 - Icons: `plusSquare` (Add learner), `camera` (Photos), `idCard` (Temp pass), a new `qr` icon (QR reprint),
