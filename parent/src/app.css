@@ -356,12 +356,13 @@ button.learner-row:active { background: var(--t-tint); }
 .learner-row-mark { position: absolute; top: 50%; left: 7px; display: inline-flex; color: var(--t-present); transform: translateY(-50%); }
 .learner-row-mark--out { color: var(--t-excused); }
 .learner-avatar {
-  display: grid; place-items: center; flex: 0 0 auto;
+  display: grid; place-items: center; flex: 0 0 auto; overflow: hidden;
   width: 46px; height: 46px; border-radius: 50%;
   background: var(--t-tint-strong);
   color: var(--t-primary-deep);
   font-size: 18px; font-weight: 600; letter-spacing: 0.01em;
 }
+.learner-avatar-img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .learner-row-body { display: flex; flex: 1 1 auto; flex-direction: column; gap: 3px; min-width: 0; }
 .learner-row-top { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .learner-row-name { flex: 1 1 auto; min-width: 0; overflow: hidden; font-size: 17px; font-weight: 600; line-height: 1.3; text-overflow: ellipsis; white-space: nowrap; }

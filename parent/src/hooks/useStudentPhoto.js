@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react';
 import { auth, callable } from '../firebase.js';
-import { createPhotoCache } from '../lib/studentPhoto.js';
+import { createLimiter, createPhotoCache } from '../lib/studentPhoto.js';
 
-const photos = createPhotoCache((studentId) => callable('getStudentPhotoFn')({ studentId }).then((result) => result.data));
+// A class list can ask for many photos at once: at most four requests run together.
+const limit = createLimiter(4);
+const photos = createPhotoCache((studentId) => limit(() => callable('getStudentPhotoFn')({ studentId })).then((result) => result.data));
 // Sign-out and account changes: the next account must not see these photos.
 export const forgetStudentPhotos = photos.clear;
 
