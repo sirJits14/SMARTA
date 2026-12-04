@@ -7,12 +7,13 @@ import { S } from '../styles.js';
 import BySectionTab from './idCards/BySectionTab.jsx';
 import SavedBatchTab from './idCards/SavedBatchTab.jsx';
 import TempPassesTab from './idCards/TempPassesTab.jsx';
+import QrRequestsTab from './idCards/QrRequestsTab.jsx';
 import PassRequestsTab, { requestsTabLabel, usePassRequestList } from './idCards/PassRequestsTab.jsx';
 
 export { requestsTabLabel };
 
 // 'queue' is kept as the key so a remembered tab still opens the batch.
-const ADMIN_TABS = [['section', 'By section'], ['queue', 'Saved batch'], ['requests', 'Requests'], ['temp', 'Temporary passes']];
+const ADMIN_TABS = [['section', 'By section'], ['queue', 'Saved batch'], ['qr', 'QR requests'], ['requests', 'Requests'], ['temp', 'Temporary passes']];
 // Grade level coordinators and logistic operators handle temporary passes only.
 const PASS_TABS = [['requests', 'Requests'], ['temp', 'Temporary passes']];
 const PASS_TAB_KEYS = ['requests', 'temp'];
@@ -102,9 +103,11 @@ export default function IDCardsPage({ me, schoolYear }) {
       </div>
 
       <div key={tab} role="tabpanel" id={`id-cards-panel-${tab}`} aria-labelledby={`id-cards-tab-${tab}`} className="sims-page-transition">
-        {PASS_TAB_KEYS.includes(tab)
-          ? <PassesPanel tab={tab} me={me} schoolYear={schoolYear} pending={pending} />
-          : <OfficialCardsPanel tab={tab} me={me} schoolYear={schoolYear} />}
+        {tab === 'qr'
+          ? <QrRequestsTab />
+          : PASS_TAB_KEYS.includes(tab)
+            ? <PassesPanel tab={tab} me={me} schoolYear={schoolYear} pending={pending} />
+            : <OfficialCardsPanel tab={tab} me={me} schoolYear={schoolYear} />}
       </div>
     </div>
   );
