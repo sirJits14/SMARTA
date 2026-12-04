@@ -234,7 +234,8 @@ export async function approveQrReprint(deps, input) {
     // Reads end here.
     const at = FieldValue.serverTimestamp();
     if (request.status === 'pending') tx.update(ref, { status: 'approved', approvedBy: email, approvedAt: at });
-    tx.set(batchRef(db, request.studentId), { addedAt: at, addedBy: email, requestId: id });
+    // An entry the admin added by hand (no requestId) stays theirs: a later decline must not delete it.
+    if (!(entry.exists && !entry.data()?.requestId)) tx.set(batchRef(db, request.studentId), { addedAt: at, addedBy: email, requestId: id });
     audit(db, tx, email, 'staff', request.status === 'pending' ? 'qrReprint.approved' : 'qrReprint.readded', id,
       { studentId: request.studentId, sectionId: request.sectionId, gradeLevel: request.gradeLevel });
     return { ok: true };

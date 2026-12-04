@@ -122,6 +122,18 @@ describe('approveQrReprint', () => {
     await approveQrReprint(admin(), { requestId: id });
     expect((await db().doc('id_card_batch/S1').get()).exists).toBe(true);
   });
+  it('keeps a batch entry the admin added by hand, and a later decline leaves it', async () => {
+    const id = await filed();
+    const entry = { addedAt: Timestamp.fromMillis(2), addedBy: 'other@x.test' };
+    await db().doc('id_card_batch/S1').set(entry);
+    await approveQrReprint(admin(), { requestId: id });
+    expect(await request(id)).toMatchObject({ status: 'approved' });
+    expect((await db().doc('id_card_batch/S1').get()).data()).toEqual(entry);
+    const [row] = (await listQrReprintRequests(admin(), { status: 'approved' })).requests;
+    expect(row).toMatchObject({ id, inBatch: true });
+    await declineQrReprint(admin(), { requestId: id, reason: 'Duplicate' });
+    expect((await db().doc('id_card_batch/S1').get()).data()).toEqual(entry);
+  });
   it('refuses a request that can no longer be met', async () => {
     const id = await filed();
     await db().doc(`enrollments/S1_${year}`).update({ status: 'dropped' });
