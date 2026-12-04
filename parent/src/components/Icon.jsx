@@ -42,6 +42,7 @@ export default function Icon({ name, filled = false, size = 24, strokeWidth = 1.
       {name === 'clock' && <><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></>}
       {name === 'camera' && <><path d="M4 8h3l1.5-2.5h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z" /><circle cx="12" cy="13" r="3.5" /></>}
       {name === 'idCard' && <><rect x="3" y="5" width="18" height="14" rx="2" /><circle cx="8.5" cy="11" r="2" /><path d="M5.8 16a2.8 2.8 0 0 1 5.4 0M14 10h4M14 14h4" /></>}
+      {name === 'qr' && <><rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /><path d="M14 14h3v3h-3zM20.5 14v.01M20.5 20.5v.01M17 20.5h.01M14 20.5v.01M20.5 17.25v.01" /></>}
       {name === 'calendar' && <><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M16 3v4M8 3v4M3 10h18" /></>}
     </svg>
   );
