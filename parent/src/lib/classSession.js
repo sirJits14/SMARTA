@@ -20,12 +20,17 @@ export function enteredFor(row, session) {
   return gate.pmTimeIn || (gate.timeIn && !gate.timeOut ? gate.timeIn : null);
 }
 
+// The adviser can flag a learner who came through the gate, is not flagged, and is not marked absent.
+export function canFlag(row, session) {
+  const status = row?.[session] || {};
+  return !status.overrideActive && Boolean(enteredFor(row, session)) && status.status !== 'A';
+}
+
 export function groupRoster(rows, session) {
   const groups = { inSchool: [], flagged: [], noEntry: [] };
   for (const row of rows) {
-    const status = row[session] || {};
-    if (status.overrideActive) groups.flagged.push(row);
-    else if (enteredFor(row, session) && status.status !== 'A') groups.inSchool.push(row);
+    if (row[session]?.overrideActive) groups.flagged.push(row);
+    else if (canFlag(row, session)) groups.inSchool.push(row);
     else groups.noEntry.push(row);
   }
   return groups;
