@@ -176,9 +176,16 @@ export const onStudentWritten = onDocumentWritten({ document: 'students/{student
   await reconcileTempPass(db, studentId);
   const before = event.data?.before?.data();
   const after = event.data?.after?.data();
-  // A newly printed official card closes approved QR reprint requests (spec 2026-12-04).
-  await closePrintedQrReprints(db, studentId, before, after);
+  // The photo delete runs even if closing QR requests fails; the failure is rethrown afterwards so retry re-runs both.
+  let closeError = null;
+  try {
+    // A newly printed official card closes approved QR reprint requests (spec 2026-12-04).
+    await closePrintedQrReprints(db, studentId, before, after);
+  } catch (err) {
+    closeError = err;
+  }
   if (before?.photo && !event.data?.after?.exists) await deletePhotoFile(bucket(), studentId);
+  if (closeError) throw closeError;
 });
 export const onEnrollmentWritten = onDocumentWritten({ document: 'enrollments/{id}', retry: true }, async (event) => {
   const data = event.data?.after?.data() || event.data?.before?.data();

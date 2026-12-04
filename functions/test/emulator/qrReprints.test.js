@@ -177,6 +177,19 @@ describe('closePrintedQrReprints', () => {
     expect(await closePrintedQrReprints(db(), 'S1', before, { ...before, idCard: { ...printedAt(6000), lrn: 'old' } })).toBe(0);
     expect((await request(id)).status).toBe('approved');
   });
+  it('is idempotent: a repeat call closes nothing and sends no second notice', async () => {
+    const id = await filed();
+    await approveQrReprint(admin(), { requestId: id });
+    const before = await student();
+    const after = { ...before, idCard: printedAt(8000) };
+    expect(await closePrintedQrReprints(db(), 'S1', before, after)).toBe(1);
+    expect(await closePrintedQrReprints(db(), 'S1', before, after)).toBe(0);
+    expect((await request(id)).status).toBe('printed');
+  });
+  it('ignores a deleted student', async () => {
+    const before = await student();
+    expect(await closePrintedQrReprints(db(), 'S1', before, undefined)).toBe(0);
+  });
   it('leaves a waiting (not yet approved) request alone', async () => {
     const id = await filed();
     const before = await student();
