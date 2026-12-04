@@ -15,7 +15,9 @@ must stay one tap away; the result just has to look calm and ordered.
 - **Icon strip.** One row of equal-width tiles: an icon in a soft rounded square over a short label.
 - **Short labels.** `Add learner`, `Photos`, `Temp pass`, `QR reprint`, `SF2`. The full names stay as each
   tile's accessible name (`Add learner`, `Learner photos`, `Request temporary pass`, `Request QR reprint`,
-  `Download SF2`) and as the titles of the sheets they open (unchanged).
+  `Download SF2`) and as the titles of the sheets they open (unchanged). Where a full name does not contain
+  its short label (only `Temp pass`), the accessible name leads with the label (`Temp pass: Request temporary
+  pass`), so voice-control users can say what they see (WCAG 2.5.3).
 - **Requests tile.** A sixth tile, `Requests`, appears only while the adviser has any learner
   add/remove requests (`requestTotal > 0`). It opens the existing requests sheet. While requests are
   waiting, it carries a count badge; once all are decided it shows no badge (it still opens past requests).
@@ -38,7 +40,7 @@ must stay one tap away; the result just has to look calm and ordered.
 - Unavailable tile: the square uses `--t-disabled-bg` and the icon and label use
   `--t-disabled-ink`. It stays focusable and tappable (`aria-disabled="true"`, not `disabled`), so a tap can
   explain itself.
-- Badge: a small pill on the tile's top right corner, `--t-absent` fill with `--t-on-primary` text (white in
+- Badge: a small pill on the icon square's top right corner, `--t-absent` fill with `--t-on-primary` text (white in
   light, near-black in dark, where `--t-absent` is a light red and white text would fail contrast), 11–12 px
   number, ringed with the page color so it reads against the square (as the nav's unread dot does).
   Counts above 9 show `9+`.
