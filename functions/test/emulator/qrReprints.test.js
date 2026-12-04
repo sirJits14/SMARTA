@@ -1,0 +1,86 @@
+import { beforeEach, describe, expect, it } from 'vitest';
+import { Timestamp } from 'firebase-admin/firestore';
+import { db, clearAll, seedSchool } from './helpers.js';
+import { requestQrReprints, withdrawQrReprint, getQrReprintRequests } from '../../src/handlers/qrReprints.js';
+import { requestQrReprintsFn, withdrawQrReprintFn, getQrReprintRequestsFn } from '../../index.js';
+
+export const year = '2026-2027';
+export const NOW = new Date('2026-12-04T08:00:00+08:00');
+const school = (uid = 'adv') => ({ db: db(), now: () => NOW, uid, email: `${uid}@deped.gov.ph`, displayName: 'Ava Adviser', authTime: Math.floor(NOW.getTime() / 1000) });
+const ask = (items, uid = 'adv', over = {}) => requestQrReprints(school(uid), { sectionId: uid === 'adv2' ? 'SEC2' : 'SEC1', items, ...over });
+const item = (studentId = 'S1', reason = 'lost') => ({ studentId, reason });
+const request = async (id) => (await db().doc(`qr_reprint_requests/${id}`).get()).data();
+// An enrolled, active learner whose card was printed for their LRN, unless overridden.
+async function learner(id, sectionId = 'SEC1', over = {}) {
+  await db().doc(`students/${id}`).set({ lrn: `lrn-${id}`, firstName: id, lastName: 'Test', status: 'active',
+    idCard: { printedAt: Timestamp.fromMillis(1), printedBy: 'admin@x.test', lrn: `lrn-${id}` }, ...over });
+  await db().doc(`enrollments/${id}_${year}`).set({ studentId: id, sectionId, schoolYear: year, status: 'enrolled' });
+}
+
+beforeEach(async () => {
+  await clearAll(); await seedSchool();
+  const d = db();
+  await d.doc('settings/app').set({ currentSchoolYear: year, passPickupPlace: 'the Guidance Office' });
+  await d.doc('sections/SEC2').set({ name: 'Mabini', gradeLevel: 7, schoolYear: year });
+  await d.doc('school_accounts/adv').set({ displayName: 'Ava Adviser', assignments: [{ role: 'adviser', schoolYear: year, sectionId: 'SEC1', gradeLevel: 7 }] });
+  await d.doc('school_accounts/adv2').set({ assignments: [{ role: 'adviser', schoolYear: year, sectionId: 'SEC2', gradeLevel: 7 }] });
+  await d.doc('students/S1').update({ status: 'active', idCard: { printedAt: Timestamp.fromMillis(1), printedBy: 'admin@x.test', lrn: '100000000001' } });
+  await learner('S3');
+  await learner('S4', 'SEC1', { idCard: null });
+});
+
+describe('requestQrReprints', () => {
+  it('is wired as callables', () => {
+    for (const fn of [requestQrReprintsFn, withdrawQrReprintFn, getQrReprintRequestsFn]) expect(typeof fn).toBe('function');
+  });
+  it('files an open pending request with the learner details and an audit row without the note', async () => {
+    const { created, skipped } = await ask([item('S1', 'lost'), item('S3', 'damaged')], 'adv', { note: ' Lost on the bus ' });
+    expect(skipped).toEqual([]);
+    expect(await request(created[0].requestId)).toEqual({
+      studentId: 'S1', sectionId: 'SEC1', sectionName: 'Rizal', gradeLevel: 7, schoolYear: year, reason: 'lost', note: 'Lost on the bus',
+      status: 'pending', open: true, displayName: 'Ana B. Cruz', lrn: '100000000001', requestedByUid: 'adv', requestedByName: 'Ava Adviser',
+      requestedByEmail: 'adv@deped.gov.ph', createdAt: expect.any(Timestamp),
+    });
+    const rows = (await db().collection('audit_log').where('targetType', '==', 'qr_reprint_request').get()).docs.map((d) => d.data());
+    expect(rows).toHaveLength(2);
+    expect(JSON.stringify(rows)).not.toContain('bus');
+  });
+  it('skips a learner whose card was never printed, and one already requested', async () => {
+    await ask([item('S3')]);
+    const { created, skipped } = await ask([item('S4'), item('S3')]);
+    expect(created).toEqual([]);
+    expect(skipped).toEqual([{ studentId: 'S4', reason: 'not-printed' }, { studentId: 'S3', reason: 'already-requested' }]);
+  });
+  it('refuses another class, a missing reason and more than 40 open requests', async () => {
+    await expect(requestQrReprints(school('adv2'), { sectionId: 'SEC1', items: [item('S1')] })).rejects.toMatchObject({ code: 'permission-denied' });
+    await expect(ask([{ studentId: 'S1', reason: 'new' }])).rejects.toMatchObject({ code: 'invalid-argument' });
+    const batch = db().batch();
+    for (let i = 0; i < 40; i += 1) batch.set(db().collection('qr_reprint_requests').doc(), { requestedByUid: 'adv', open: true, schoolYear: year, status: 'pending' });
+    await batch.commit();
+    await expect(ask([item('S1')])).rejects.toMatchObject({ code: 'resource-exhausted' });
+  });
+});
+
+describe('withdrawQrReprint', () => {
+  it('withdraws the adviser\'s own pending request and frees the learner', async () => {
+    const { created: [{ requestId }] } = await ask([item('S1')]);
+    await expect(withdrawQrReprint(school('adv2'), { requestId })).rejects.toMatchObject({ code: 'not-found' });
+    await withdrawQrReprint(school(), { requestId });
+    expect(await request(requestId)).toMatchObject({ status: 'withdrawn', open: false, decidedAt: expect.any(Timestamp) });
+    expect((await ask([item('S1')])).created).toHaveLength(1);
+  });
+  it('refuses a request that is no longer pending', async () => {
+    const { created: [{ requestId }] } = await ask([item('S1')]);
+    await db().doc(`qr_reprint_requests/${requestId}`).update({ status: 'approved' });
+    await expect(withdrawQrReprint(school(), { requestId })).rejects.toMatchObject({ code: 'failed-precondition' });
+  });
+});
+
+describe('getQrReprintRequests', () => {
+  it('lists the class with blockers and the adviser\'s requests, newest first', async () => {
+    await ask([item('S1')]);
+    const { learners, requests } = await getQrReprintRequests(school(), { sectionId: 'SEC1' });
+    expect(learners.map((l) => [l.studentId, l.blocker])).toEqual([['S1', 'already-requested'], ['S3', null], ['S4', 'not-printed']]);
+    expect(requests).toEqual([expect.objectContaining({ studentId: 'S1', reason: 'lost', status: 'pending', declineReason: '' })]);
+  });
+});

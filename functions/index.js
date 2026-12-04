@@ -32,6 +32,7 @@ import {
   requestTempPasses, withdrawTempPassRequest, getTempPassRequests, listTempPassRequests, fulfilTempPassRequests, markTempPassRequestsPrinted,
   declineTempPassRequest,
 } from './src/handlers/tempPassRequests.js';
+import { requestQrReprints, withdrawQrReprint, getQrReprintRequests } from './src/handlers/qrReprints.js';
 
 setGlobalOptions({ region: 'asia-southeast1', minInstances: 0, maxInstances: 10, memory: '256MiB' });
 
@@ -161,6 +162,11 @@ export const listTempPassRequestsFn = staffCall(listTempPassRequests, { timeoutS
 export const fulfilTempPassRequestsFn = staffCall(fulfilTempPassRequests, { timeoutSeconds: 120 });
 export const markTempPassRequestsPrintedFn = staffCall(markTempPassRequestsPrinted);
 export const declineTempPassRequestFn = staffCall(declineTempPassRequest);
+// Adviser requests to reprint official QR cards (spec 2026-12-04): advisers file from the Parent App;
+// administrators approve them into the Saved batch or decline them in SIMS.
+export const requestQrReprintsFn = schoolCall(requestQrReprints);
+export const withdrawQrReprintFn = schoolCall(withdrawQrReprint);
+export const getQrReprintRequestsFn = schoolCall(getQrReprintRequests);
 // The pass is settled first, so a Storage failure only leaves the photo delete to retry.
 export const onStudentWritten = onDocumentWritten({ document: 'students/{studentId}', retry: true }, async (event) => {
   const { studentId } = event.params;
