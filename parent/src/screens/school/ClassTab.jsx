@@ -25,6 +25,7 @@ const AddLearnerSheet = lazy(() => import('./AddLearnerSheet.jsx'));
 const RequestsSheet = lazy(() => import('./RequestsSheet.jsx'));
 const PhotosSheet = lazy(() => import('./PhotosSheet.jsx'));
 const PassRequestSheet = lazy(() => import('./PassRequestSheet.jsx'));
+const QrReprintSheet = lazy(() => import('./QrReprintSheet.jsx'));
 const STATUS = { P: 'Present', L: 'Late', E: 'Excused', A: 'Absent' };
 const DAY = 86400000;
 // A share or download that went through; 'cancelled' and 'blocked' keep the sheet open for another try.
@@ -98,8 +99,10 @@ export default function ClassTab({ sections, ended, navigate }) {
   const [passesFor, setPassesFor] = useState('');
   const canPasses = canRequestPasses(roster, validSection, ended);
   const passesOpen = canPasses && passesFor === validSection;
+  const [qrFor, setQrFor] = useState('');
+  const qrOpen = canPasses && qrFor === validSection;
   // Returning from the share sheet, file picker or camera prompt fires focus, so the roster must not reload behind a sheet.
-  sheetOpen.current = Boolean(sheet) || sf2Open || photosOpen || passesOpen;
+  sheetOpen.current = Boolean(sheet) || sf2Open || photosOpen || passesOpen || qrOpen;
   const downloadSf2 = async (month) => {
     if (sf2Lock.current) return;
     sf2Lock.current = true; setSf2Busy(true); setSf2Error('');
@@ -157,6 +160,7 @@ export default function ClassTab({ sections, ended, navigate }) {
   useEffect(() => { import('./RequestsSheet.jsx').catch(() => {}); }, []);
   useEffect(() => { if (canPhotos) import('./PhotosSheet.jsx').catch(() => {}); }, [canPhotos]);
   useEffect(() => { if (canPasses) import('./PassRequestSheet.jsx').catch(() => {}); }, [canPasses]);
+  useEffect(() => { if (canPasses) import('./QrReprintSheet.jsx').catch(() => {}); }, [canPasses]);
   useEffect(() => {
     if (!canCorrect || !groups.inSchool.length) { setSelecting(false); setSelected(new Set()); }
   }, [validSection, date, canCorrect, groups.inSchool.length]);
@@ -233,6 +237,7 @@ export default function ClassTab({ sections, ended, navigate }) {
       <ClassActions onAddLearner={ended ? undefined : () => { setRequestError(''); setAddForm({ initial: null }); }}
         onPhotos={canPhotos ? () => setPhotosFor(validSection) : undefined}
         onPassRequest={canPasses ? () => setPassesFor(validSection) : undefined}
+        onQrReprint={canPasses ? () => setQrFor(validSection) : undefined}
         onSf2={ended ? undefined : () => { setSf2Error(''); setSf2File(null); setSf2Open(true); }} sf2Hint={roster && !roster.rows?.length ? S.sf2NoLearners : ''}
         requestTotal={(requests.requests || []).length} requestWaiting={pendingRequests(requests.requests).length}
         onOpenRequests={() => { setRequestError(''); setRequestsOpen(true); }} />
@@ -273,6 +278,11 @@ export default function ClassTab({ sections, ended, navigate }) {
       {passesOpen && (
         <Suspense fallback={null}>
           <PassRequestSheet key={validSection} sectionId={validSection} classLabel={sectionLabel(section)} onClose={() => setPassesFor('')} />
+        </Suspense>
+      )}
+      {qrOpen && (
+        <Suspense fallback={null}>
+          <QrReprintSheet key={validSection} sectionId={validSection} classLabel={sectionLabel(section)} onClose={() => setQrFor('')} />
         </Suspense>
       )}
       {addForm && (

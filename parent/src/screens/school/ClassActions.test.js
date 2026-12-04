@@ -24,6 +24,10 @@ describe('ClassActions', () => {
     expect(html).toContain(S.photosButton);
     expect(render({ onSf2() {}, onAddLearner() {} })).not.toContain(S.photosButton);
   });
+  it('offers Request QR reprint only when its handler is given', () => {
+    expect(render({ onQrReprint() {} })).toContain(S.qrRequestButton);
+    expect(render({ onPassRequest() {} })).not.toContain(S.qrRequestButton);
+  });
   it('offers a temporary pass request only when it can open it', () => {
     const html = render({ onPassRequest() {} });
     expect(html).toContain(`aria-label="${S.classActions}"`);

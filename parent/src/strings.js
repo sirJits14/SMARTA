@@ -461,5 +461,15 @@ const S = {
   newSlipSaved: 'Saved.',
   newSlipImageFailed: 'The slip image could not be made. The code above still works.',
   newSlipDone: 'Done',
+  qrRequestButton: 'Request QR reprint',
+  qrRequestTitle: 'Request QR reprints',
+  qrRequestHint: 'For learners whose QR card was printed and is now lost or damaged. The ID office reprints it.',
+  qrRequestWhy: 'Lost or damaged?',
+  qrRequestChooseOne: 'Choose Lost or Damaged for {n} ticked learner, or untick them.',
+  qrRequestChooseMany: 'Choose Lost or Damaged for {n} ticked learners, or untick them.',
+  qrRequestApproved: 'Approved',
+  qrRequestEmpty: 'No QR reprint requests yet.',
+  qrBlockedNotPrinted: 'QR card not printed yet',
+  qrBlockedRequested: 'Request already open',
 };
 export default S;
