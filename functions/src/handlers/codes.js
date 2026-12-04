@@ -33,7 +33,7 @@ async function revokeOpenCodes(db, studentId, schoolYear, by, reason) {
 // Issues one learner's code with slots pre-filled from their active links
 // (spec 2026-10-13 §2). A learner whose every slot is linked is skipped and
 // keeps their current code: a new one could not link anybody.
-async function issueCodeFor(db, { studentId, student, section, schoolYear, by, reason }) {
+export async function issueCodeFor(db, { studentId, student, section, schoolYear, by, reason }) {
   const links = await db.collection('guardian_links').where('studentId', '==', studentId).where('status', '==', 'active').get();
   const slots = slotsFromLinks(links.docs.map((d) => d.data()), schoolYear);
   if (slots.status === 'exhausted') return { skipped: 'fully-linked' };

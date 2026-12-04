@@ -13,6 +13,8 @@ export const LIMITS = {
   // Replacing single lost slips has its own budget so it does not use up the
   // section-wide one.
   reissueCode: { windowMs: 24 * 60 * 60 * 1000, max: 60 },
+  // Advisers making new parent slips in the Parent App (spec 2026-12-04): a whole class in a day.
+  adviserReissueCode: { windowMs: 24 * 60 * 60 * 1000, max: 60 },
   // A DepEd account fixing its own Adviser/guardian mix-up. The once-per-year
   // lock per learner is the real limit; an adviser may be fixing a whole
   // section in one sitting, so this only stops scripted calls.

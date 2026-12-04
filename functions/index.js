@@ -7,6 +7,7 @@ import { db, auth, messaging, bucket } from './src/admin.js';
 import { handleScanEvent } from './src/handlers/scanEvent.js';
 import { guardianIdentity, staffIdentity, schoolIdentity, passwordChangeIdentity, assertUnrestrictedSession, adminIdentity, toHttpsError } from './src/callable.js';
 import { issueActivationCodes, reissueActivationCode, revokeCode, activateCode, acceptConsent } from './src/handlers/codes.js';
+import { reissueClassActivationCode } from './src/handlers/adviserSlips.js';
 import { endSchoolYear } from './src/handlers/schoolYear.js';
 import { requestAccess, resolveAccessRequest, revokeLink, setActivationRestricted, changeLinkRelationship, correctLinkRelationship } from './src/handlers/links.js';
 import { registerKiosk, deactivateKiosk, provisionKiosk, resetKioskPassword, deleteKiosk, setKioskMode } from './src/handlers/kiosks.js';
@@ -145,6 +146,8 @@ export const getLearnerRequestCountFn = schoolCall(getLearnerRequestCount);
 const photoCall = (fn) => schoolCall((deps, input) => fn({ ...deps, bucket: bucket() }, input));
 export const saveStudentPhotoFn = photoCall(saveStudentPhoto);
 export const getStudentPhotoFn = photoCall(getStudentPhoto);
+// Advisers make a new parent activation slip for a learner in their class, no approval (spec 2026-12-04).
+export const reissueClassActivationCodeFn = schoolCall(reissueClassActivationCode);
 // Temporary ID passes (spec 2026-11-27): administrators, grade level coordinators and logistic operators issue;
 // administrators revoke.
 export const issueTempPassFn = staffCall(issueTempPasses, { timeoutSeconds: 120 });
