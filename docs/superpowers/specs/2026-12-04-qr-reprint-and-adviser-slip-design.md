@@ -69,14 +69,16 @@ section instead of the batch.
 ### Data
 
 `qr_reprint_requests/{id}`:
-`{ studentId, sectionId, gradeLevel, schoolYear, reason: 'lost'|'damaged', note,
-status: 'pending'|'approved'|'printed'|'declined'|'withdrawn', requestedByUid, requestedByName,
-requestedAt, approvedBy, approvedAt, decidedAt, declineReason, printedBy }`.
+`{ studentId, sectionId, sectionName, gradeLevel, schoolYear, reason: 'lost'|'damaged', note,
+status: 'pending'|'approved'|'printed'|'declined'|'withdrawn', open, displayName, lrn, requestedByUid,
+requestedByName, requestedByEmail, createdAt, approvedBy, approvedAt, decidedBy, decidedAt, declineReason, printedBy }`.
 Callables and triggers only; rules deny all client reads and writes.
 
 Inbox item for the adviser: `{ type: 'qr_reprint_request', requestId, status, studentName, ... }`.
 
-Indexes: `(requestedByUid, schoolYear, status)`, `(studentId, status)`, `(status, requestedAt)`.
+An `open` boolean (true while pending or approved) keeps the adviser and learner queries equality-only,
+so they need no composite index. The SIMS list needs `(status, schoolYear, createdAt)` ascending and
+descending. Filings are serialized by `qr_reprint_locks` documents, as temp-pass requests are.
 
 ### Callables
 
