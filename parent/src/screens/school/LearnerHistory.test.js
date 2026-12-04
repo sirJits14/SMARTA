@@ -22,4 +22,12 @@ describe('LearnerHistory', () => {
     const source = readFileSync(new URL('./LearnerHistory.jsx', import.meta.url), 'utf8');
     expect(source).toMatch(/^import\s+['"]\.\/ClassTab\.css['"];?\s*$/m);
   });
+
+  // Only the class adviser, in a school year that has not ended, may make a slip: the same gate as Remove.
+  it('shows New activation slip only behind the adviser-only gate', () => {
+    const source = readFileSync(new URL('./LearnerHistory.jsx', import.meta.url), 'utf8');
+    expect(source).toMatch(/const adviserActions = canUseAdviserActions\(requests\.requests\)/);
+    expect(source).toMatch(/\{adviserActions && \(\s*<div className="learner-actions">\s*<button[\s\S]*?setSlipOpen\(true\)/);
+    expect(source).toMatch(/slipOpen && learner && adviserActions/);
+  });
 });

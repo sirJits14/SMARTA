@@ -1,7 +1,7 @@
 import { lazy, Suspense, useCallback, useLayoutEffect, useEffect, useRef, useState } from 'react';
 import { callable } from '../../firebase.js';
 import { useLearnerRequests } from '../../hooks/useLearnerRequests.js';
-import { removalFor, removalPayload } from '../../lib/learnerRequests.js';
+import { canUseAdviserActions, removalFor, removalPayload } from '../../lib/learnerRequests.js';
 import S from '../../strings.js';
 import { Btn, Banner, Spinner, EmptyState } from '../../components/ui.jsx';
 import { Bubble, DayDivider } from '../../components/Bubble.jsx';
@@ -75,6 +75,7 @@ export default function LearnerHistory({ sectionId, studentId, navigate }) {
 
   // Asking to take the learner out of the class: SIMS approves it, and the learner stays until then.
   const requests = useLearnerRequests(sectionId);
+  const adviserActions = canUseAdviserActions(requests.requests);
   const removal = requests.requests ? removalFor(requests.requests, studentId) : null;
   const [removeOpen, setRemoveOpen] = useState(false);
   const [slipOpen, setSlipOpen] = useState(false);
@@ -141,7 +142,7 @@ export default function LearnerHistory({ sectionId, studentId, navigate }) {
                 </div>
               </div>
             ))}
-            {requests.requests && (
+            {adviserActions && (
               <div className="learner-actions">
                 {removal ? (
                   <>
@@ -152,16 +153,18 @@ export default function LearnerHistory({ sectionId, studentId, navigate }) {
                 {requestError && !removeOpen && <span className="learner-field-error" role="alert">{requestError}</span>}
               </div>
             )}
-            <div className="learner-actions">
-              <button type="button" className="class-link" onClick={() => setSlipOpen(true)}>{S.newSlipButton}</button>
-            </div>
+            {adviserActions && (
+              <div className="learner-actions">
+                <button type="button" className="class-link" onClick={() => setSlipOpen(true)}>{S.newSlipButton}</button>
+              </div>
+            )}
           </div>}
       {removeOpen && learner && (
         <Suspense fallback={null}>
           <RemoveLearnerSheet displayName={learner.displayName} busy={requestBusy} error={requestError} onSubmit={sendRemoval} onClose={() => setRemoveOpen(false)} />
         </Suspense>
       )}
-      {slipOpen && learner && (
+      {slipOpen && learner && adviserActions && (
         <Suspense fallback={null}>
           <NewSlipSheet studentId={studentId} displayName={learner.displayName} onClose={() => setSlipOpen(false)} />
         </Suspense>
