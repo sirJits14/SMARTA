@@ -55,3 +55,7 @@ export const removalFor = (requests, studentId) => pendingRequests(requests).fin
 
 export const requestTitle = (request) => `${request.kind === 'add' ? S.learnerAddVerb : S.learnerRemoveVerb} ${nameCase(request.displayName)}`;
 export const requestDetail = (request) => (request.kind === 'remove' ? `${reasonLabel(request.reasonCode)} · ${request.note}` : `LRN ${request.lrn}`);
+
+// The adviser-only learner actions (remove, new activation slip). getLearnerRequests answers only the
+// class's own adviser in a school year that has not ended, so a list in hand means the actions are allowed.
+export const canUseAdviserActions = (requests) => Array.isArray(requests);

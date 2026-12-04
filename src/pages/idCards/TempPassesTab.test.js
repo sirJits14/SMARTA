@@ -129,7 +129,7 @@ describe('ID Cards page', () => {
   const page = (me) => renderToStaticMarkup(h(IDCardsPage, { me, schoolYear }));
   const tabs = (html) => [...html.matchAll(/role="tab"[^>]*>([^<]*)</g)].map((m) => m[1]);
   it('gives administrators the official card tabs, Requests and Temporary passes', () => {
-    expect(tabs(page({ role: 'admin' }))).toEqual(['By section', 'Saved batch', 'Requests', 'Temporary passes']);
+    expect(tabs(page({ role: 'admin' }))).toEqual(['By section', 'Saved batch', 'QR requests', 'Requests', 'Temporary passes']);
   });
   it.each([[glc(8)], [{ role: 'logistic' }]])('gives %o only Requests and Temporary passes, from staff-scoped queries', (me) => {
     const html = page(me);

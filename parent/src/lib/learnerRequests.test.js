@@ -77,3 +77,12 @@ describe('request lists', () => {
     expect(S.learnerStatusRejected).toBe('Not approved');
   });
 });
+
+describe('canUseAdviserActions', () => {
+  it('is true only once the adviser-only request list has loaded', async () => {
+    const { canUseAdviserActions } = await import('./learnerRequests.js');
+    expect(canUseAdviserActions(null)).toBe(false);
+    expect(canUseAdviserActions(undefined)).toBe(false);
+    expect(canUseAdviserActions([])).toBe(true);
+  });
+});
