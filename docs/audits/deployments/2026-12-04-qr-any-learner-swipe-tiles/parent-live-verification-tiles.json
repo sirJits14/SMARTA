@@ -1,0 +1,343 @@
+{
+ "site": "https://bnhs-parent.web.app",
+ "checkedAt": "2026-12-04T15:35:07.383Z",
+ "total": 67,
+ "matched": 67,
+ "results": [
+  {
+   "path": "assets/AddLearnerSheet-DwDrghww.js",
+   "status": 200,
+   "match": true
+  },
+  {
+   "path": "assets/AnnouncementDetail-B-AOzwF5.js",
+   "status": 200,
+   "match": true
+  },
+  {
+   "path": "assets/Announcements-Bek_dXWg.js",
+   "status": 200,
+   "match": true
+  },
+  {
+   "path": "assets/browser-CNRmOa87.js",
+   "status": 200,
+   "match": true
+  },
+  {
+   "path": "assets/ClassTab-BcMIZyF5.css",
+   "status": 200,
+   "match": true
+  },
+  {
+   "path": "assets/ClassTab-BPRFwLC9.js",
+   "status": 200,
+   "match": true
+  },
+  {
+   "path": "assets/Consent-BI7HBRnd.js",
+   "status": 200,
+   "match": true
+  },
+  {
+   "path": "assets/el-chamberlain-q-abellana-CjyvdR_u.jpg",
+   "status": 200,
+   "match": true
+  },
+  {
+   "path": "assets/emmanuel-candano-CRBeiAHY.jpg",
+   "status": 200,
+   "match": true
+  },
+  {
+   "path": "assets/firebase-BN6t3e8w.js",
+   "status": 200,
+   "match": true
+  },
+  {
+   "path": "assets/FlagSheet-C7N4Tt1N.js",
+   "status": 200,
+   "match": true
+  },
+  {
+   "path": "assets/format-ssERYdHW.js",
+   "status": 200,
+   "match": true
+  },
+  {
+   "path": "assets/geths-van-c-villa-VCJQJD5z.jpg",
+   "status": 200,
+   "match": true
+  },
+  {
+   "path": "assets/History-TtCYp7lz.js",
+   "status": 200,
+   "match": true
+  },
+  {
+   "path": "assets/Home-BY580rkg.js",
+   "status": 200,
+   "match": true
+  },
+  {
+   "path": "assets/Inbox-CjCKzXk9.js",
+   "status": 200,
+   "match": true
+  },
+  {
+   "path": "assets/index-BQTqowc8.js",
+   "status": 200,
+   "match": true
+  },
+  {
+   "path": "assets/index-DKGPzOhZ.css",
+   "status": 200,
+   "match": true
+  },
+  {
+   "path": "assets/index.esm-Ceoc1-uo.js",
+   "status": 200,
+   "match": true
+  },
+  {
+   "path": "assets/index.esm-D7DjWegA.js",
+   "status": 200,
+   "match": true
+  },
+  {
+   "path": "assets/index.esm-DbcDmF67.js",
+   "status": 200,
+   "match": true
+  },
+  {
+   "path": "assets/index.esm-DcukWbrd.js",
+   "status": 200,
+   "match": true
+  },
+  {
+   "path": "assets/join-CmKNF0lB.js",
+   "status": 200,
+   "match": true
+  },
+  {
+   "path": "assets/Join-D8PZ2zIj.js",
+   "status": 200,
+   "match": true
+  },
+  {
+   "path": "assets/jsQR-BZfqIBYG.js",
+   "status": 200,
+   "match": true
+  },
+  {
+   "path": "assets/LearnerHistory-9Wfz_Uni.js",
+   "status": 200,
+   "match": true
+  },
+  {
+   "path": "assets/LegacyAdviserLinks-dR9CmiPu.js",
+   "status": 200,
+   "match": true
+  },
+  {
+   "path": "assets/loading-CRLLHZYw.gif",
+   "status": 200,
+   "match": true
+  },
+  {
+   "path": "assets/NewSlipSheet-HrpQI34q.js",
+   "status": 200,
+   "match": true
+  },
+  {
+   "path": "assets/notifications-BNO6ZqVH.js",
+   "status": 200,
+   "match": true
+  },
+  {
+   "path": "assets/notificationState-B7HBXmcF.js",
+   "status": 200,
+   "match": true
+  },
+  {
+   "path": "assets/PageHeader-BjOFpr-7.js",
+   "status": 200,
+   "match": true
+  },
+  {
+   "path": "assets/PassRequestSheet-DV-atmbQ.js",
+   "status": 200,
+   "match": true
+  },
+  {
+   "path": "assets/PhotosSheet-BNUcWqy3.js",
+   "status": 200,
+   "match": true
+  },
+  {
+   "path": "assets/preload-helper-BZ1Pz5am.js",
+   "status": 200,
+   "match": true
+  },
+  {
+   "path": "assets/QrReprintSheet-IH6-H-RY.js",
+   "status": 200,
+   "match": true
+  },
+  {
+   "path": "assets/react-DK6rpPfu.js",
+   "status": 200,
+   "match": true
+  },
+  {
+   "path": "assets/relationships-B_3j-NoN.js",
+   "status": 200,
+   "match": true
+  },
+  {
+   "path": "assets/RelationshipSheet-wrskskcj.js",
+   "status": 200,
+   "match": true
+  },
+  {
+   "path": "assets/RemoveLearnerSheet-CBU-i3Yc.js",
+   "status": 200,
+   "match": true
+  },
+  {
+   "path": "assets/Report-DEWOoxUz.js",
+   "status": 200,
+   "match": true
+  },
+  {
+   "path": "assets/RequestAccess-1rDCftfe.js",
+   "status": 200,
+   "match": true
+  },
+  {
+   "path": "assets/RequestsSheet-tCqLD7RH.js",
+   "status": 200,
+   "match": true
+  },
+  {
+   "path": "assets/rolldown-runtime-CbXtAM7H.js",
+   "status": 200,
+   "match": true
+  },
+  {
+   "path": "assets/ScanSheet-BBwOe8h8.js",
+   "status": 200,
+   "match": true
+  },
+  {
+   "path": "assets/scheduleSessions-DGGON9uC.js",
+   "status": 200,
+   "match": true
+  },
+  {
+   "path": "assets/School-B93gVXZG.js",
+   "status": 200,
+   "match": true
+  },
+  {
+   "path": "assets/schoolAccess-CrDLO-TF.js",
+   "status": 200,
+   "match": true
+  },
+  {
+   "path": "assets/SessionSheet-B4AnnmT2.js",
+   "status": 200,
+   "match": true
+  },
+  {
+   "path": "assets/SessionSheet-p5Rvd2i_.css",
+   "status": 200,
+   "match": true
+  },
+  {
+   "path": "assets/Settings-CQugydu0.js",
+   "status": 200,
+   "match": true
+  },
+  {
+   "path": "assets/Settings-CSDUHXqD.css",
+   "status": 200,
+   "match": true
+  },
+  {
+   "path": "assets/sf2-C0z-L8Ss.js",
+   "status": 200,
+   "match": true
+  },
+  {
+   "path": "assets/Sf2Sheet-C_URTpaV.js",
+   "status": 200,
+   "match": true
+  },
+  {
+   "path": "assets/Sheet-B8qMU3iw.js",
+   "status": 200,
+   "match": true
+  },
+  {
+   "path": "assets/strings-DXBAz9VF.js",
+   "status": 200,
+   "match": true
+  },
+  {
+   "path": "assets/tempPassRequests-CvvAeRWe.js",
+   "status": 200,
+   "match": true
+  },
+  {
+   "path": "assets/thread-BPiLT1bX.js",
+   "status": 200,
+   "match": true
+  },
+  {
+   "path": "assets/useLinks-Pq40I9QT.js",
+   "status": 200,
+   "match": true
+  },
+  {
+   "path": "assets/useSwipeToClose-DLlQRAFU.js",
+   "status": 200,
+   "match": true
+  },
+  {
+   "path": "assets/Verify-GZtKPcPY.js",
+   "status": 200,
+   "match": true
+  },
+  {
+   "path": "firebase-messaging-sw.js",
+   "status": 200,
+   "match": true
+  },
+  {
+   "path": "icons/icon-192.png",
+   "status": 200,
+   "match": true
+  },
+  {
+   "path": "icons/icon-512.png",
+   "status": 200,
+   "match": true
+  },
+  {
+   "path": "icons/icon-maskable-512.png",
+   "status": 200,
+   "match": true
+  },
+  {
+   "path": "index.html",
+   "status": 200,
+   "match": true
+  },
+  {
+   "path": "manifest.webmanifest",
+   "status": 200,
+   "match": true
+  }
+ ]
+}
