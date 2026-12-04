@@ -172,3 +172,91 @@ export async function getQrReprintRequests(deps, input) {
   });
   return { learners, requests };
 }
+
+// ---- Administrators (adminCall): approve into the Saved batch or decline. ----
+
+const requestId = (input) => {
+  if (!identifier(input?.requestId)) fail('invalid-argument', 'Choose a request.');
+  return input.requestId;
+};
+
+export async function listQrReprintRequests(deps, input) {
+  const { db } = deps;
+  const status = input?.status ?? 'pending';
+  if (!QR_LIST_STATUSES.includes(status)) fail('invalid-argument', 'Choose waiting, approved, printed or declined requests.');
+  const { schoolYear } = await currentYear(db);
+  const open = status === 'pending' || status === 'approved';
+  // Composite indexes: (status, schoolYear, createdAt) both directions.
+  const snap = await requestsOf(db).where('status', '==', status).where('schoolYear', '==', schoolYear)
+    .orderBy('createdAt', open ? 'asc' : 'desc').limit(ADMIN_LIST + 1).get();
+  const truncated = snap.size > ADMIN_LIST;
+  const docs = snap.docs.slice(0, ADMIN_LIST);
+  const ids = [...new Set(docs.map((d) => d.data().studentId).filter(identifier))];
+  const [students, enrollments, batch] = await Promise.all([
+    readAll(db, ids.map((id) => db.doc(`students/${id}`))),
+    open ? readAll(db, ids.map((id) => db.doc(`enrollments/${id}_${schoolYear}`))) : [],
+    open ? readAll(db, ids.map((id) => batchRef(db, id))) : [],
+  ]);
+  const at = (list) => new Map(ids.map((id, i) => [id, list[i]]));
+  const [studentOf, enrollmentOf, batchOf] = [at(students), at(enrollments), at(batch)];
+  const requests = docs.map((d) => {
+    const r = d.data();
+    const student = studentOf.get(r.studentId);
+    return {
+      id: d.id, studentId: r.studentId || '', displayName: r.displayName || '', lrn: student?.lrn || r.lrn || '', sectionId: r.sectionId || '',
+      sectionName: r.sectionName || '', gradeLevel: r.gradeLevel, reason: r.reason || '', note: r.note || '', requestedByName: r.requestedByName || '',
+      createdAt: millis(r.createdAt), status: r.status, declineReason: r.status === 'declined' ? r.declineReason || '' : '',
+      // An open request that can no longer be met: SIMS suggests declining it.
+      blocker: open ? qrReprintBlocker({ student, enrollment: enrollmentOf.get(r.studentId), sectionId: r.sectionId, schoolYear, openRequest: false }) : null,
+      inBatch: open && Boolean(batchOf.get(r.studentId)),
+    };
+  });
+  return { requests, truncated };
+}
+
+export async function approveQrReprint(deps, input) {
+  const { db, email } = deps;
+  const id = requestId(input);
+  const { schoolYear, ended } = await currentYear(db);
+  if (ended) fail('failed-precondition', `The ${schoolYear} school year has ended.`);
+  const ref = requestsOf(db).doc(id);
+  return db.runTransaction(async (tx) => {
+    const request = (await tx.get(ref)).data();
+    if (!request || request.schoolYear !== schoolYear || !identifier(request.studentId)) fail('not-found', 'Request not found.');
+    if (request.status !== 'pending' && request.status !== 'approved') fail('failed-precondition', 'This request was already handled.');
+    const [student, enrollment, entry] = await Promise.all([
+      tx.get(db.doc(`students/${request.studentId}`)), tx.get(db.doc(`enrollments/${request.studentId}_${schoolYear}`)), tx.get(batchRef(db, request.studentId)),
+    ]);
+    if (request.status === 'approved' && entry.exists) fail('failed-precondition', 'This learner is already in the Saved batch.');
+    if (qrReprintBlocker({ student: student.data(), enrollment: enrollment.data(), sectionId: request.sectionId, schoolYear, openRequest: false })) {
+      fail('failed-precondition', 'This request can no longer be met. Decline it instead.');
+    }
+    // Reads end here.
+    const at = FieldValue.serverTimestamp();
+    if (request.status === 'pending') tx.update(ref, { status: 'approved', approvedBy: email, approvedAt: at });
+    tx.set(batchRef(db, request.studentId), { addedAt: at, addedBy: email, requestId: id });
+    audit(db, tx, email, 'staff', request.status === 'pending' ? 'qrReprint.approved' : 'qrReprint.readded', id,
+      { studentId: request.studentId, sectionId: request.sectionId, gradeLevel: request.gradeLevel });
+    return { ok: true };
+  });
+}
+
+export async function declineQrReprint(deps, input) {
+  const { db, email } = deps;
+  const id = requestId(input);
+  const reason = typeof input.reason === 'string' ? cleanQrText(input.reason, QR_DECLINE_MAX) : '';
+  if (!reason) fail('invalid-argument', `Tell the adviser why. Enter a reason of 1–${QR_DECLINE_MAX} characters.`);
+  const ref = requestsOf(db).doc(id);
+  return db.runTransaction(async (tx) => {
+    const request = (await tx.get(ref)).data();
+    if (!request || !identifier(request.studentId)) fail('not-found', 'Request not found.');
+    if (request.status !== 'pending' && request.status !== 'approved') fail('failed-precondition', 'This request was already handled.');
+    const entry = (await tx.get(batchRef(db, request.studentId))).data();
+    // Reads end here.
+    tx.update(ref, { status: 'declined', open: false, declineReason: reason, decidedBy: email, decidedAt: FieldValue.serverTimestamp() });
+    if (entry?.requestId === id) tx.delete(batchRef(db, request.studentId));
+    notify(db, tx, request, id, 'declined', qrDeclinedNotice({ name: request.displayName || '', reason }));
+    audit(db, tx, email, 'staff', 'qrReprint.declined', id, { studentId: request.studentId, sectionId: request.sectionId, gradeLevel: request.gradeLevel });
+    return { ok: true };
+  });
+}

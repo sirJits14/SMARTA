@@ -32,7 +32,7 @@ import {
   requestTempPasses, withdrawTempPassRequest, getTempPassRequests, listTempPassRequests, fulfilTempPassRequests, markTempPassRequestsPrinted,
   declineTempPassRequest,
 } from './src/handlers/tempPassRequests.js';
-import { requestQrReprints, withdrawQrReprint, getQrReprintRequests } from './src/handlers/qrReprints.js';
+import { requestQrReprints, withdrawQrReprint, getQrReprintRequests, listQrReprintRequests, approveQrReprint, declineQrReprint } from './src/handlers/qrReprints.js';
 
 setGlobalOptions({ region: 'asia-southeast1', minInstances: 0, maxInstances: 10, memory: '256MiB' });
 
@@ -167,6 +167,9 @@ export const declineTempPassRequestFn = staffCall(declineTempPassRequest);
 export const requestQrReprintsFn = schoolCall(requestQrReprints);
 export const withdrawQrReprintFn = schoolCall(withdrawQrReprint);
 export const getQrReprintRequestsFn = schoolCall(getQrReprintRequests);
+export const listQrReprintRequestsFn = adminCall(listQrReprintRequests);
+export const approveQrReprintFn = adminCall(approveQrReprint);
+export const declineQrReprintFn = adminCall(declineQrReprint);
 // The pass is settled first, so a Storage failure only leaves the photo delete to retry.
 export const onStudentWritten = onDocumentWritten({ document: 'students/{studentId}', retry: true }, async (event) => {
   const { studentId } = event.params;

@@ -1,7 +1,8 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { Timestamp } from 'firebase-admin/firestore';
 import { db, clearAll, seedSchool } from './helpers.js';
-import { requestQrReprints, withdrawQrReprint, getQrReprintRequests } from '../../src/handlers/qrReprints.js';
+import { requestQrReprints, withdrawQrReprint, getQrReprintRequests, listQrReprintRequests, approveQrReprint, declineQrReprint } from '../../src/handlers/qrReprints.js';
+import { inboxRef } from '../../src/handlers/schoolAccess.js';
 import { requestQrReprintsFn, withdrawQrReprintFn, getQrReprintRequestsFn } from '../../index.js';
 
 export const year = '2026-2027';
@@ -82,5 +83,75 @@ describe('getQrReprintRequests', () => {
     const { learners, requests } = await getQrReprintRequests(school(), { sectionId: 'SEC1' });
     expect(learners.map((l) => [l.studentId, l.blocker])).toEqual([['S1', 'already-requested'], ['S3', null], ['S4', 'not-printed']]);
     expect(requests).toEqual([expect.objectContaining({ studentId: 'S1', reason: 'lost', status: 'pending', declineReason: '' })]);
+  });
+});
+
+const admin = () => ({ db: db(), now: () => NOW, uid: 'admin', email: 'admin@x.test' });
+const inbox = async (uid, requestId) => (await inboxRef(db(), uid, `qrReprint:${requestId}`).get()).data();
+const filed = async (studentId = 'S1') => (await ask([item(studentId)])).created[0].requestId;
+
+describe('listQrReprintRequests', () => {
+  it('lists waiting requests oldest first with the current LRN', async () => {
+    const first = await filed('S1');
+    const second = await filed('S3');
+    const { requests, truncated } = await listQrReprintRequests(admin(), {});
+    expect(truncated).toBe(false);
+    expect(requests.map((r) => r.id)).toEqual([first, second]);
+    expect(requests[0]).toMatchObject({ studentId: 'S1', lrn: '100000000001', sectionName: 'Rizal', gradeLevel: 7, reason: 'lost',
+      requestedByName: 'Ava Adviser', status: 'pending', blocker: null, inBatch: false });
+  });
+  it('refuses an unknown status', async () => {
+    await expect(listQrReprintRequests(admin(), { status: 'withdrawn' })).rejects.toMatchObject({ code: 'invalid-argument' });
+  });
+});
+
+describe('approveQrReprint', () => {
+  it('approves into the Saved batch', async () => {
+    const id = await filed();
+    await approveQrReprint(admin(), { requestId: id });
+    expect(await request(id)).toMatchObject({ status: 'approved', open: true, approvedBy: 'admin@x.test', approvedAt: expect.any(Timestamp) });
+    expect((await db().doc('id_card_batch/S1').get()).data()).toEqual({ addedAt: expect.any(Timestamp), addedBy: 'admin@x.test', requestId: id });
+    const [row] = (await listQrReprintRequests(admin(), { status: 'approved' })).requests;
+    expect(row).toMatchObject({ id, inBatch: true });
+  });
+  it('adds an approved request back after it left the batch, and refuses a second approval while it is in', async () => {
+    const id = await filed();
+    await approveQrReprint(admin(), { requestId: id });
+    await expect(approveQrReprint(admin(), { requestId: id })).rejects.toMatchObject({ code: 'failed-precondition' });
+    await db().doc('id_card_batch/S1').delete();
+    await approveQrReprint(admin(), { requestId: id });
+    expect((await db().doc('id_card_batch/S1').get()).exists).toBe(true);
+  });
+  it('refuses a request that can no longer be met', async () => {
+    const id = await filed();
+    await db().doc(`enrollments/S1_${year}`).update({ status: 'dropped' });
+    await expect(approveQrReprint(admin(), { requestId: id })).rejects.toMatchObject({ code: 'failed-precondition', message: 'This request can no longer be met. Decline it instead.' });
+  });
+});
+
+describe('declineQrReprint', () => {
+  it('declines a waiting request, notifies the adviser and frees the learner', async () => {
+    const id = await filed();
+    await declineQrReprint(admin(), { requestId: id, reason: ' Card was found ' });
+    expect(await request(id)).toMatchObject({ status: 'declined', open: false, declineReason: 'Card was found', decidedBy: 'admin@x.test' });
+    expect(await inbox('adv', id)).toMatchObject({ type: 'qr_reprint_request', status: 'declined', title: 'QR reprint request declined', body: 'Ana B. Cruz: Card was found' });
+    expect((await ask([item('S1')])).created).toHaveLength(1);
+  });
+  it('removes the batch entry this request added, but not one added by hand', async () => {
+    const id = await filed();
+    await approveQrReprint(admin(), { requestId: id });
+    await declineQrReprint(admin(), { requestId: id, reason: 'Duplicate' });
+    expect((await db().doc('id_card_batch/S1').get()).exists).toBe(false);
+    const other = await filed('S3');
+    await approveQrReprint(admin(), { requestId: other });
+    await db().doc('id_card_batch/S3').set({ addedAt: Timestamp.fromMillis(2), addedBy: 'admin@x.test' });
+    await declineQrReprint(admin(), { requestId: other, reason: 'Duplicate' });
+    expect((await db().doc('id_card_batch/S3').get()).exists).toBe(true);
+  });
+  it('needs a reason and refuses a closed request', async () => {
+    const id = await filed();
+    await expect(declineQrReprint(admin(), { requestId: id, reason: ' ' })).rejects.toMatchObject({ code: 'invalid-argument' });
+    await withdrawQrReprint(school(), { requestId: id });
+    await expect(declineQrReprint(admin(), { requestId: id, reason: 'Late' })).rejects.toMatchObject({ code: 'failed-precondition' });
   });
 });
