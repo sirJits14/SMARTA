@@ -89,6 +89,12 @@ describe('strings', () => {
     for (const k of ['classActions', 'sf2Button', 'sf2Title', 'sf2Hint', 'sf2Month', 'sf2Download', 'sf2Preparing', 'sf2Close', 'sf2NoLearners', 'sf2NoMonths', 'sf2Ready', 'sf2Save', 'sf2Failed', 'sf2SaveFailed'])
       expect(typeof S[k], k).toBe('string');
   });
+  it('has the class tile labels', () => {
+    expect(S).toMatchObject({
+      tileAddLearner: 'Add learner', tilePhotos: 'Photos', tilePass: 'Temp pass', tileQr: 'QR reprint', tileSf2: 'SF2',
+      tileRequests: 'Requests', requestsTileWaiting: 'waiting for approval',
+    });
+  });
   it('has the temporary pass request strings', () => {
     expect(S).toMatchObject({
       passRequestButton: 'Request temporary pass', passRequestTitle: 'Request temporary passes',

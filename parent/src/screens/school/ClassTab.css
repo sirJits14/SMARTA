@@ -13,8 +13,25 @@
 .class-link[aria-pressed="true"] { color: var(--t-ink); }
 .class-link:disabled { color: var(--t-disabled-ink); cursor: not-allowed; }
 .class-note { margin: 0 0 12px; color: var(--t-muted); font-size: 13px; line-height: 1.5; }
-.class-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 12px; margin: -6px 0 16px; }
-.class-actions .class-note { margin: 0; text-align: center; }
+/* Class options: one row of equal icon tiles (ClassActions). Columns shrink together on narrow phones and
+   stop at 88 px on wide screens, so 1 to 6 tiles always sit evenly in one centered row. */
+.class-actions { margin: -6px 0 16px; }
+.class-tiles { display: grid; grid-template-columns: repeat(var(--tiles, 5), minmax(0, 88px)); justify-content: center; gap: 4px; }
+.class-tile { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; min-height: 44px; padding: 4px 2px; border: 0; border-radius: 14px; background: none; color: var(--t-muted); font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.class-tile-icon { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 14px; background: var(--t-tint); color: var(--t-primary-deep); transition: background-color 0.15s ease-out, transform 0.15s ease-out; }
+.class-tile-label { max-width: 100%; font-size: 12px; font-weight: 500; line-height: 1.25; text-align: center; }
+@media (max-width: 340px) { .class-tiles { gap: 2px; } .class-tile { padding-inline: 0; } .class-tile-label { font-size: 11px; } }
+@media (hover: hover) { .class-tile:hover .class-tile-icon { background: color-mix(in srgb, var(--t-primary) 16%, var(--t-tint)); } }
+.class-tile:active .class-tile-icon { transform: scale(0.94); }
+.class-tile:focus-visible { outline: 2px solid var(--t-focus); outline-offset: 2px; }
+.class-tile--off { cursor: default; }
+.class-tile--off .class-tile-icon, .class-tile--off:hover .class-tile-icon { background: var(--t-disabled-bg); color: var(--t-disabled-ink); }
+.class-tile--off .class-tile-label { color: var(--t-disabled-ink); }
+.class-tile--off:active .class-tile-icon { transform: none; }
+.class-tile-badge { position: absolute; top: -6px; right: -8px; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; background: var(--t-absent); color: var(--t-on-primary); box-shadow: 0 0 0 2px var(--t-bg); font-size: 11px; font-weight: 700; line-height: 20px; text-align: center; font-variant-numeric: tabular-nums; }
+.class-actions-reason { margin: 8px 0 0; color: var(--t-muted); font-size: 13px; line-height: 1.5; text-align: center; }
+.class-actions-reason:empty { margin: 0; }
+@media (prefers-reduced-motion: reduce) { .class-tile-icon { transition: none; } .class-tile:active .class-tile-icon { transform: none; } }
 .class-sheet { max-height: 92dvh; overflow-y: auto; overscroll-behavior: contain; }
 .class-chip { display: inline-flex; flex: 0 0 auto; align-items: center; padding: 2px 10px; border-radius: 999px; background: var(--t-tint); color: var(--t-primary-deep); font-size: 12px; font-weight: 500; white-space: nowrap; }
 .class-chip--rejected, .class-chip--declined { background: var(--t-feedback-bg); color: var(--t-feedback-ink); }
