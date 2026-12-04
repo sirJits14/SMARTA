@@ -28,13 +28,8 @@ export function chunkSlips(slips, paperKey = DEFAULT_PAPER) {
   for (let i = 0; i < slips.length; i += perSheet) out.push(slips.slice(i, i + perSheet));
   return out;
 }
-export const activationUrl = (base, code) => `${base.replace(/\/+$/, '')}/activate?c=${code}`;
-export const formatCodeForPrint = (code) => `${code.slice(0, 4)}-${code.slice(4)}`;
-
-// The adviser's separate slot is deliberately not mentioned here; parents
-// are told about it in the parent app's consent notice.
-export const slipInstructions = (portalUrl, schoolYear) =>
-  `Scan the QR or enter this code at ${portalUrl.replace(/^https?:\/\//, '').replace(/\/+$/, '')}. Valid SY ${schoolYear} · up to 2 parents/guardians. Keep this private. Activating means you agree to the school's privacy notice.`;
+// Shared with the Parent App, which prints one slip at a time (spec 2026-12-04).
+export { activationUrl, formatCodeForPrint, slipInstructions } from '../../shared/activationSlip.js';
 
 // Same print technique as src/pages/idCardPrintLayout.js: hide known chrome
 // classes explicitly and collapse the app shell to a single column so print
