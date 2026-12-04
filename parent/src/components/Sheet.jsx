@@ -1,12 +1,14 @@
 import { useEffect, useId, useRef } from 'react';
 import { createPortal } from 'react-dom';
+import { useSwipeToClose } from '../hooks/useSwipeToClose.js';
 
 // A bottom sheet over the page. Portalled to <body> so no ancestor's transform or filter can trap the
 // fixed overlay (see FlagSheet and ScanSheet). Escape and a tap outside close it unless `busy`; focus
-// goes to the first enabled control and returns to whatever opened the sheet.
+// goes to the first enabled control and returns to whatever opened the sheet. Swiping it down closes it too.
 export default function Sheet({ title, hint, busy = false, onClose, children }) {
   const dialog = useRef(null);
   const titleId = useId();
+  useSwipeToClose(dialog, { onClose, disabled: busy });
   useEffect(() => {
     const opener = document.activeElement;
     dialog.current?.querySelector('input:not(:disabled), select:not(:disabled), textarea:not(:disabled), button:not(:disabled)')?.focus();

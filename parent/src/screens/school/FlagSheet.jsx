@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Btn, Banner, Inp } from '../../components/ui.jsx';
 import { FLAG_REASONS, RESTORE_REASONS, reasonText } from '../../lib/classSession.js';
+import { useSwipeToClose } from '../../hooks/useSwipeToClose.js';
 
 // Two taps to flag: the learner, then a reason. Portalled to <body> so no
 // ancestor's transform or filter can trap the fixed overlay (see ScanSheet).
@@ -10,6 +11,7 @@ export default function FlagSheet({ rows, session, mode, busy, error, onConfirm,
   const [other, setOther] = useState(false);
   const [otherText, setOtherText] = useState('');
   const dialog = useRef(null);
+  useSwipeToClose(dialog, { onClose, disabled: busy });
   useEffect(() => {
     const opener = document.activeElement;
     dialog.current?.querySelector('.flag-reason')?.focus();
