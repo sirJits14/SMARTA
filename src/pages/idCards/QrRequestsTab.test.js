@@ -8,7 +8,7 @@ vi.mock('../../data/qrReprints.js', () => ({ listQrReprintRequests: vi.fn(() => 
 import { QrRequestTable } from './QrRequestsTab.jsx';
 
 const row = (id, over = {}) => ({ id, studentId: `s${id}`, displayName: `Learner ${id}`, lrn: `10000000000${id}`, sectionName: 'Rizal', gradeLevel: 8,
-  reason: 'lost', note: '', requestedByName: 'Ava Adviser', status: 'pending', declineReason: '', blocker: null, inBatch: false, ...over });
+  reason: 'lost', note: '', requestedByName: 'Ava Adviser', status: 'pending', createdAt: Date.UTC(2026, 11, 4, 4), declineReason: '', blocker: null, inBatch: false, ...over });
 const table = (props) => renderToStaticMarkup(React.createElement(QrRequestTable, { rows: [], filter: 'pending', busy: false, onApprove() {}, onDecline() {}, ...props }));
 
 describe('QrRequestTable', () => {
@@ -17,6 +17,8 @@ describe('QrRequestTable', () => {
     expect(html).toContain('Learner 1');
     expect(html).toContain('Lost');
     expect(html).toContain('Fell in the river');
+    expect(html).toContain('Ava Adviser');
+    expect(html).toContain('Dec 4, 2026');
     expect(html).toContain('Approve');
     expect(html).toContain('Decline');
   });

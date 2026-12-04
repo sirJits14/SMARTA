@@ -27,7 +27,7 @@ export function QrRequestTable({ rows, filter, busy, onApprove, onDecline }) {
       <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
         <thead><tr style={S.thead}>
           <th style={S.th}>Name</th><th style={S.th}>LRN</th><th style={S.th}>Section</th><th style={S.th}>Reason</th>
-          <th style={S.th}>Requested by</th><th style={S.th}>{filter === 'declined' ? 'Decline reason' : 'Note'}</th>
+          <th style={S.th}>Requested</th><th style={S.th}>{filter === 'declined' ? 'Decline reason' : 'Note'}</th>
           {open && <th style={S.th}><span className="sims-sr-only">Actions</span></th>}
         </tr></thead>
         <tbody>{rows.map((r) => (
@@ -45,7 +45,10 @@ export function QrRequestTable({ rows, filter, busy, onApprove, onDecline }) {
             <td style={{ ...S.td, ...T.num }}>{r.lrn || '—'}</td>
             <td style={S.td}>{`Grade ${r.gradeLevel} - ${r.sectionName || '—'}`}</td>
             <td style={S.td}>{REASON[r.reason] ?? '—'}</td>
-            <td style={S.td}>{r.requestedByName || '—'}</td>
+            <td style={S.td}>
+              {r.requestedByName || '—'}
+              {r.createdAt && <div style={{ color: T.inkMuted }}>{new Date(r.createdAt).toLocaleDateString('en-PH', { year: 'numeric', month: 'short', day: 'numeric' })}</div>}
+            </td>
             <td style={{ ...S.td, minWidth: 180, maxWidth: 320, overflowWrap: 'break-word' }}>{(filter === 'declined' ? r.declineReason : r.note) || '—'}</td>
             {open && <td style={S.tdActions}>
               {!r.blocker && filter === 'pending' && <Btn disabled={busy} onClick={() => onApprove(r)}>Approve</Btn>}
