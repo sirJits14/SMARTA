@@ -14,7 +14,7 @@ Two independent Parent App features for class advisers (School mode, Class tab):
    (QR + name + LRN). An administrator approves it into the SIMS **Saved batch**, prints it with the
    existing layout, and the adviser is told it is ready.
 2. **New activation slip.** The adviser taps a learner's name and makes a new parent activation slip
-   on the spot. The learner's previous slip stops working.
+   on the spot, with no approval step. The learner's previous slip stops working at once.
 
 The two parts share no data and can ship separately.
 
@@ -29,7 +29,7 @@ The two parts share no data and can ship separately.
 | 5 | QR request reason | Required: **Lost** or **Damaged**. Optional note, up to 500 characters. |
 | 6 | QR request lifecycle | `pending` → `approved` → `printed`; or `declined` (reason required) from `pending`; or `withdrawn` by the adviser while `pending`. |
 | 7 | QR adviser notice | Parent App inbox. Printed: "QR card for {name} is ready for pick-up at {place}." (uses `settings/app.passPickupPlace`; blank → "is ready for pick-up."). Declined: includes the reason. |
-| 8 | Who makes activation slips | The class adviser, for learners in their own class. Not parents. |
+| 8 | Who makes activation slips | The class adviser, for learners in their own class. Not parents. **No approval**: the new slip is made and usable immediately; nobody in SIMS approves, reviews or releases it. |
 | 9 | Slip output | The slip is shown on screen with **Save image** and **Print**. Same look and QR as the SIMS activation slip. |
 | 10 | Effect on the old slip | Every open (issued/exhausted) code of the learner for that school year is revoked. Guardians already linked **stay linked** and keep counting toward the 2-guardian / 1-adviser slots. |
 | 11 | Slip guard | Confirm dialog warning that the old slip stops working; reason required: Lost, Damaged, Not received, Other (Other needs text). Audit-logged and rate-limited. |
@@ -154,6 +154,7 @@ build; check the reCAPTCHA key in the bundle); then Parent with `npm run deploy:
 ## Out of scope
 
 - Parents making their own slips.
+- Any approval, request queue or SIMS review for adviser-made slips (they are only audit-logged).
 - Unlinking guardians when a new slip is made.
 - Non-admin approval of QR requests.
 - Changing the official card layout.
