@@ -59,15 +59,15 @@ describe('compareLearners', () => {
       { studentId: '0', lastName: 'Cruz', firstName: 'Ana' },
     ])).toEqual(['0', '1', '2', '3']);
   });
-  it('ignores case and accents', () => {
+  it('ignores case and accents, so the first name decides between look-alike last names', () => {
     expect(ids([
-      { studentId: 'a', lastName: 'Dela Cruz', firstName: 'Ben' },
-      { studentId: 'b', lastName: 'dela cruz', firstName: 'Ana' },
-    ])).toEqual(['b', 'a']);
+      { studentId: 'a', lastName: 'Dela Cruz', firstName: 'Ana' },
+      { studentId: 'b', lastName: 'dela cruz', firstName: 'Ben' },
+    ])).toEqual(['a', 'b']);
     expect(ids([
-      { studentId: 'a', lastName: 'Peña', firstName: 'Carlo' },
-      { studentId: 'b', lastName: 'Pena', firstName: 'Ana' },
-    ])).toEqual(['b', 'a']);
+      { studentId: 'a', lastName: 'Peña', firstName: 'Ana' },
+      { studentId: 'b', lastName: 'Pena', firstName: 'Ben' },
+    ])).toEqual(['a', 'b']);
   });
   it('treats missing names as empty', () => {
     expect(ids([{ studentId: 'b', lastName: 'Abad' }, { studentId: 'a' }])).toEqual(['a', 'b']);
