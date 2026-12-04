@@ -19,9 +19,9 @@ describe('qrReprintBlocker', () => {
     expect(blocker({ student: { ...printed, status: 'dropped' } })).toBe('inactive');
     expect(blocker({ student: { ...printed, lrn: ' ' } })).toBe('no-lrn');
   });
-  it('refuses a learner whose card was never printed, or printed for an old LRN', () => {
-    expect(blocker({ student: { ...printed, idCard: undefined } })).toBe('not-printed');
-    expect(blocker({ student: { ...printed, idCard: { printedAt: 1, lrn: '999' } } })).toBe('not-printed');
+  it('allows a learner with no SIMS print record, or one printed for an old LRN', () => {
+    expect(blocker({ student: { ...printed, idCard: undefined } })).toBeNull();
+    expect(blocker({ student: { ...printed, idCard: { printedAt: 1, lrn: '999' } } })).toBeNull();
   });
   it('refuses a learner who already has an open request', () => {
     expect(blocker({ openRequest: true })).toBe('already-requested');

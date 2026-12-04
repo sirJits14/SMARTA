@@ -46,11 +46,11 @@ describe('requestQrReprints', () => {
     expect(rows).toHaveLength(2);
     expect(JSON.stringify(rows)).not.toContain('bus');
   });
-  it('skips a learner whose card was never printed, and one already requested', async () => {
+  it('files for a learner with no SIMS print record, and skips one already requested', async () => {
     await ask([item('S3')]);
     const { created, skipped } = await ask([item('S4'), item('S3')]);
-    expect(created).toEqual([]);
-    expect(skipped).toEqual([{ studentId: 'S4', reason: 'not-printed' }, { studentId: 'S3', reason: 'already-requested' }]);
+    expect(created.map((c) => c.studentId)).toEqual(['S4']);
+    expect(skipped).toEqual([{ studentId: 'S3', reason: 'already-requested' }]);
   });
   it('refuses another class, a missing reason and more than 40 open requests', async () => {
     await expect(requestQrReprints(school('adv2'), { sectionId: 'SEC1', items: [item('S1')] })).rejects.toMatchObject({ code: 'permission-denied' });
@@ -81,7 +81,7 @@ describe('getQrReprintRequests', () => {
   it('lists the class with blockers and the adviser\'s requests, newest first', async () => {
     await ask([item('S1')]);
     const { learners, requests } = await getQrReprintRequests(school(), { sectionId: 'SEC1' });
-    expect(learners.map((l) => [l.studentId, l.blocker])).toEqual([['S1', 'already-requested'], ['S3', null], ['S4', 'not-printed']]);
+    expect(learners.map((l) => [l.studentId, l.blocker])).toEqual([['S1', 'already-requested'], ['S3', null], ['S4', null]]);
     expect(requests).toEqual([expect.objectContaining({ studentId: 'S1', reason: 'lost', status: 'pending', declineReason: '' })]);
   });
 });
