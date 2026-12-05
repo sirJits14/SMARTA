@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
   isIdCardPrinted, sectionShortLabel, sortIdCardBatch, groupBySection, cardsLabel,
-  enrolledEntries, buildBatchView, sheetFillLabel,
+  enrolledEntries, buildBatchView, sheetFillLabel, buildApprovedView, approvedTabLabel, approvalText,
   SECTION_PRINT_COLORS, sectionColorMap, sectionLegendLabel, SECTION_BORDER_OPACITY, sectionBorderColor,
+  adviserNoticeSummary, adviserNoticeText, ADVISER_NOTICE_LINE,
 } from './idCardQueue.js';
+import { personText, whenText } from './learnerRequests.js';
 
 const SY = '2026-2027';
 const rizal = { id: 'rizal', gradeLevel: 7, name: 'Rizal', schoolYear: SY };
@@ -214,5 +216,66 @@ describe('sectionLegendLabel', () => {
   it('gives a short grade-first label', () => {
     expect(sectionLegendLabel(rizal)).toBe('G7 Rizal');
     expect(sectionLegendLabel(acacia)).toBe('G11 Acacia STEM');
+  });
+});
+
+describe('buildApprovedView', () => {
+  const ana = learner('ana', 'Abad', 'F');
+  const ben = learner('ben', 'Bautista', 'M');
+  const gone = learner('gone', 'Cruz', 'M');
+  const students = [ana, ben, gone];
+  const enrolled = enrolledEntries({ students, enrollments: [enroll(ana, rizal), enroll(ben, rizal)], sections: [rizal], schoolYear: SY });
+  const approval = (id) => ({ id, approvedByName: 'Cleo Curriculum', requestId: `R-${id}`, schoolYear: SY, approvedAt: null });
+
+  it('pairs each enrolled learner with their section and approval, in print order', () => {
+    const { printable } = buildApprovedView({ approvedDocs: [approval('ana'), approval('ben')], enrolled, students });
+    expect(ids(printable)).toEqual(['ben', 'ana']);
+    expect(printable[0].section).toBe(rizal);
+    expect(printable[0].approval.requestId).toBe('R-ben');
+  });
+  it('lists a learner who is no longer enrolled, or whose record is gone, as not printable', () => {
+    const { printable, notPrintable } = buildApprovedView({ approvedDocs: [approval('gone'), approval('missing')], enrolled, students });
+    expect(printable).toEqual([]);
+    expect(notPrintable.map((e) => [e.id, e.student?.id ?? null, e.approval.requestId]))
+      .toEqual([['gone', 'gone', 'R-gone'], ['missing', null, 'R-missing']]);
+  });
+});
+
+describe('approvedTabLabel', () => {
+  it('shows the count only when someone is waiting', () => {
+    expect(approvedTabLabel(0)).toBe('Recently approved');
+    expect(approvedTabLabel(3)).toBe('Recently approved · 3');
+  });
+});
+
+describe('approvalText', () => {
+  it('names the approver and when', () => {
+    const ms = Date.UTC(2026, 9, 29, 1);
+    expect(approvalText({ approvedByName: 'Cleo Curriculum', approvedAt: { toMillis: () => ms } }))
+      .toBe(`Approved by ${personText('Cleo Curriculum')} · ${whenText(ms)}`);
+  });
+  it('leaves out a time the server has not filled in yet, and an unnamed approver reads "staff"', () => {
+    expect(approvalText({ approvedByName: '', approvedAt: null })).toBe('Approved by staff');
+  });
+});
+
+describe('adviser notices on print', () => {
+  const sections = [{ id: 'A', schoolAdviserUid: 'u1' }, { id: 'B', schoolAdviserUid: 'u2' }, { id: 'C' }];
+  const enrollments = [
+    { studentId: 's1', sectionId: 'A', schoolYear: SY, status: 'enrolled' },
+    { studentId: 's2', sectionId: 'A', schoolYear: SY, status: 'enrolled' },
+    { studentId: 's3', sectionId: 'B', schoolYear: SY, status: 'enrolled' },
+    { studentId: 's4', sectionId: 'C', schoolYear: SY, status: 'enrolled' },
+    { studentId: 's5', sectionId: 'B', schoolYear: '2025-2026', status: 'enrolled' },
+  ];
+  const ids = (...list) => list.map((id) => ({ id }));
+  it('counts distinct linked advisers and learners whose section has none', () => {
+    expect(adviserNoticeSummary(ids('s1', 's2', 's3', 's4', 's5'), { sections, enrollments, schoolYear: SY })).toEqual({ advisers: 2, without: 2 });
+  });
+  it('words the summary', () => {
+    expect(adviserNoticeText({ advisers: 2, without: 0 })).toBe('Printed. 2 advisers will be told.');
+    expect(adviserNoticeText({ advisers: 1, without: 1 })).toBe('Printed. 1 adviser will be told. 1 learner has no adviser in the Parent App.');
+    expect(adviserNoticeText({ advisers: 0, without: 3 })).toBe('Printed. 0 advisers will be told. 3 learners have no adviser in the Parent App.');
+    expect(ADVISER_NOTICE_LINE).toBe('Their advisers will see QR Code printing is done in the Parent App.');
   });
 });

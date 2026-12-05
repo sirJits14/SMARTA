@@ -60,6 +60,13 @@ describe('requestQrReprints', () => {
     await batch.commit();
     await expect(ask([item('S1')])).rejects.toMatchObject({ code: 'resource-exhausted' });
   });
+  it('skips learners queued in the Saved batch or Recently approved', async () => {
+    await db().doc('id_card_batch/S3').set({ addedAt: Timestamp.fromMillis(2000), addedBy: 'admin@x.test' });
+    await db().doc('id_card_approved/S4').set({ approvedAt: Timestamp.fromMillis(3000), requestId: 'lr1', schoolYear: year });
+    const { created, skipped } = await ask([item('S1'), item('S3'), item('S4')]);
+    expect(created.map((c) => c.studentId)).toEqual(['S1']);
+    expect(skipped).toEqual([{ studentId: 'S3', reason: 'queued' }, { studentId: 'S4', reason: 'queued' }]);
+  });
 });
 
 describe('withdrawQrReprint', () => {
@@ -83,6 +90,28 @@ describe('getQrReprintRequests', () => {
     const { learners, requests } = await getQrReprintRequests(school(), { sectionId: 'SEC1' });
     expect(learners.map((l) => [l.studentId, l.blocker])).toEqual([['S1', 'already-requested'], ['S3', null], ['S4', null]]);
     expect(requests).toEqual([expect.objectContaining({ studentId: 'S1', reason: 'lost', status: 'pending', declineReason: '' })]);
+  });
+  it('blocks queued learners and shows them as waiting for print, unless a real request is open', async () => {
+    await db().doc('id_card_batch/S3').set({ addedAt: Timestamp.fromMillis(2000), addedBy: 'admin@x.test' });
+    await db().doc('id_card_approved/S4').set({ approvedAt: Timestamp.fromMillis(3000), approvedByName: 'Reg', requestId: 'lr1', schoolYear: year });
+    await ask([item('S1')]);
+    await db().doc('id_card_batch/S1').set({ addedAt: Timestamp.fromMillis(4000), addedBy: 'admin@x.test' });
+    const { learners, requests } = await getQrReprintRequests(school(), { sectionId: 'SEC1' });
+    expect(learners.map((l) => [l.studentId, l.blocker])).toEqual([['S1', 'already-requested'], ['S3', 'queued'], ['S4', 'queued']]);
+    expect(requests.map((r) => [r.kind, r.studentId, r.status])).toEqual([
+      ['request', 'S1', 'pending'], ['queued', 'S4', 'queued'], ['queued', 'S3', 'queued'],
+    ]);
+    expect(requests.find((r) => r.studentId === 'S3')).toMatchObject({ id: 'queued_S3', createdAt: 2000, reason: '', decidedAt: null });
+  });
+  it('shows the adviser\'s print notices for this class as done', async () => {
+    await db().doc('qr_print_notices/S3_7000').set({ studentId: 'S3', sectionId: 'SEC1', schoolYear: year, adviserUid: 'adv',
+      displayName: 'S3 Test', lrn: 'lrn-S3', printedAt: Timestamp.fromMillis(7000), printedBy: 'admin@x.test' });
+    await db().doc('qr_print_notices/S9_7000').set({ studentId: 'S9', sectionId: 'SEC1', schoolYear: year, adviserUid: 'someone-else',
+      displayName: 'Other', lrn: 'x', printedAt: Timestamp.fromMillis(7000) });
+    const { learners, requests } = await getQrReprintRequests(school(), { sectionId: 'SEC1' });
+    expect(requests).toEqual([{ id: 'S3_7000', kind: 'done', studentId: 'S3', displayName: 'S3 Test', reason: '', note: '',
+      status: 'done', declineReason: '', createdAt: 7000, decidedAt: 7000 }]);
+    expect(learners.find((l) => l.studentId === 'S3').blocker).toBeNull();
   });
 });
 

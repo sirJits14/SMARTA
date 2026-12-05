@@ -11,6 +11,7 @@ beforeEach(async () => {
     await db.doc('users/jhs@bnhs.edu').set({ name: 'JHS', role: 'jhs_coord', gradeLevel: null, disabled: false });
     await db.doc('qr_reprint_requests/r1').set({ studentId: 'S1', sectionId: 'SEC1', schoolYear: '2026-2027', status: 'pending', open: true, requestedByUid: 'gA' });
     await db.doc('qr_reprint_locks/student_S1').set({ at: new Date() });
+    await db.doc('qr_print_notices/S1_5000').set({ studentId: 'S1', adviserUid: 'gA', sectionId: 'SEC1', schoolYear: '2026-2027' });
   });
 });
 
@@ -26,5 +27,9 @@ describe.each([['administrator', STAFF], ['coordinator', JHS], ['adviser who fil
       await denied(db.doc('qr_reprint_requests/r1').delete());
       await denied(db.doc('qr_reprint_locks/student_S1').get());
       await denied(db.doc('qr_reprint_locks/student_S1').set({ at: new Date() }));
+      await denied(db.doc('qr_print_notices/S1_5000').get());
+      await denied(db.collection('qr_print_notices').get());
+      await denied(db.doc('qr_print_notices/S1_6000').set({ studentId: 'S1' }));
+      await denied(db.doc('qr_print_notices/S1_5000').delete());
     });
   });

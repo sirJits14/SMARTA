@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import S from '../strings.js';
-import { qrItems, qrUnchosen, pruneQrPicks, qrBlockerText, QR_STATUS_LABEL } from './qrReprints.js';
+import { qrItems, qrUnchosen, pruneQrPicks, qrBlockerText, qrRowDetail, QR_STATUS_LABEL } from './qrReprints.js';
 
 const learners = [
   { studentId: 'S1', displayName: 'ABAD, BEN', blocker: null },
@@ -30,4 +30,19 @@ it('labels blockers and statuses', () => {
   expect(qrBlockerText('mystery')).toBe(S.passBlockedOther);
   expect(qrBlockerText(null)).toBe('');
   expect(QR_STATUS_LABEL.approved).toBe(S.qrRequestApproved);
+});
+
+it('labels queued and printed cards', () => {
+  expect(qrBlockerText('queued')).toBe('QR Code on its way');
+  expect(QR_STATUS_LABEL.queued).toBe('Waiting for print');
+  expect(QR_STATUS_LABEL.done).toBe('QR Code printing is done');
+  expect(QR_STATUS_LABEL.printed).toBe('QR Code printing is done');
+});
+
+describe('qrRowDetail', () => {
+  it('explains a queued row, dates a done row, and gives reason and note for a request', () => {
+    expect(qrRowDetail({ kind: 'queued' })).toBe('Added by the ID office — no need to request.');
+    expect(qrRowDetail({ kind: 'done', decidedAt: Date.parse('2026-12-07T09:00:00+08:00') })).toBe('Printed Mon 7 Dec');
+    expect(qrRowDetail({ kind: 'request', reason: 'lost', note: 'On the bus' })).toBe(`${S.passRequestLost} · On the bus`);
+  });
 });

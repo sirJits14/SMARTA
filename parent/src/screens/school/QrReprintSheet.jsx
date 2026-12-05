@@ -3,7 +3,7 @@ import S from '../../strings.js';
 import { callable } from '../../firebase.js';
 import { schoolError } from '../../lib/school.js';
 import { useQrReprints } from '../../hooks/useQrReprints.js';
-import { QR_REASON_LABEL, QR_STATUS_LABEL, pruneQrPicks, qrBlockerText, qrItems, qrUnchosen } from '../../lib/qrReprints.js';
+import { QR_REASON_LABEL, QR_STATUS_LABEL, pruneQrPicks, qrBlockerText, qrItems, qrRowDetail, qrUnchosen } from '../../lib/qrReprints.js';
 import { QR_NOTE_MAX, QR_REPRINT_REASONS } from '../../../../shared/qrReprints.js';
 import { Banner, Btn, Spinner } from '../../components/ui.jsx';
 import Sheet from '../../components/Sheet.jsx';
@@ -66,7 +66,7 @@ export function QrReprintHistory({ requests, busy, onWithdraw }) {
             <span className="request-row-title">{request.displayName}</span>
             <span className={`class-chip class-chip--${request.status}`}>{QR_STATUS_LABEL[request.status]}</span>
           </div>
-          <div className="request-row-detail">{[QR_REASON_LABEL[request.reason], request.note].filter(Boolean).join(' · ')}</div>
+          <div className="request-row-detail">{qrRowDetail(request)}</div>
           {request.status === 'declined' && request.declineReason && <div className="request-row-reason">{S.requestReasonLabel}: {request.declineReason}</div>}
           {request.status === 'pending' && (
             <button type="button" className="class-link" disabled={busy} aria-label={`${S.passRequestWithdraw}: ${request.displayName}`}

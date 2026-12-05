@@ -41,6 +41,16 @@ describe('QrReprintHistory', () => {
     expect(html).toContain('Card found');
     expect(html.match(new RegExp(S.passRequestWithdraw, 'g'))).toHaveLength(2); // label + aria-label of the one button
   });
+  it('shows queued and done rows without Withdraw', () => {
+    const html = renderToStaticMarkup(createElement(QrReprintHistory, { busy: false, onWithdraw() {}, requests: [
+      { id: 'queued_S3', kind: 'queued', studentId: 'S3', displayName: 'DIZON, DAN', reason: '', note: '', status: 'queued', declineReason: '', createdAt: 1, decidedAt: null },
+      { id: 'S4_7000', kind: 'done', studentId: 'S4', displayName: 'ELLA, EVE', reason: '', note: '', status: 'done', declineReason: '', createdAt: 7000, decidedAt: 7000 },
+    ] }));
+    expect(html).toContain('Waiting for print');
+    expect(html).toContain('Added by the ID office — no need to request.');
+    expect(html).toContain('QR Code printing is done');
+    expect(html).not.toContain(S.passRequestWithdraw);
+  });
   it('says when there are none', () => {
     expect(renderToStaticMarkup(createElement(QrReprintHistory, { requests: [], busy: false, onWithdraw() {} }))).toContain(S.qrRequestEmpty);
   });

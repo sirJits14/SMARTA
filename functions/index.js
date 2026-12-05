@@ -1,5 +1,5 @@
 import { setGlobalOptions } from 'firebase-functions/v2';
-import { onDocumentCreated, onDocumentWritten, onDocumentWrittenWithAuthContext } from 'firebase-functions/v2/firestore';
+import { onDocumentCreated, onDocumentDeleted, onDocumentWritten, onDocumentWrittenWithAuthContext } from 'firebase-functions/v2/firestore';
 import { onCall } from 'firebase-functions/v2/https';
 import { onSchedule } from 'firebase-functions/v2/scheduler';
 import { defineString } from 'firebase-functions/params';
@@ -33,6 +33,7 @@ import {
   declineTempPassRequest,
 } from './src/handlers/tempPassRequests.js';
 import { requestQrReprints, withdrawQrReprint, getQrReprintRequests, listQrReprintRequests, approveQrReprint, declineQrReprint, closePrintedQrReprints } from './src/handlers/qrReprints.js';
+import { notePrintedFromQueue } from './src/handlers/qrPrintNotices.js';
 
 setGlobalOptions({ region: 'asia-southeast1', minInstances: 0, maxInstances: 10, memory: '256MiB' });
 
@@ -187,6 +188,12 @@ export const onStudentWritten = onDocumentWritten({ document: 'students/{student
   if (before?.photo && !event.data?.after?.exists) await deletePhotoFile(bucket(), studentId);
   if (closeError) throw closeError;
 });
+// A card printed from the Saved batch or Recently approved leaves its queue; the deletes tell the class
+// adviser "QR Code printing is done" (spec 2026-12-05).
+export const onIdCardBatchDeleted = onDocumentDeleted({ document: 'id_card_batch/{studentId}', retry: true },
+  (event) => notePrintedFromQueue(db, event.params.studentId, event.data?.data()));
+export const onIdCardApprovedDeleted = onDocumentDeleted({ document: 'id_card_approved/{studentId}', retry: true },
+  (event) => notePrintedFromQueue(db, event.params.studentId, event.data?.data()));
 export const onEnrollmentWritten = onDocumentWritten({ document: 'enrollments/{id}', retry: true }, async (event) => {
   const data = event.data?.after?.data() || event.data?.before?.data();
   if (typeof data?.studentId === 'string' && /^[A-Za-z0-9_-]{1,128}$/.test(data.studentId)) await reconcileTempPass(db, data.studentId);

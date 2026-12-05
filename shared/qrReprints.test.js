@@ -26,6 +26,11 @@ describe('qrReprintBlocker', () => {
   it('refuses a learner who already has an open request', () => {
     expect(blocker({ openRequest: true })).toBe('already-requested');
   });
+  it('refuses a learner whose card is queued in SIMS, unless a real request already explains it', () => {
+    expect(blocker({ queued: true })).toBe('queued');
+    expect(blocker({ queued: true, openRequest: true })).toBe('already-requested');
+    expect(blocker({ queued: true, student: { ...printed, lrn: '' } })).toBe('no-lrn');
+  });
 });
 
 describe('notices', () => {

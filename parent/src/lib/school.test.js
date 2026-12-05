@@ -30,6 +30,7 @@ describe('school access presentation', () => {
     expect(inboxDestination({ type: 'learner_request' })).toBe('/school');
     expect(inboxDestination({ type: 'learner_request', rejected: true })).toBe('/school');
     expect(inboxDestination({ type: 'qr_reprint_request', requestId: 'r1' })).toBe('/school');
+    expect(inboxDestination({ type: 'qr_card_printed', studentId: 'S1' })).toBe('/school');
     expect(inboxDestination({ type: 'temp_pass_request', status: 'printed' })).toBe('/school');
     expect(inboxDestination({ type: 'temp_pass_request', status: 'declined', requestId: 'r1' })).toBe('/school');
   });
