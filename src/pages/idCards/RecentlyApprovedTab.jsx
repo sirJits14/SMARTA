@@ -37,7 +37,7 @@ export default function RecentlyApprovedTab({ me, students, enrollments, section
 
   const [confirmDismiss, setConfirmDismiss] = useState(false);
   const action = useAsyncAction();
-  const { printAndConfirm, confirmDialog } = useIdCardPrintConfirm(me, { onMarked: clearSelection });
+  const { printAndConfirm, confirmDialog, notice } = useIdCardPrintConfirm(me, { onMarked: clearSelection, adviserNotice: { sections, enrollments, schoolYear } });
   const printRoot = useRef(null);
   const printKey = chosen.map((e) => e.student.id + e.student.lrn + e.section.id).join(',');
   const printReady = usePrintReadiness(printRoot, printKey, chosen.length);
@@ -57,6 +57,7 @@ export default function RecentlyApprovedTab({ me, students, enrollments, section
     <>
       <div className="id-cards-controls" style={{ fontFamily: T.body, color: T.ink }}>
         <ActionFeedback action={action} />
+        {notice}
         {printable.length > 0 && (
           <Card style={{ position: 'sticky', top: 0, zIndex: 1, padding: '12px 20px', marginBottom: 12, display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap', justifyContent: 'space-between' }}>
             <label className="sims-check">

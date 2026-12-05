@@ -135,3 +135,24 @@ export const approvedTabLabel = (n) => (n > 0 ? `Recently approved · ${n}` : 'R
 export const approvalText = (approval) =>
   [`Approved by ${personText(approval?.approvedByName) || 'staff'}`, whenText(approval?.approvedAt?.toMillis?.() ?? null)]
     .filter(Boolean).join(' · ');
+
+// Printing from Recently approved or the Saved batch tells each learner's class adviser in the Parent App
+// "QR Code printing is done" (spec 2026-12-05). The server sends it; this only tells the Admin who will hear.
+export const ADVISER_NOTICE_LINE = 'Their advisers will see QR Code printing is done in the Parent App.';
+
+export function adviserNoticeSummary(students, { sections, enrollments, schoolYear }) {
+  const sectionById = new Map(sections.map((s) => [s.id, s]));
+  const sectionOf = new Map(enrollments.filter((e) => e.schoolYear === schoolYear && e.status === 'enrolled').map((e) => [e.studentId, e.sectionId]));
+  const advisers = new Set();
+  let without = 0;
+  for (const student of students) {
+    const uid = sectionById.get(sectionOf.get(student.id))?.schoolAdviserUid;
+    if (uid) advisers.add(uid); else without += 1;
+  }
+  return { advisers: advisers.size, without };
+}
+
+export function adviserNoticeText({ advisers, without }) {
+  const told = `Printed. ${advisers} ${advisers === 1 ? 'adviser' : 'advisers'} will be told.`;
+  return without ? `${told} ${without} ${without === 1 ? 'learner has' : 'learners have'} no adviser in the Parent App.` : told;
+}

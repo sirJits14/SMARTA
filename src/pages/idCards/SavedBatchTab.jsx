@@ -34,7 +34,7 @@ export default function SavedBatchTab({ me, students, enrollments, sections, sch
     ? searchLearners(searchIndex, searchQuery, { includeLrn: true, limit: SEARCH_LIMIT, accept: (e) => !batchIds.has(e.student.id) })
     : []), [searchIndex, batchIds, searchQuery]);
 
-  const { printAndConfirm, confirmDialog } = useIdCardPrintConfirm(me, { mark: markBatchPrinted });
+  const { printAndConfirm, confirmDialog, notice } = useIdCardPrintConfirm(me, { mark: markBatchPrinted, adviserNotice: { sections, enrollments, schoolYear } });
   const printRoot = useRef(null);
   const printKey = printable.map((e) => e.student.id + e.student.lrn + e.section.id).join(',');
   const printReady = usePrintReadiness(printRoot, printKey, printable.length);
@@ -48,6 +48,7 @@ export default function SavedBatchTab({ me, students, enrollments, sections, sch
       <div className="id-cards-controls" style={{ fontFamily: T.body, color: T.ink }}>
         <Card style={{ padding: 20, marginBottom: 16 }}>
           <ActionFeedback action={action} />
+          {notice}
           <Field label="Add a learner">
             <Inp value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search name or LRN" />
           </Field>
