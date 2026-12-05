@@ -102,7 +102,7 @@
 .class-row-flag { flex: 0 0 auto; min-width: 56px; padding: 0 12px; border-radius: 12px; }
 .class-row-flag:focus-visible { outline: 2px solid var(--t-focus); outline-offset: 2px; }
 .class-row-sub { display: flex; align-items: center; gap: 8px; min-width: 0; }
-.class-row-sub > .learner-row-preview { flex: 1 1 auto; min-width: 0; -webkit-line-clamp: 1; }
+.class-row-sub > .learner-row-preview { flex: 1 1 auto; min-width: 0; }
 .class-row--dim { opacity: 0.45; }
 .class-check { display: inline-grid; flex: 0 0 auto; place-items: center; width: 40px; height: 40px; box-sizing: border-box; border: 2px solid var(--t-control-border); border-radius: 50%; color: var(--t-on-primary); }
 .class-check--on { border-color: var(--t-primary); background: var(--t-primary); }
