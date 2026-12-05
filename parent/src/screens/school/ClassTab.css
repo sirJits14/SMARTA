@@ -104,6 +104,8 @@
 .class-row-sub { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .class-row-sub > .learner-row-preview { flex: 1 1 auto; min-width: 0; }
 .class-row--dim { opacity: 0.45; }
+/* 320px: the time, chevron and Flag link left the name about 73px; the Flag link already is a second tap target. */
+@media (max-width: 340px) { .class-row .learner-row-chevron { display: none; } .class-row > .learner-row { padding-right: 8px; } .class-row-flag { min-width: 44px; padding: 0 8px; } }
 .class-check { display: inline-grid; flex: 0 0 auto; place-items: center; width: 40px; height: 40px; box-sizing: border-box; border: 2px solid var(--t-control-border); border-radius: 50%; color: var(--t-on-primary); }
 .class-check--on { border-color: var(--t-primary); background: var(--t-primary); }
 .class-select-bar, .undo-toast { position: fixed; left: 50%; bottom: calc(92px + env(safe-area-inset-bottom)); z-index: 12; display: flex; align-items: center; justify-content: space-between; gap: 12px; width: min(calc(100% - 32px), 528px); box-sizing: border-box; transform: translateX(-50%); }
