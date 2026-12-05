@@ -52,8 +52,8 @@ told, and the Admin who prints is told that the advisers will be told.
 ### Reading the queue (`functions/src/handlers/qrReprints.js`)
 
 - **The blocker:** `qrReprintBlocker` (`shared/qrReprints.js`) gains `queued` as an input and returns
-  `'queued'` after the `no-lrn` check and before `already-requested`. A learner who already has a real
-  open request keeps `already-requested`, because that request row is the one that shows.
+  `'queued'` after the `already-requested` check. A learner who already has a real open request keeps
+  `already-requested`, because that request row is the one that shows.
 - **`getQrReprintRequestsFn`:** this already reads every enrolled learner of the section. It also reads
   `id_card_batch/{id}` and `id_card_approved/{id}` for those learners (`getAll`, in chunks of 100) and
   computes `queued` per learner. It then returns:
