@@ -59,11 +59,13 @@ told, and the Admin who prints is told that the advisers will be told.
   computes `queued` per learner. It then returns:
   - `learners[].blocker`, which may be `'queued'`;
   - in `requests`, one synthetic row per queued learner without an open real request:
-    `{ id: 'queued_<studentId>', kind: 'queued', studentId, displayName, status: 'queued', queuedAt }`
-    (`queuedAt` = the entry's `addedAt` or `approvedAt`);
+    `{ id: 'queued_<studentId>', kind: 'queued', studentId, displayName, status: 'queued', createdAt, ... }`
+    (`createdAt` = the entry's `addedAt` or `approvedAt`; `decidedAt` is null);
   - in `requests`, `done` rows read from `qr_print_notices` where `adviserUid == uid`,
     `sectionId == sectionId` and `schoolYear == schoolYear` (equality filters only, so no composite
-    index is needed): `{ id, kind: 'done', studentId, displayName, status: 'done', printedAt }`.
+    index is needed): `{ id, kind: 'done', studentId, displayName, status: 'done', createdAt, decidedAt }`
+    (both = the print time in ms). Every row, whatever its kind, has the same fields:
+    `id, kind, studentId, displayName, reason, note, status, declineReason, createdAt, decidedAt`.
 
   Open real requests and queued rows always show. Closed real requests and done rows share the rest
   of the `ADVISER_LIST` (50) rows, newest first.
@@ -81,8 +83,10 @@ entries are already gone, so the print is detected from the deletes instead.
 Two triggers, `onIdCardBatchDeleted` (`id_card_batch/{studentId}`) and `onIdCardApprovedDeleted`
 (`id_card_approved/{studentId}`), both with `retry: true`, call `notePrintedFromQueue(db, studentId, entry)`:
 
-1. **Reprint entries:** if `entry.requestId` is set, return. That batch entry came from a real QR
-   reprint request, which `closePrintedQrReprints` already closes and notifies.
+1. **Reprint entries:** if `entry.requestId && entry.addedAt` is set, return. That batch entry came from
+   a real QR reprint request, which `closePrintedQrReprints` already closes and notifies. A Recently
+   approved entry also carries a `requestId` (the learner request's id) but has no `addedAt`, so it is
+   not skipped.
 2. **Print check:** read `students/{studentId}`. Continue only if `idCard.printedAt` is set,
    `idCard.lrn === lrn`, and `printedAt >= (entry.addedAt ?? entry.approvedAt)`. Otherwise the entry was
    dismissed, removed or moved (Recently approved → Saved batch also deletes the approved entry), and
@@ -149,12 +153,17 @@ and is published with a one-off config (see the 2026-10-30 and 2026-11-28 deploy
 
 ## Release
 
-1. Rules (live ruleset + `qr_print_notices` lines), then the changed and new functions
-   (`getQrReprintRequestsFn`, `requestQrReprintsFn`, `onIdCardBatchDeleted`, `onIdCardApprovedDeleted`).
-2. SIMS from the documented release tree (never a root build). The PR #98 merge touches SIMS files, so
+Parent goes before the functions (changed 2026-12-05 after the final review). The old Parent bundle
+does not know the `queued` and `done` statuses, so it would show blank chips against the new
+`getQrReprintRequestsFn`; the new Parent bundle works against the old functions.
+
+1. Rules (live ruleset + `qr_print_notices` line).
+2. Parent with `npm run deploy:parent` (`hosting:parent` only), byte-checked.
+3. The changed and new functions (`getQrReprintRequestsFn`, `requestQrReprintsFn`,
+   `onIdCardBatchDeleted`, `onIdCardApprovedDeleted`), right after Parent.
+4. SIMS from the documented release tree (never a root build). The PR #98 merge touches SIMS files, so
    diff the release tree against the live one, and check the bundle for the reCAPTCHA key.
-3. Parent with `npm run deploy:parent` (`hosting:parent` only), byte-checked.
-4. Record each step under `docs/audits/deployments/`.
+5. Record each step under `docs/audits/deployments/`.
 
 ## Out of scope
 

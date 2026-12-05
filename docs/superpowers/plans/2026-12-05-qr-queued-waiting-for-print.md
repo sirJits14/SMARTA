@@ -957,8 +957,10 @@ Expected: both succeed, and the parent size check stays under its limit.
 
 ## Release (separate, user-run; not part of this plan's tasks)
 
+Order changed after the final review: Parent before the functions, because the old Parent bundle shows blank chips for `queued` and `done` rows.
+
 1. **Rules:** download the live ruleset, add only `match /qr_print_notices/{id} { allow read, write: if false; }`, diff, and publish with a one-off config. `id_card_approved` is already live.
-2. **Functions:** `getQrReprintRequestsFn`, `requestQrReprintsFn`, `onIdCardBatchDeleted`, `onIdCardApprovedDeleted`.
-3. **SIMS:** deploy from the release tree (2026-12-04 live tree + `IdCardPrintConfirm.jsx`, `idCardQueue.js`, `SavedBatchTab.jsx`, `RecentlyApprovedTab.jsx`). Never deploy a root build. Grep the bundle for the reCAPTCHA key.
-4. **Parent:** `npm run deploy:parent` with `PARENT_ENV_DIR`, `hosting:parent` only, byte-checked.
+2. **Parent:** `npm run deploy:parent` with `PARENT_ENV_DIR`, `hosting:parent` only, byte-checked.
+3. **Functions:** `getQrReprintRequestsFn`, `requestQrReprintsFn`, `onIdCardBatchDeleted`, `onIdCardApprovedDeleted`, right after Parent.
+4. **SIMS:** deploy from the release tree (2026-12-04 live tree + `IdCardPrintConfirm.jsx`, `idCardQueue.js`, `SavedBatchTab.jsx`, `RecentlyApprovedTab.jsx`). Never deploy a root build. Grep the bundle for the reCAPTCHA key.
 5. **Record:** write the deployment record under `docs/audits/deployments/2026-12-xx-qr-queued-print-notices/`.
