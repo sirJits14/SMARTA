@@ -275,3 +275,33 @@ describe('adviser learner history', () => {
     await expect(history('teacher', { cursor: 'x' })).rejects.toMatchObject({ code: 'invalid-argument' });
   });
 });
+
+describe('roster rows', () => {
+  const enrollS2 = () => db().doc('enrollments/S2_2026-2027').set({ studentId: 'S2', sectionId: 'SEC1', schoolYear: '2026-2027', status: 'enrolled' });
+  const roster = (date = '2026-09-21', uid = 'teacher') => getSchoolRoster(deps(uid), { sectionId: 'SEC1', date });
+
+  it('lists learners A–Z by last name with their formal names', async () => {
+    // "Al Dy" sorts before "Ana B. Cruz" by display name, after it by last name.
+    await db().doc('students/S2').update({ firstName: 'Al' });
+    await enrollS2();
+    const { rows } = await roster();
+    expect(rows.map((r) => r.studentId)).toEqual(['S1', 'S2']);
+    expect(rows[0]).toMatchObject({ displayName: 'Ana B. Cruz', formalName: 'Cruz, Ana B.', lastName: 'Cruz', firstName: 'Ana' });
+  });
+
+  it('adds today\'s latest kiosk tap, from today or an earlier day', async () => {
+    await enrollS2();
+    await db().doc('learners/S1').set({ today: { date: '2026-09-21', events: [{ kind: 'in', time: '07:10' }, { kind: 'out', time: '09:30' }] }, recent: [] });
+    await db().doc('learners/S2').set({ today: { date: '2026-09-18', events: [{ kind: 'out', time: '16:32' }] }, recent: [{ id: 'e1', kind: 'out', scannedDate: '2026-09-18', scannedTime: '16:32' }] });
+    const { rows } = await roster();
+    expect(rows.find((r) => r.studentId === 'S1').lastTap).toEqual({ kind: 'out', date: '2026-09-21', time: '09:30' });
+    expect(rows.find((r) => r.studentId === 'S2').lastTap).toEqual({ kind: 'out', date: '2026-09-18', time: '16:32' });
+  });
+
+  it('sends null for a learner who never tapped, and no tap at all for a past day', async () => {
+    expect((await roster()).rows[0].lastTap).toBeNull();
+    const past = await roster('2026-09-20', 'admin');
+    expect(past.rows[0]).not.toHaveProperty('lastTap');
+    expect(past.rows[0].formalName).toBe('Cruz, Ana B.');
+  });
+});

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { orderLearners, listName } from './learnerOrder.js';
+import { orderLearners, orderRoster, listName } from './learnerOrder.js';
 
 const entry = (studentId, data, learnerName = '') => ({ link: { studentId, learnerName }, data });
 const ids = (entries) => orderLearners(entries).map((e) => e.link.studentId);
@@ -41,5 +41,17 @@ describe('listName', () => {
     expect(listName(null, 'Ana Cruz')).toBe('Ana Cruz');
     expect(listName(null)).toBe('—');
     expect(listName({ formalName: 'DELA CRUZ, ANA B.' })).toBe('Dela Cruz, Ana B.');
+  });
+});
+
+describe('orderRoster', () => {
+  it('lists the class A–Z by last name, splitting display names from an older server', () => {
+    const rows = [
+      { studentId: '2', lastName: 'Dy', firstName: 'Al', displayName: 'Al Dy' },
+      { studentId: '1', lastName: 'Cruz', firstName: 'Ana', displayName: 'Ana B. Cruz' },
+      { studentId: '3', displayName: 'Carlo Zamora Jr.' },
+    ];
+    expect(orderRoster(rows).map((r) => r.studentId)).toEqual(['1', '2', '3']);
+    expect(rows.map((r) => r.studentId)).toEqual(['2', '1', '3']);
   });
 });

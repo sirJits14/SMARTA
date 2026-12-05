@@ -4,10 +4,13 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { auth, callable } from '../../firebase.js';
 import { recall, remember } from '../../hooks/useDoc.js';
-import { manilaDate, manilaTime, formatScanTime, formatDateLabel } from '../../../../shared/dates.js';
+import { manilaDate, manilaTime, formatDateLabel } from '../../../../shared/dates.js';
+import { gateTap } from '../../../../shared/learnerTap.js';
 import { learnerPath, schoolError, sectionLabel } from '../../lib/school.js';
-import { groupRoster, enteredFor, sessionNow, hasTwoSessions, rosterSummary, runLimited, correctionInput, UNDO_REASON } from '../../lib/classSession.js';
-import { initials } from '../../lib/format.js';
+import { groupRoster, canFlag, sessionNow, hasTwoSessions, rosterSummary, runLimited, correctionInput, UNDO_REASON } from '../../lib/classSession.js';
+import { orderRoster, listName } from '../../lib/learnerOrder.js';
+import { tapLine, statusBadge, rowLabel } from '../../lib/lastTap.js';
+import LearnerAvatar from '../../components/LearnerAvatar.jsx';
 import { Banner, Btn, Inp, Sel, Spinner, EmptyState } from '../../components/ui.jsx';
 import Icon from '../../components/Icon.jsx';
 import UndoToast from './UndoToast.jsx';
@@ -26,7 +29,6 @@ const RequestsSheet = lazy(() => import('./RequestsSheet.jsx'));
 const PhotosSheet = lazy(() => import('./PhotosSheet.jsx'));
 const PassRequestSheet = lazy(() => import('./PassRequestSheet.jsx'));
 const QrReprintSheet = lazy(() => import('./QrReprintSheet.jsx'));
-const STATUS = { P: 'Present', L: 'Late', E: 'Excused', A: 'Absent' };
 const DAY = 86400000;
 // A share or download that went through; 'cancelled' and 'blocked' keep the sheet open for another try.
 const saved = (outcome) => outcome === 'shared' || outcome === 'downloaded';
@@ -80,6 +82,9 @@ export default function ClassTab({ sections, ended, navigate }) {
   const twoSessions = hasTwoSessions(schedule);
   const session = twoSessions ? (pickedSession || (isToday ? sessionNow(schedule, manilaTime()) : 'am')) : 'am';
   const groups = useMemo(() => groupRoster(roster?.rows || [], session), [roster, session]);
+  const rows = useMemo(() => orderRoster(roster?.rows || []), [roster]);
+  // Ticked learners who can still be flagged: a reload or session switch can change who that is.
+  const toFlag = useMemo(() => rows.filter((r) => selected.has(r.studentId) && canFlag(r, session)), [rows, selected, session]);
   const canCorrect = Boolean(roster?.canCorrect) && !ended && isToday;
   const refresh = () => setReload((n) => n + 1);
 
@@ -247,16 +252,24 @@ export default function ClassTab({ sections, ended, navigate }) {
       {roster && ended && <p className="class-note">This school year has ended. Attendance is view-only.</p>}
       {roster && (
         <>
-          <RowGroup title="In school" hint={groups.inSchool.length ? (canCorrect ? (selecting ? 'Tick each learner who isn’t in class, then Flag.' : 'Tap a learner for history, or Flag one who isn’t in class.') : null) : 'No gate entries yet for this session.'}
-            rows={groups.inSchool} session={session} selecting={selecting} selected={selected} onPick={canCorrect ? (row) => pick(row, 'flag') : null} onOpen={open} flagLabel="Flag" removalIds={removalIds} />
-          <RowGroup title="Flagged" rows={groups.flagged} session={session} onPick={canCorrect ? (row) => pick(row, 'restore') : null} onOpen={open} flagLabel="Restore" collapsible removalIds={removalIds} />
-          <RowGroup title="Absent or no gate entry" rows={groups.noEntry} session={session} onOpen={open} collapsible removalIds={removalIds} />
+          {(canCorrect || !groups.inSchool.length) && (
+            <p className="class-note">{!groups.inSchool.length ? S.classHintNoEntry : selecting ? S.classHintSelect : S.classHintFlag}</p>
+          )}
+          {rows.length > 0 && (
+            <ul className="learner-list class-list" aria-label={S.classLearnersLabel}>
+              {rows.map((row) => (
+                <ClassRow key={row.studentId} row={row} session={session} date={date} todayDate={today}
+                  selecting={selecting} checked={selected.has(row.studentId)} removalPending={removalIds.has(row.studentId)}
+                  onPick={canCorrect ? (mode) => pick(row, mode) : null} onOpen={() => open(row)} />
+              ))}
+            </ul>
+          )}
         </>
       )}
       {selecting && (
         <div className="class-select-bar" role="region" aria-label="Selected learners">
-          <span>{selected.size} selected</span>
-          <Btn disabled={!selected.size} onClick={() => { setSheetError(''); setSheet({ rows: groups.inSchool.filter((r) => selected.has(r.studentId)), mode: 'flag' }); }}>Flag</Btn>
+          <span>{toFlag.length} selected</span>
+          <Btn disabled={!toFlag.length} onClick={() => { setSheetError(''); setSheet({ rows: toFlag, mode: 'flag' }); }}>Flag</Btn>
         </div>
       )}
       {sheet && (
@@ -303,55 +316,48 @@ export default function ClassTab({ sections, ended, navigate }) {
   );
 }
 
-function RowGroup({ title, hint, rows, session, selecting = false, selected, onPick, onOpen, flagLabel, collapsible = false, removalIds }) {
-  if (collapsible && !rows.length) return null;
-  const list = (
-    <ul className="learner-list class-list" aria-label={title}>
-      {rows.map((row) => <ClassRow key={row.studentId} row={row} session={session} selecting={selecting} checked={Boolean(selected?.has(row.studentId))} onPick={onPick ? () => onPick(row) : null} onOpen={() => onOpen(row)} flagLabel={flagLabel} removalPending={Boolean(removalIds?.has(row.studentId))} />)}
-    </ul>
-  );
-  if (collapsible) {
-    return <details className="class-group"><summary><span>{title}</span><span className="class-count">{rows.length}</span></summary>{list}</details>;
-  }
-  return (
-    <section className="class-group" aria-label={title}>
-      <h3 className="class-group-title"><span>{title}</span><span className="class-count">{rows.length}</span></h3>
-      {hint && <p className="class-note">{hint}</p>}
-      {rows.length > 0 && list}
-    </section>
-  );
-}
-
-const flagReason = (reason) => (reason || '').replace(/^Not in class(?::\s*|$)/, '');
-
-function ClassRow({ row, session, selecting, checked, onPick, onOpen, flagLabel, removalPending = false }) {
-  const status = row[session] || {};
-  const entered = enteredFor(row, session);
-  const preview = status.overrideActive
-    ? ['Not in class', flagReason(status.reason), status.actorName && `by ${status.actorName}`].filter(Boolean).join(' · ')
-    : entered ? (STATUS[status.status] || 'Present') : (status.status && status.status !== 'P' ? STATUS[status.status] : 'No gate entry');
-  const lead = selecting && onPick
-    ? <span className={`class-check${checked ? ' class-check--on' : ''}`} aria-hidden="true">{checked && <Icon name="check" size={18} strokeWidth={2.6} />}</span>
-    : <span className="learner-avatar" aria-hidden="true">{initials(row.displayName)}</span>;
+// One learner on the adviser's list: formal name, the latest kiosk tap (today) or that day's last gate time
+// (past days), the session's badge, and a trailing Flag or Restore.
+export function ClassRow({ row, session, date, todayDate, selecting, checked, onPick, onOpen, removalPending = false }) {
+  const isToday = date === todayDate;
+  const tap = isToday && row.lastTap !== undefined ? row.lastTap : gateTap(row.gate, date);
+  const line = tapLine(tap, date, isToday ? {} : { none: S.tapNoneThatDay });
+  const inSchool = isToday && line.inSchool;
+  const badge = statusBadge(row, session);
+  const name = listName(row);
+  const action = !onPick ? null : row[session]?.overrideActive ? 'restore' : canFlag(row, session) ? 'flag' : null;
+  const actionLabel = action === 'restore' ? S.classRestoreAction : S.classFlagAction;
+  const pickable = selecting && action === 'flag';
   const body = (
     <>
-      {lead}
+      {inSchool && <span className="learner-row-dot" aria-hidden="true" />}
+      {pickable
+        ? <span className={`class-check${checked ? ' class-check--on' : ''}`} aria-hidden="true">{checked && <Icon name="check" size={18} strokeWidth={2.6} />}</span>
+        : <LearnerAvatar name={row.displayName} studentId={row.studentId} version={row.photoUpdatedAt} />}
       <span className="learner-row-body">
         <span className="learner-row-top">
-          <span className="learner-row-name">{row.displayName}</span>
+          <span className="learner-row-name">{name}</span>
           {removalPending && <span className="class-chip">{S.removePending}</span>}
-          {entered && !status.overrideActive && <span className="learner-row-time">{formatScanTime(entered)}</span>}
+          {line.when && <span className="learner-row-time">{line.when}</span>}
+          {!selecting && <span className="learner-row-chevron" aria-hidden="true"><Icon name="chevron" size={16} /></span>}
         </span>
-        <span className={`learner-row-preview${status.overrideActive ? ' class-preview--flagged' : ''}`}>{preview}</span>
+        <span className="class-row-sub">
+          <span className="learner-row-preview">{line.text}</span>
+          {badge && <span className={`class-chip${badge.tone === 'alert' ? ' class-chip--alert' : ''}`}>{badge.label}</span>}
+        </span>
       </span>
     </>
   );
-  // Selecting: the row toggles. Otherwise it opens the history, with a trailing single-learner Flag/Restore.
-  if (selecting && onPick) return <li><button type="button" className="learner-row" aria-pressed={checked} onClick={onPick}>{body}</button></li>;
+  const label = rowLabel({ name, line, inSchool, badge, extra: removalPending ? [S.removePending] : [] });
+  // Selecting: only learners who can be flagged toggle; the rest are dimmed and inert.
+  if (selecting) {
+    if (pickable) return <li><button type="button" className="learner-row" aria-pressed={checked} aria-label={label} onClick={() => onPick('flag')}>{body}</button></li>;
+    return <li><div className="learner-row class-row--dim">{body}</div></li>;
+  }
   return (
     <li className="class-row">
-      <button type="button" className="learner-row" onClick={onOpen}>{body}</button>
-      {onPick && <button type="button" className="class-link class-row-flag" onClick={onPick} aria-label={`${flagLabel} ${row.displayName}`}>{flagLabel}</button>}
+      <button type="button" className="learner-row" aria-label={label} onClick={onOpen}>{body}</button>
+      {action && <button type="button" className="class-link class-row-flag" onClick={() => onPick(action)} aria-label={`${actionLabel} ${name}`}>{actionLabel}</button>}
     </li>
   );
 }

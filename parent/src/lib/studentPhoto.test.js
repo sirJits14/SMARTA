@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { createPhotoCache, photoDataUrl, photoVersion, canManagePhotos, canRequestPasses, photoCountText } from './studentPhoto.js';
+import { createLimiter, createPhotoCache, photoDataUrl, photoVersion, canManagePhotos, canRequestPasses, photoCountText } from './studentPhoto.js';
 
 const photo = (text) => ({ photo: { contentBase64: text, updatedAt: 1 } });
 const deferred = () => {
@@ -113,5 +113,34 @@ describe('photo helpers', () => {
   });
   it('counts the learners with a photo', () => {
     expect(photoCountText(2, 40)).toBe('2 of 40 have a photo');
+  });
+});
+
+describe('createLimiter', () => {
+  const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
+  it('runs at most the limit at once, in order', async () => {
+    const limit = createLimiter(2);
+    let active = 0;
+    let peak = 0;
+    const started = [];
+    const finish = [];
+    const job = (n) => limit(() => new Promise((resolve) => {
+      active += 1; peak = Math.max(peak, active); started.push(n);
+      finish.push(() => { active -= 1; resolve(n); });
+    }));
+    const all = Promise.all([1, 2, 3, 4].map(job));
+    await flush();
+    expect(started).toEqual([1, 2]);
+    finish.shift()();
+    await flush();
+    expect(started).toEqual([1, 2, 3]);
+    while (finish.length) { finish.shift()(); await flush(); }
+    expect(await all).toEqual([1, 2, 3, 4]);
+    expect(peak).toBe(2);
+  });
+  it('frees the slot after a failure', async () => {
+    const limit = createLimiter(1);
+    await expect(limit(() => Promise.reject(new Error('no')))).rejects.toThrow('no');
+    await expect(limit(() => 'ok')).resolves.toBe('ok');
   });
 });

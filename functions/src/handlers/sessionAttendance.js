@@ -4,7 +4,8 @@ import { loadSchoolActor } from './schoolAccess.js';
 import { canReviewSection, canCorrectSession } from '../../shared/schoolAccess.js';
 import { sessionAttendance } from '../../shared/sessionAttendance.js';
 import { manilaDate } from '../../shared/dates.js';
-import { fullName } from '../lib/format.js';
+import { fullName, formalName } from '../lib/format.js';
+import { latestTap, compareLearners } from '../../shared/learnerTap.js';
 import { sendToGuardian } from './push.js';
 import { logWarn } from '../log.js';
 import { nextNotice, NOTIFY_DELAY_MS } from '../lib/attendanceNotice.js';
@@ -88,15 +89,24 @@ export async function getSchoolRoster(deps, input) {
     ]);
     const attendance = snap.data(); validAttendance(attendance, section, input.date);
     historicalScope(actor, section, attendance);
-    const students = await Promise.all(enrollments.docs.map(doc => tx.get(deps.db.doc(`students/${doc.data().studentId}`))));
-    const rows = students.filter(s => s.exists).map(s => {
-      const photoUpdatedAt = s.data().photo?.updatedAt?.toMillis?.();
-      return { ...projection(attendance, s.id), displayName: fullName(s.data()), ...(photoUpdatedAt ? { photoUpdatedAt } : {}) };
+    const students = (await Promise.all(enrollments.docs.map(doc => tx.get(deps.db.doc(`students/${doc.data().studentId}`))))).filter(s => s.exists);
+    // Advisers cannot read learners/{id}, so today's roster carries each learner's latest kiosk tap.
+    const isToday = input.date === nowDate(deps);
+    const summaries = isToday ? await Promise.all(students.map(s => tx.get(deps.db.doc(`learners/${s.id}`)))) : [];
+    const rows = students.map((s, i) => {
+      const student = s.data();
+      const photoUpdatedAt = student.photo?.updatedAt?.toMillis?.();
+      return {
+        ...projection(attendance, s.id), displayName: fullName(student), formalName: formalName(student),
+        lastName: (student.lastName || '').trim(), firstName: (student.firstName || '').trim(),
+        ...(isToday ? { lastTap: latestTap(summaries[i].data(), input.date) } : {}),
+        ...(photoUpdatedAt ? { photoUpdatedAt } : {}),
+      };
     });
-    rows.sort((a, b) => a.displayName.localeCompare(b.displayName));
+    rows.sort(compareLearners);
     const canEditPhotos = actor.isAdmin === true || actor.assignments.some(a => a.role === 'adviser' && a.sectionId === section.id);
     return { section, date: input.date, rows, canCorrect, canEditPhotos, schedule: bellTimes(scheduleSnap?.data()) };
-  });
+  }, { readOnly: true }); // reads only: no locks that a kiosk scan writing learners/{id} would wait behind
 }
 
 export async function setSessionAbsence(deps, input) {

@@ -1,4 +1,5 @@
 import { NAME_SUFFIXES, nameCase } from './format.js';
+import { compareLearners } from '../../../shared/learnerTap.js';
 
 // Home lists learners the way DepEd forms do: males first, then females, each
 // by last name and then first name. learners/{id} docs written before
@@ -27,3 +28,13 @@ export function orderLearners(entries) {
 
 // "Dela Cruz, Juan S." when projected; the plain display name otherwise.
 export const listName = (learner, fallbackName) => nameCase(learner?.formalName || learner?.displayName || fallbackName) || '—';
+
+// The adviser's class as one A–Z list. Rows from an older server have no lastName, so their
+// display name is split the same way as on Home.
+export const orderRoster = (rows) => rows
+  .map((row) => {
+    const { last, first } = nameParts(row);
+    return { row, key: { lastName: last, firstName: first, studentId: row.studentId } };
+  })
+  .sort((a, b) => compareLearners(a.key, b.key))
+  .map((k) => k.row);

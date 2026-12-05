@@ -26,6 +26,19 @@ export function createPhotoCache(fetchPhoto) {
   };
 }
 
+// At most `limit` tasks running at once; the rest wait their turn in order. A task may return a value or a promise.
+export function createLimiter(limit) {
+  let running = 0;
+  const waiting = [];
+  const next = () => {
+    if (running >= limit || !waiting.length) return;
+    running += 1;
+    const { task, resolve, reject } = waiting.shift();
+    Promise.resolve().then(task).then(resolve, reject).finally(() => { running -= 1; next(); });
+  };
+  return (task) => new Promise((resolve, reject) => { waiting.push({ task, resolve, reject }); next(); });
+}
+
 // The version to ask for on a learner's page. `learner` can still be the one from
 // the page just left, and a denied read means no photo either.
 export const photoVersion = (learner, error, studentId) => (

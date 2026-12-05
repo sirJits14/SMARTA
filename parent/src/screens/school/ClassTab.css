@@ -34,6 +34,7 @@
 @media (prefers-reduced-motion: reduce) { .class-tile-icon { transition: none; } .class-tile:active .class-tile-icon { transform: none; } }
 .class-sheet { max-height: 92dvh; overflow-y: auto; overscroll-behavior: contain; }
 .class-chip { display: inline-flex; flex: 0 0 auto; align-items: center; padding: 2px 10px; border-radius: 999px; background: var(--t-tint); color: var(--t-primary-deep); font-size: 12px; font-weight: 500; white-space: nowrap; }
+.class-chip--alert { background: var(--t-feedback-bg); color: var(--t-feedback-ink); }
 .class-chip--rejected, .class-chip--declined { background: var(--t-feedback-bg); color: var(--t-feedback-ink); }
 .class-chip--withdrawn { background: var(--t-hover); color: var(--t-nav-ink); }
 .class-link--quiet { color: var(--t-muted); }
@@ -96,19 +97,15 @@
 .p-banner.pass-skipped { display: block; }
 .pass-skipped ul { margin: 4px 0 0; padding-left: 18px; overflow-wrap: anywhere; }
 .pass-answer { scroll-margin-top: 16px; }
-.class-group { margin: 0 0 20px; }
-.class-group-title, .class-group > summary { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 36px; margin: 0 0 4px; color: var(--t-muted); font-size: 13px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
-.class-group > summary { min-height: 44px; cursor: pointer; list-style: none; }
-.class-group > summary::-webkit-details-marker { display: none; }
-.class-group > summary::after { content: ''; width: 8px; height: 8px; margin-left: 8px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg) translateY(-2px); transition: transform 0.15s ease-out; }
-.class-group[open] > summary::after { transform: rotate(-135deg) translateY(-2px); }
-.class-group > summary > .class-count { margin-left: auto; }
-.class-count { font-variant-numeric: tabular-nums; font-weight: 600; }
 .class-row { display: flex; align-items: stretch; gap: 4px; }
 .class-row > .learner-row { flex: 1 1 auto; min-width: 0; }
 .class-row-flag { flex: 0 0 auto; min-width: 56px; padding: 0 12px; border-radius: 12px; }
-.class-row-flag:focus-visible { outline: 2px solid var(--t-focus); outline-offset: 2px; }
-.class-preview--flagged { color: var(--t-warn-text); }
+.class-row > .class-row-flag:focus-visible { outline: 2px solid var(--t-focus); outline-offset: -2px; }
+.class-row-sub { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.class-row-sub > .learner-row-preview { flex: 1 1 auto; min-width: 0; }
+.class-row--dim { opacity: 0.45; }
+/* 320px: the time, chevron and Flag link left the name about 73px; the Flag link already is a second tap target. */
+@media (max-width: 340px) { .class-row .learner-row-chevron { display: none; } .class-row > .learner-row { padding-right: 8px; } .class-row-flag { min-width: 44px; padding: 0 8px; } }
 .class-check { display: inline-grid; flex: 0 0 auto; place-items: center; width: 40px; height: 40px; box-sizing: border-box; border: 2px solid var(--t-control-border); border-radius: 50%; color: var(--t-on-primary); }
 .class-check--on { border-color: var(--t-primary); background: var(--t-primary); }
 .class-select-bar, .undo-toast { position: fixed; left: 50%; bottom: calc(92px + env(safe-area-inset-bottom)); z-index: 12; display: flex; align-items: center; justify-content: space-between; gap: 12px; width: min(calc(100% - 32px), 528px); box-sizing: border-box; transform: translateX(-50%); }
@@ -127,12 +124,12 @@
 .flag-reason--quiet { color: var(--t-muted); font-weight: 500; }
 .flag-reason:disabled { opacity: 0.6; cursor: default; }
 .flag-sheet-other { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; margin-bottom: 12px; }
-.flag-reason:focus-visible, .class-link:focus-visible, .class-session-switch button:focus-visible, .undo-toast button:focus-visible, .class-group > summary:focus-visible { outline: 2px solid var(--t-focus); outline-offset: 2px; }
+.flag-reason:focus-visible, .class-link:focus-visible, .class-session-switch button:focus-visible, .undo-toast button:focus-visible { outline: 2px solid var(--t-focus); outline-offset: 2px; }
 @keyframes undo-in { from { opacity: 0; transform: translate(-50%, 8px); } to { opacity: 1; transform: translate(-50%, 0); } }
 @keyframes sheet-in { from { opacity: 0.6; transform: translateY(24px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) {
   .undo-toast, .flag-sheet { animation: none; }
-  .class-session-switch button, .flag-reason, .class-group > summary::after { transition: none; }
+  .class-session-switch button, .flag-reason { transition: none; }
 }
 
 /* New activation slip (spec 2026-12-04). */

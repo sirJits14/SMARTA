@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { FLAG_REASONS, RESTORE_REASONS, UNDO_REASON, hasTwoSessions, sessionNow, enteredFor, groupRoster, rosterSummary, reasonText, correctionInput, runLimited, flagAction } from './classSession.js';
+import { FLAG_REASONS, RESTORE_REASONS, UNDO_REASON, hasTwoSessions, sessionNow, enteredFor, canFlag, groupRoster, rosterSummary, reasonText, correctionInput, runLimited, flagAction } from './classSession.js';
 
 const split = { timeIn: '07:30', timeOut: '12:00', pmTimeIn: '13:00', pmTimeOut: '16:30' };
 const row = (studentId, gate = {}, am = { status: 'P' }, pm = { status: 'P' }) => ({ studentId, displayName: studentId, revision: 0, gate, am, pm });
@@ -71,5 +71,14 @@ describe('flagAction', () => {
   it('offers nothing when the day cannot be corrected', () => {
     expect(flagAction(data({ canCorrect: false }), 'am')).toBeNull();
     expect(flagAction(null, 'am')).toBeNull();
+  });
+});
+
+describe('canFlag', () => {
+  it('allows only learners who entered, are not flagged and not marked absent', () => {
+    expect(canFlag(row('in', { timeIn: '07:10' }), 'am')).toBe(true);
+    expect(canFlag(row('none'), 'am')).toBe(false);
+    expect(canFlag(row('flag', { timeIn: '07:12' }, { status: 'A', overrideActive: true }), 'am')).toBe(false);
+    expect(canFlag(row('absent', { timeIn: '07:20' }, { status: 'A' }), 'am')).toBe(false);
   });
 });
