@@ -27,4 +27,4 @@ The Hosting releases list showed the learner rows release (PR 121; its record is
 - The shipped `strings-GFlSEWko.js` contains ``modeSchool:`Adviser` ``, and the App Check reCAPTCHA site key is in
   the Firebase chunk.
 
-Not verified: the label on a signed-in device (App Check blocks sign-in from the built-in browser pane).
+Verified by the user on 2026-12-05: the signed-in app on their phone shows **Adviser** under Settings › Use the app as.
