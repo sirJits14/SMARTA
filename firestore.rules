@@ -176,6 +176,8 @@ service cloud.firestore {
       allow read: if isAdmin() || isLogistic() || coordinatorMayReadPass() || (isKiosk() && resource.data.status == 'active');
       allow write: if false;
     }
+    // Recently approved new learners (plan 2026-10-30): only the server creates them; admins read and dismiss.
+    match /id_card_approved/{studentId} { allow read, delete: if isAdmin(); }
     match /settings/app     { allow read: if isStaff() || isKiosk(); allow write: if isAdmin(); }
     match /settings/parent_portal { allow read: if notAnonymous(); allow write: if isAdmin(); }
     match /users/{id} {

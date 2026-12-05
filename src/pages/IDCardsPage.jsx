@@ -1,11 +1,15 @@
 import { useState } from 'react';
-import { useCollectionResource, useSchoolYearEnrollments, useStaffCollectionResource } from '../hooks/useCollection.js';
+import { collection, query } from 'firebase/firestore';
+import { db } from '../firebase.js';
+import { useCollectionResource, useSchoolYearEnrollments, useSharedQueryResource, useStaffCollectionResource } from '../hooks/useCollection.js';
 import { ResourceState } from '../components/ui.jsx';
 import { isAdmin } from '../lib/access.js';
 import { canManagePasses } from '../../shared/tempPass.js';
+import { approvedTabLabel } from '../lib/idCardQueue.js';
 import { S } from '../styles.js';
 import BySectionTab from './idCards/BySectionTab.jsx';
 import SavedBatchTab from './idCards/SavedBatchTab.jsx';
+import RecentlyApprovedTab from './idCards/RecentlyApprovedTab.jsx';
 import TempPassesTab from './idCards/TempPassesTab.jsx';
 import QrRequestsTab from './idCards/QrRequestsTab.jsx';
 import PassRequestsTab, { requestsTabLabel, usePassRequestList } from './idCards/PassRequestsTab.jsx';
@@ -13,7 +17,7 @@ import PassRequestsTab, { requestsTabLabel, usePassRequestList } from './idCards
 export { requestsTabLabel };
 
 // 'queue' is kept as the key so a remembered tab still opens the batch.
-const ADMIN_TABS = [['section', 'By section'], ['queue', 'Saved batch'], ['qr', 'QR requests'], ['requests', 'Requests'], ['temp', 'Temporary passes']];
+const ADMIN_TABS = [['section', 'By section'], ['queue', 'Saved batch'], ['qr', 'QR requests'], ['approved', 'Recently approved'], ['requests', 'Requests'], ['temp', 'Temporary passes']];
 // Grade level coordinators and logistic operators handle temporary passes only.
 const PASS_TABS = [['requests', 'Requests'], ['temp', 'Temporary passes']];
 const PASS_TAB_KEYS = ['requests', 'temp'];
@@ -25,7 +29,7 @@ const readTab = (tabs) => {
 };
 
 // Official cards: administrators only, from the whole-school collections.
-function OfficialCardsPanel({ tab, me, schoolYear }) {
+function OfficialCardsPanel({ tab, me, schoolYear, approvedResource }) {
   const sectionsResource = useCollectionResource('sections');
   const enrollmentsResource = useSchoolYearEnrollments(schoolYear);
   const studentsResource = useCollectionResource('students');
@@ -33,9 +37,9 @@ function OfficialCardsPanel({ tab, me, schoolYear }) {
   const resources = [sectionsResource, enrollmentsResource, studentsResource];
   if (resources.some(r => r.loading || r.error)) return <ResourceState resources={resources}/>;
   const data = { me, schoolYear, sections: sectionsResource.data, enrollments: enrollmentsResource.data, students: studentsResource.data };
-  return tab === 'section'
-    ? <BySectionTab {...data} />
-    : <ResourceState resources={[batchResource]}><SavedBatchTab {...data} batchDocs={batchResource.data} /></ResourceState>;
+  return tab === 'section' ? <BySectionTab {...data} />
+    : tab === 'queue' ? <ResourceState resources={[batchResource]}><SavedBatchTab {...data} batchDocs={batchResource.data} /></ResourceState>
+    : <ResourceState resources={[approvedResource]}><RecentlyApprovedTab {...data} approvedDocs={approvedResource.data} /></ResourceState>;
 }
 
 // Requests and temporary passes read through the staff-scoped queries, so a grade level
@@ -56,8 +60,12 @@ function PassesPanel({ tab, me, schoolYear, pending }) {
 }
 
 export default function IDCardsPage({ me, schoolYear }) {
+  const admin = isAdmin(me);
   const printer = canManagePasses(me);
-  const tabs = isAdmin(me) ? ADMIN_TABS : printer ? PASS_TABS : [];
+  const tabs = admin ? ADMIN_TABS : printer ? PASS_TABS : [];
+  // The count on the tab label. Only administrators may read this collection.
+  const approvedResource = useSharedQueryResource(admin ? 'id_card_approved|all' : 'id_card_approved|none',
+    () => (admin ? query(collection(db, 'id_card_approved')) : null));
   const [chosen, setTabState] = useState(() => readTab(tabs));
   const tab = tabs.some(([k]) => k === chosen) ? chosen : tabs[0]?.[0];
   // Waiting requests: counted on the tab and shared by both pass tabs.
@@ -68,7 +76,8 @@ export default function IDCardsPage({ me, schoolYear }) {
     if (PASS_TAB_KEYS.includes(next) && printer) pending.reload();
     try { localStorage.setItem(STORAGE, next); } catch { /* the tab still switches without storage */ }
   };
-  const labelOf = (k, label) => (k === 'requests' ? requestsTabLabel(pending.requests.length, pending.truncated) : label);
+  const labelOf = (k, label) => (k === 'requests' ? requestsTabLabel(pending.requests.length, pending.truncated)
+    : k === 'approved' ? approvedTabLabel(approvedResource.data.length) : label);
 
   if (!tab) {
     return (
@@ -107,7 +116,7 @@ export default function IDCardsPage({ me, schoolYear }) {
           ? <QrRequestsTab />
           : PASS_TAB_KEYS.includes(tab)
             ? <PassesPanel tab={tab} me={me} schoolYear={schoolYear} pending={pending} />
-            : <OfficialCardsPanel tab={tab} me={me} schoolYear={schoolYear} />}
+            : <OfficialCardsPanel tab={tab} me={me} schoolYear={schoolYear} approvedResource={approvedResource} />}
       </div>
     </div>
   );
