@@ -232,7 +232,7 @@ const S = {
   navClass: 'Class',
   modeTitle: 'Use the app as',
   modeFamily: 'Parent/Guardian',
-  modeSchool: 'School',
+  modeSchool: 'Adviser',
   modeFamilyHint: 'Your linked learners, their gate activity and notices.',
   modeSchoolHint: 'Your class and school notices.',
   modeInUse: 'In use',
