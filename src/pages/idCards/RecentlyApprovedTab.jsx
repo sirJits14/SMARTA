@@ -47,9 +47,12 @@ export default function RecentlyApprovedTab({ me, students, enrollments, section
 
   if (approvedDocs.length === 0) {
     return (
-      <Card style={{ padding: 20 }}>
-        <EmptyState title="No new learners waiting" hint="New learners appear here when their add request is approved in Learner requests." />
-      </Card>
+      <>
+        {notice}
+        <Card style={{ padding: 20 }}>
+          <EmptyState title="No new learners waiting" hint="New learners appear here when their add request is approved in Learner requests." />
+        </Card>
+      </>
     );
   }
 

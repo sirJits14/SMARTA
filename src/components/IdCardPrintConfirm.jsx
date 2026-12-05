@@ -29,7 +29,11 @@ export function useIdCardPrintConfirm(me, { onMarked, mark = markIdCardsPrinted,
       cancelLabel="No, don't mark"
       onYes={async () => {
         await mark(batch, me);
-        if (adviserNotice) setNotice(adviserNoticeText(adviserNoticeSummary(batch, adviserNotice)));
+        // The notice is informational only: if the count cannot be worked out, the learners are
+        // already marked, so the Confirm still closes as before and just shows no notice.
+        if (adviserNotice) {
+          try { setNotice(adviserNoticeText(adviserNoticeSummary(batch, adviserNotice))); } catch { /* informational only */ }
+        }
         setBatch(null); onMarked?.();
       }}
       onNo={() => setBatch(null)}
