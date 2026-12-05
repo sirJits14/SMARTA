@@ -13,6 +13,7 @@ import {
   qrReprintBlocker,
 } from '../../shared/qrReprints.js';
 import { fullName } from '../lib/format.js';
+import { PRINT_NOTICES } from './qrPrintNotices.js';
 
 const fail = (code, message) => { throw new CallableError(code, message); };
 const identifier = (value) => typeof value === 'string' && /^[A-Za-z0-9_-]{1,128}$/.test(value);
@@ -21,6 +22,7 @@ const millis = (value) => (value?.toMillis ? value.toMillis() : null);
 const clock = (deps) => (deps.now || (() => new Date()))();
 const requestsOf = (db) => db.collection('qr_reprint_requests');
 const batchRef = (db, studentId) => db.doc(`id_card_batch/${studentId}`);
+const approvedRef = (db, studentId) => db.doc(`id_card_approved/${studentId}`);
 const auditRow = (actorUid, actorType, action, targetId, details) => ({ action, actorType, actorUid, targetType: 'qr_reprint_request',
   targetId, details, at: FieldValue.serverTimestamp() });
 const audit = (db, tx, ...row) => tx.set(db.collection('audit_log').doc(), auditRow(...row));
@@ -97,13 +99,15 @@ export async function requestQrReprints(deps, input) {
       await tx.get(adviserLock);
       await tx.get(learnerLock);
       const now = await loadSchoolActor(deps, tx);
-      const [student, enrollment, waiting, mine] = await Promise.all([
+      const [student, enrollment, waiting, mine, batched, approved] = await Promise.all([
         tx.get(db.doc(`students/${studentId}`)), tx.get(db.doc(`enrollments/${studentId}_${schoolYear}`)),
         learnerOpen(db, studentId, schoolYear).get(), adviserOpen(db, uid, schoolYear).get(),
+        tx.get(batchRef(db, studentId)), tx.get(approvedRef(db, studentId)),
       ]);
       if (now.schoolYear !== schoolYear) fail('failed-precondition', 'The school year changed. Try again.');
       requireAdviser(now, section.id);
-      const blocker = qrReprintBlocker({ student: student.data(), enrollment: enrollment.data(), sectionId: section.id, schoolYear, openRequest: !waiting.empty });
+      const blocker = qrReprintBlocker({ student: student.data(), enrollment: enrollment.data(), sectionId: section.id, schoolYear,
+        openRequest: !waiting.empty, queued: batched.exists || approved.exists });
       if (blocker) return { skip: blocker };
       if (mine.size >= MAX_OPEN_QR_REPRINTS) fail('resource-exhausted', FULL);
       // Reads end here.
@@ -137,39 +141,58 @@ export async function withdrawQrReprint(deps, input) {
   });
 }
 
+const newestFirst = (a, b) => (b.createdAt ?? 0) - (a.createdAt ?? 0);
+
 export async function getQrReprintRequests(deps, input) {
   const { db, uid } = deps;
   if (!identifier(input?.sectionId)) fail('invalid-argument', 'Choose a class.');
   const actor = await loadSchoolActor(deps);
   requireAdviser(actor, input.sectionId);
   const { schoolYear } = actor;
-  const [enrolled, mine] = await Promise.all([
+  const [enrolled, mine, printedNotices] = await Promise.all([
     db.collection('enrollments').where('sectionId', '==', input.sectionId).where('schoolYear', '==', schoolYear).where('status', '==', 'enrolled').get(),
     requestsOf(db).where('requestedByUid', '==', uid).where('sectionId', '==', input.sectionId).where('schoolYear', '==', schoolYear).get(),
+    // Equality filters only: no composite index.
+    db.collection(PRINT_NOTICES).where('adviserUid', '==', uid).where('sectionId', '==', input.sectionId).where('schoolYear', '==', schoolYear).get(),
   ]);
   const rows = enrolled.docs.map((d) => d.data()).filter((e) => identifier(e.studentId));
   const ids = rows.map((e) => e.studentId);
-  const [students, open] = await Promise.all([
+  const [students, open, batched, approved] = await Promise.all([
     readAll(db, ids.map((id) => db.doc(`students/${id}`))),
     Promise.all(ids.map((id) => learnerOpen(db, id, schoolYear).get())),
+    readAll(db, ids.map((id) => batchRef(db, id))),
+    readAll(db, ids.map((id) => approvedRef(db, id))),
   ]);
-  const learners = rows.map((enrollment, i) => ({ studentId: ids[i], student: students[i], enrollment, openRequest: !open[i].empty }))
+  const inClass = rows.map((enrollment, i) => ({ studentId: ids[i], student: students[i], enrollment, openRequest: !open[i].empty,
+    queue: batched[i] || approved[i] || null }))
     .filter((l) => l.student)
-    .sort((a, b) => byName(a.student, b.student))
-    .map(({ studentId, student, enrollment, openRequest }) => ({
-      studentId, displayName: fullName(student),
-      blocker: qrReprintBlocker({ student, enrollment, sectionId: input.sectionId, schoolYear, openRequest }),
-    }));
-  // Every open request is returned so it can be followed (and withdrawn while pending); the newest closed
-  // ones fill the list up to ADVISER_LIST rows.
-  const newest = mine.docs.sort((a, b) => (millis(b.data().createdAt) ?? 0) - (millis(a.data().createdAt) ?? 0));
-  const isOpen = (d) => d.data().open === true;
-  const history = new Set(newest.filter((d) => !isOpen(d)).slice(0, Math.max(0, ADVISER_LIST - newest.filter(isOpen).length)));
-  const requests = newest.filter((d) => isOpen(d) || history.has(d)).map((d) => {
+    .sort((a, b) => byName(a.student, b.student));
+  const learners = inClass.map(({ studentId, student, enrollment, openRequest, queue }) => ({
+    studentId, displayName: fullName(student),
+    blocker: qrReprintBlocker({ student, enrollment, sectionId: input.sectionId, schoolYear, openRequest, queued: Boolean(queue) }),
+  }));
+
+  const blank = { reason: '', note: '', declineReason: '' };
+  const requestRows = mine.docs.map((d) => {
     const r = d.data();
-    return { id: d.id, studentId: r.studentId || '', displayName: r.displayName || '', reason: r.reason || '', note: r.note || '', status: r.status,
-      declineReason: r.status === 'declined' ? r.declineReason || '' : '', createdAt: millis(r.createdAt), decidedAt: millis(r.decidedAt) };
+    return { id: d.id, kind: 'request', studentId: r.studentId || '', displayName: r.displayName || '', reason: r.reason || '', note: r.note || '',
+      status: r.status, declineReason: r.status === 'declined' ? r.declineReason || '' : '', createdAt: millis(r.createdAt), decidedAt: millis(r.decidedAt),
+      open: r.open === true };
   });
+  // A card queued in SIMS shows as waiting, unless a real open request already stands for it (spec 2026-12-05).
+  const queuedRows = inClass.filter((l) => l.queue && !l.openRequest).map(({ studentId, student, queue }) => ({
+    id: `queued_${studentId}`, kind: 'queued', studentId, displayName: fullName(student), ...blank, status: 'queued',
+    createdAt: millis(queue.addedAt) ?? millis(queue.approvedAt), decidedAt: null }));
+  const doneRows = printedNotices.docs.map((d) => {
+    const n = d.data();
+    const at = millis(n.printedAt);
+    return { id: d.id, kind: 'done', studentId: n.studentId || '', displayName: n.displayName || '', ...blank, status: 'done', createdAt: at, decidedAt: at };
+  });
+  // Open requests and queued rows always show, so they can be followed (and withdrawn while pending); the
+  // newest closed requests and done rows fill the list up to ADVISER_LIST rows.
+  const always = [...requestRows.filter((r) => r.open), ...queuedRows];
+  const history = [...requestRows.filter((r) => !r.open), ...doneRows].sort(newestFirst).slice(0, Math.max(0, ADVISER_LIST - always.length));
+  const requests = [...always, ...history].sort(newestFirst).map(({ open: _open, ...row }) => row);
   return { learners, requests };
 }
 
