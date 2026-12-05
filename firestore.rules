@@ -395,6 +395,7 @@ service cloud.firestore {
     match /temp_pass_request_locks/{id} { allow read, write: if false; }
     match /qr_reprint_requests/{id} { allow read, write: if false; }
     match /qr_reprint_locks/{id} { allow read, write: if false; }
+    match /qr_print_notices/{id} { allow read, write: if false; }
     match /school_adviser_locks/{id} { allow read, write: if false; }
     match /advisory_slips/{id} { allow read, write: if false; }
     match /attendance_corrections/{id} { allow read, write: if false; }
