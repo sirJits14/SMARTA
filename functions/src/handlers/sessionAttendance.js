@@ -106,7 +106,7 @@ export async function getSchoolRoster(deps, input) {
     rows.sort(compareLearners);
     const canEditPhotos = actor.isAdmin === true || actor.assignments.some(a => a.role === 'adviser' && a.sectionId === section.id);
     return { section, date: input.date, rows, canCorrect, canEditPhotos, schedule: bellTimes(scheduleSnap?.data()) };
-  });
+  }, { readOnly: true }); // reads only: no locks that a kiosk scan writing learners/{id} would wait behind
 }
 
 export async function setSessionAbsence(deps, input) {

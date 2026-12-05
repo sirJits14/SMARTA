@@ -4,11 +4,11 @@ import LearnerAvatar from './LearnerAvatar.jsx';
 import { listName } from '../lib/learnerOrder.js';
 import { tapLine, rowLabel } from '../lib/lastTap.js';
 import { latestTap } from '../../../shared/learnerTap.js';
-import { localDate } from '../../../shared/dates.js';
+import { manilaDate } from '../../../shared/dates.js';
 
 // A Messages-style row on Home: the learner's formal name and the latest kiosk tap's time (or day) on top,
 // then the tap and the section as the muted preview. The blue dot means the learner entered and has not left today.
-export default function HomeLearnerRow({ link, data, error, navigate, todayDate = localDate() }) {
+export default function HomeLearnerRow({ link, data, error, navigate, todayDate = manilaDate() }) {
   const name = listName(data, link.learnerName);
   const avatar = <LearnerAvatar name={data?.displayName || link.learnerName} studentId={link.studentId} version={error ? undefined : data?.photoUpdatedAt?.seconds} />;
   if (error === 'permission-denied') {

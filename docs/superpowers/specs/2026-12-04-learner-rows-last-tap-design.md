@@ -42,7 +42,7 @@ chevron, blue unread dot), which `.learner-row` already follows.
 - Left margin: 8 px blue dot (`--t-primary`), vertically centered, `aria-hidden`; the row's accessible text says
   "in school" instead.
 - Avatar 46 px circle (existing `.learner-avatar`); a photo fills it with `object-fit: cover`.
-- Top line: name (17 px, 600, one line, ellipsis), then the time or day (15 px, muted, tabular numerals), then the chevron.
+- Top line: name (17 px, 600, up to two lines, then ellipsis; one line cut look-alike names at 320 px), then the time or day (15 px, muted, tabular numerals), then the chevron.
 - Second line: the tap text (15 px, muted, up to 2 lines on Home where the section follows; one line on the Class list),
   then the badge pinned right.
 - Badge: existing `.class-chip` shape. Absent and Flagged use the feedback tint (`--t-feedback-bg` / `--t-feedback-ink`);
@@ -92,7 +92,7 @@ at once:
 ## States
 
 - Loading, error, empty class, ended school year, past day: unchanged screens and banners.
-- A learner with a long name: one line with ellipsis; the full name is in the accessible label.
+- A learner with a long name: two lines, then ellipsis; the full name is in the accessible label. At 320 px the chevron is hidden on Class rows so the name keeps room.
 - Accessible label of a row: `Dela Cruz, Juan S., in school, Entered 07:10 AM, Late` (parts omitted when absent).
 
 ## Out of scope
