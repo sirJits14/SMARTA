@@ -11,12 +11,14 @@ export const cleanQrText = cleanPassText;
 
 // The reason a learner cannot be requested, or null. A SIMS print record is not required: cards printed
 // before SIMS recorded prints, or outside it, can be reprinted too (changed 2026-12-04 at the user's request).
-export function qrReprintBlocker({ student, enrollment, sectionId, schoolYear, openRequest }) {
+// `queued`: the learner is in Recently approved or the Saved batch, so a card is already on its way (spec 2026-12-05).
+export function qrReprintBlocker({ student, enrollment, sectionId, schoolYear, openRequest, queued = false }) {
   if (!student || !enrollment || enrollment.status !== 'enrolled' || enrollment.sectionId !== sectionId
       || enrollment.schoolYear !== schoolYear) return 'not-in-class';
   if ((student.status ?? 'active') !== 'active') return 'inactive';
   if (!String(student.lrn ?? '').trim()) return 'no-lrn';
   if (openRequest) return 'already-requested';
+  if (queued) return 'queued';
   return null;
 }
 
