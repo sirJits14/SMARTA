@@ -83,6 +83,8 @@ export default function ClassTab({ sections, ended, navigate }) {
   const session = twoSessions ? (pickedSession || (isToday ? sessionNow(schedule, manilaTime()) : 'am')) : 'am';
   const groups = useMemo(() => groupRoster(roster?.rows || [], session), [roster, session]);
   const rows = useMemo(() => orderRoster(roster?.rows || []), [roster]);
+  // Ticked learners who can still be flagged: a reload or session switch can change who that is.
+  const toFlag = useMemo(() => rows.filter((r) => selected.has(r.studentId) && canFlag(r, session)), [rows, selected, session]);
   const canCorrect = Boolean(roster?.canCorrect) && !ended && isToday;
   const refresh = () => setReload((n) => n + 1);
 
@@ -266,8 +268,8 @@ export default function ClassTab({ sections, ended, navigate }) {
       )}
       {selecting && (
         <div className="class-select-bar" role="region" aria-label="Selected learners">
-          <span>{selected.size} selected</span>
-          <Btn disabled={!selected.size} onClick={() => { setSheetError(''); setSheet({ rows: rows.filter((r) => selected.has(r.studentId) && canFlag(r, session)), mode: 'flag' }); }}>Flag</Btn>
+          <span>{toFlag.length} selected</span>
+          <Btn disabled={!toFlag.length} onClick={() => { setSheetError(''); setSheet({ rows: toFlag, mode: 'flag' }); }}>Flag</Btn>
         </div>
       )}
       {sheet && (
