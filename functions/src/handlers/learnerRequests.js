@@ -377,7 +377,7 @@ export async function resolveLearnerRequest(deps, input) {
             type: request.enrollType, dateEnrolled: today, status: 'enrolled' });
           // A brand-new learner has never had a card: log them for Recently approved in ID Cards.
           tx.set(db.doc(`${APPROVED_CARDS}/${studentRef.id}`), approvedCardEntry({ requestId: ref.id, schoolYear: request.schoolYear,
-            approvedByName: actor.displayName }));
+            approvedByName: actor.displayName, requestedByName: request.requestedByName }));
         } else {
           const found = matches.docs[0];
           studentId = found.id;

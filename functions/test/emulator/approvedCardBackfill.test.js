@@ -32,7 +32,7 @@ describe('backfillApprovedCards', () => {
   it('logs an unprinted, still-enrolled new learner with the approver and time', async () => {
     await approved('S1');
     await backfillApprovedCards(db(), { apply: true });
-    expect(await get('id_card_approved/S1')).toEqual({ approvedAt: decidedAt, approvedByName: 'Ada Admin', requestId: 'R-S1', schoolYear: year });
+    expect(await get('id_card_approved/S1')).toEqual({ approvedAt: decidedAt, approvedByName: 'Ada Admin', requestedByName: '', requestId: 'R-S1', schoolYear: year });
   });
 
   it('skips moves, printed cards, dropped or missing learners, and anyone already logged or batched', async () => {

@@ -760,12 +760,14 @@ describe('approving an add', () => {
     await db().doc(`school_years/${year}`).set({ endedAt: new Date() });
     await expect(resolveLearnerRequest(deps('admin'), { requestId: next.id, approve: true })).rejects.toMatchObject({ code: 'failed-precondition', message: 'This school year has ended.' });
   });
-  it('logs a new learner for ID card printing, with who approved it', async () => {
+  it('logs a new learner for ID card printing, with who approved it and who asked', async () => {
     const { id } = await file();
+    const { requestedByName } = await get(`learner_change_requests/${id}`);
+    expect(requestedByName).toBeTruthy();
     await resolveLearnerRequest(deps('ca7'), { requestId: id, approve: true });
     const [created] = (await db().collection('students').where('lrn', '==', '200000000001').get()).docs;
     expect(await get(`id_card_approved/${created.id}`)).toEqual({
-      approvedAt: expect.any(Timestamp), approvedByName: 'Cleo Curriculum', requestId: id, schoolYear: year,
+      approvedAt: expect.any(Timestamp), approvedByName: 'Cleo Curriculum', requestedByName, requestId: id, schoolYear: year,
     });
   });
   it('logs nothing for a move, a re-enrollment, a rejection or a removal', async () => {
