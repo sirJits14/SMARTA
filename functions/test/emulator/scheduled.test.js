@@ -59,19 +59,24 @@ describe('expireLinks', () => {
     await db().doc('guardian_links/gC_S1').set({ revokedAt: ts(NOW.getTime() - 400 * DAY) }, { merge: true });
     await db().doc('activation_codes/h1').set({ studentId: 'S1', schoolYear: '2024-2025', status: 'revoked', revokedAt: ts(NOW.getTime() - 400 * DAY) });
     await db().doc('audit_log/old').set({ action: 'x', at: ts(NOW.getTime() - 800 * DAY) });
+    await db().doc('id_card_batch_log/old').set({ event: 'printed', at: ts(NOW.getTime() - 800 * DAY) });
+    await db().doc('id_card_batch_log/recent').set({ event: 'printed', at: ts(NOW.getTime() - 100 * DAY) });
     await db().doc('guardians/gOld').set({ email: 'old@x', lastActiveLinkAt: ts(NOW.getTime() - 400 * DAY) });
     const d = deps();
-    await expireLinks(d);
+    const r = await expireLinks(d);
+    expect(r.oldBatchLog).toBe(1);
     expect((await db().doc('guardian_links/gC_S1').get()).exists).toBe(false);
     expect((await db().doc('activation_codes/h1').get()).exists).toBe(false);
     expect((await db().doc('audit_log/old').get()).exists).toBe(false);
+    expect((await db().doc('id_card_batch_log/old').get()).exists).toBe(false);
+    expect((await db().doc('id_card_batch_log/recent').get()).exists).toBe(true);
     expect((await db().doc('guardians/gOld').get()).exists).toBe(false);
     expect(d.auth.deleted).toEqual(['gOld']);
   });
   it('returns a zeroed result and does not throw when settings/app.currentSchoolYear is unset', async () => {
     await db().doc('settings/app').set({ currentSchoolYear: null }, { merge: true });
     const r = await expireLinks(deps());
-    expect(r).toEqual({ expired: 0, seeded: 0, oldRevoked: 0, oldExpired: 0, oldCodes: 0, oldAudit: 0, dormant: 0 });
+    expect(r).toEqual({ expired: 0, seeded: 0, oldRevoked: 0, oldExpired: 0, oldCodes: 0, oldAudit: 0, oldBatchLog: 0, dormant: 0 });
   });
 });
 

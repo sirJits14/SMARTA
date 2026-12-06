@@ -23,14 +23,14 @@ const ms = (x) => Timestamp.fromMillis(x);
 // Nightly. (1) expire links whose learner is no longer enrolled in the
 // link's own school year (drop/transfer) — a school-year change alone never
 // ends links; staff do that with endSchoolYear; (2) delete old
-// revoked/expired links, old codes, old audit rows; (3) delete dormant
+// revoked/expired links, old codes, old audit rows and Saved batch history; (3) delete dormant
 // guardian accounts; (4) rebuild each visited guardian's announcement audience.
 export async function expireLinks({ db, auth, now }) {
   const nowMs = now().getTime();
   const sy = (await db.doc('settings/app').get()).data()?.currentSchoolYear;
   if (!sy) {
     logWarn('retention_skipped', { job: 'expireLinks', reason: 'settings/app.currentSchoolYear is not set' });
-    return { expired: 0, seeded: 0, oldRevoked: 0, oldExpired: 0, oldCodes: 0, oldAudit: 0, dormant: 0 };
+    return { expired: 0, seeded: 0, oldRevoked: 0, oldExpired: 0, oldCodes: 0, oldAudit: 0, oldBatchLog: 0, dormant: 0 };
   }
   const cut = retentionCutoffs({ currentSchoolYear: sy, nowMs });
 
@@ -71,6 +71,8 @@ export async function expireLinks({ db, auth, now }) {
   const oldCodes = (await deleteMatching(db, db.collection('activation_codes').where('status', '==', 'revoked').where('revokedAt', '<', ms(cut.codesBeforeMs))))
     + (await deleteMatching(db, db.collection('activation_codes').where('status', '==', 'exhausted').where('lastRedeemedAt', '<', ms(cut.codesBeforeMs))));
   const oldAudit = await deleteMatching(db, db.collection('audit_log').where('at', '<', ms(cut.auditBeforeMs)));
+  // Saved batch history (spec 2026-12-06) is kept as long as the audit log.
+  const oldBatchLog = await deleteMatching(db, db.collection('id_card_batch_log').where('at', '<', ms(cut.auditBeforeMs)));
 
   let dormant = 0;
   const dormantSnap = await db.collection('guardians').where('lastActiveLinkAt', '<', ms(cut.dormantBeforeMs)).limit(200).get();
@@ -95,7 +97,7 @@ export async function expireLinks({ db, auth, now }) {
   for (const uid of audienceUids) {
     try { if (await refreshGuardianAudience(db, uid)) audience++; } catch (e) { logWarn('audience_refresh_failed', { uid, message: e.message }); }
   }
-  const counts = { expired, seeded, oldRevoked, oldExpired, oldCodes, oldAudit, dormant, audience };
+  const counts = { expired, seeded, oldRevoked, oldExpired, oldCodes, oldAudit, oldBatchLog, dormant, audience };
   logEvent('expire_links_done', counts);
   return counts;
 }
