@@ -42,7 +42,7 @@ export default function RecentlyApprovedTab({ me, students, enrollments, section
   const printKey = chosen.map((e) => e.student.id + e.student.lrn + e.section.id).join(',');
   const printReady = usePrintReadiness(printRoot, printKey, chosen.length);
 
-  const toBatch = () => action.run('batch', async () => { await addApprovedToBatch(chosenIds, me); clearSelection(); });
+  const toBatch = () => action.run('batch', async () => { await addApprovedToBatch(chosen, me, schoolYear); clearSelection(); });
   const dismissOne = (id) => action.run('dismiss', () => dismissApproved([id]));
 
   if (approvedDocs.length === 0) {

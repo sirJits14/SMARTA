@@ -14,6 +14,8 @@ import {
 } from '../../shared/qrReprints.js';
 import { fullName } from '../lib/format.js';
 import { PRINT_NOTICES } from './qrPrintNotices.js';
+import { BATCH_LOG, batchLogEntry, batchOrigin } from '../../shared/idCardBatchLog.js';
+import { isOfficialCardPrinted } from '../../shared/tempPass.js';
 
 const fail = (code, message) => { throw new CallableError(code, message); };
 const identifier = (value) => typeof value === 'string' && /^[A-Za-z0-9_-]{1,128}$/.test(value);
@@ -28,6 +30,16 @@ const auditRow = (actorUid, actorType, action, targetId, details) => ({ action, 
 const audit = (db, tx, ...row) => tx.set(db.collection('audit_log').doc(), auditRow(...row));
 const notify = (db, tx, request, requestId, status, notice) => tx.set(inboxRef(db, request.requestedByUid, `qrReprint:${requestId}`),
   { type: 'qr_reprint_request', requestId, status, ...notice, createdAt: FieldValue.serverTimestamp() });
+
+// Saved batch history (spec 2026-12-06): a QR approval that adds the learner and a decline that takes them
+// out are logged in the same transaction, like SIMS's own batch changes.
+const actorName = (deps) => deps.profile?.name || '';
+const sectionOf = (snap) => (snap.exists ? { id: snap.id, ...snap.data() } : null);
+const logBatch = (db, tx, deps, { event, schoolYear, studentId, student, section, origin }) =>
+  tx.set(db.collection(BATCH_LOG).doc(), batchLogEntry({
+    event, actor: deps.email, actorName: actorName(deps), at: FieldValue.serverTimestamp(), schoolYear,
+    studentId, student, section, origin, reprint: isOfficialCardPrinted(student),
+  }));
 
 const FULL = `You already have ${MAX_OPEN_QR_REPRINTS} QR reprint requests open. Wait for some to be printed.`;
 const ADVISER_LIST = 50;
@@ -247,8 +259,9 @@ export async function approveQrReprint(deps, input) {
     const request = (await tx.get(ref)).data();
     if (!request || request.schoolYear !== schoolYear || !identifier(request.studentId)) fail('not-found', 'Request not found.');
     if (request.status !== 'pending' && request.status !== 'approved') fail('failed-precondition', 'This request was already handled.');
-    const [student, enrollment, entry] = await Promise.all([
+    const [student, enrollment, entry, sectionSnap] = await Promise.all([
       tx.get(db.doc(`students/${request.studentId}`)), tx.get(db.doc(`enrollments/${request.studentId}_${schoolYear}`)), tx.get(batchRef(db, request.studentId)),
+      tx.get(db.doc(`sections/${request.sectionId}`)),
     ]);
     if (request.status === 'approved' && entry.exists) fail('failed-precondition', 'This learner is already in the Saved batch.');
     if (qrReprintBlocker({ student: student.data(), enrollment: enrollment.data(), sectionId: request.sectionId, schoolYear, openRequest: false })) {
@@ -258,7 +271,11 @@ export async function approveQrReprint(deps, input) {
     const at = FieldValue.serverTimestamp();
     if (request.status === 'pending') tx.update(ref, { status: 'approved', approvedBy: email, approvedAt: at });
     // An entry the admin added by hand (no requestId) stays theirs: a later decline must not delete it.
-    if (!(entry.exists && !entry.data()?.requestId)) tx.set(batchRef(db, request.studentId), { addedAt: at, addedBy: email, requestId: id });
+    if (!(entry.exists && !entry.data()?.requestId)) {
+      const origin = { source: 'qr', approvedBy: actorName(deps) || email, requestedBy: request.requestedByName || '' };
+      tx.set(batchRef(db, request.studentId), { addedAt: at, addedBy: email, addedByName: actorName(deps), requestId: id, ...origin });
+      logBatch(db, tx, deps, { event: 'added', schoolYear, studentId: request.studentId, student: student.data() || null, section: sectionOf(sectionSnap), origin });
+    }
     audit(db, tx, email, 'staff', request.status === 'pending' ? 'qrReprint.approved' : 'qrReprint.readded', id,
       { studentId: request.studentId, sectionId: request.sectionId, gradeLevel: request.gradeLevel });
     return { ok: true };
@@ -275,10 +292,17 @@ export async function declineQrReprint(deps, input) {
     const request = (await tx.get(ref)).data();
     if (!request || !identifier(request.studentId)) fail('not-found', 'Request not found.');
     if (request.status !== 'pending' && request.status !== 'approved') fail('failed-precondition', 'This request was already handled.');
-    const entry = (await tx.get(batchRef(db, request.studentId))).data();
+    const [entrySnap, student, sectionSnap] = await Promise.all([
+      tx.get(batchRef(db, request.studentId)), tx.get(db.doc(`students/${request.studentId}`)), tx.get(db.doc(`sections/${request.sectionId}`)),
+    ]);
+    const entry = entrySnap.data();
     // Reads end here.
     tx.update(ref, { status: 'declined', open: false, declineReason: reason, decidedBy: email, decidedAt: FieldValue.serverTimestamp() });
-    if (entry?.requestId === id) tx.delete(batchRef(db, request.studentId));
+    if (entry?.requestId === id) {
+      tx.delete(batchRef(db, request.studentId));
+      logBatch(db, tx, deps, { event: 'declined', schoolYear: request.schoolYear, studentId: request.studentId, student: student.data() || null,
+        section: sectionOf(sectionSnap), origin: batchOrigin(entry) });
+    }
     notify(db, tx, request, id, 'declined', qrDeclinedNotice({ name: request.displayName || '', reason }));
     audit(db, tx, email, 'staff', 'qrReprint.declined', id, { studentId: request.studentId, sectionId: request.sectionId, gradeLevel: request.gradeLevel });
     return { ok: true };

@@ -115,7 +115,8 @@ describe('getQrReprintRequests', () => {
   });
 });
 
-const admin = () => ({ db: db(), now: () => NOW, uid: 'admin', email: 'admin@x.test' });
+const admin = () => ({ db: db(), now: () => NOW, uid: 'admin', email: 'admin@x.test', profile: { name: 'Ada Admin' } });
+const batchLog = async (studentId) => (await db().collection('id_card_batch_log').where('studentId', '==', studentId).get()).docs.map((d) => d.data());
 const inbox = async (uid, requestId) => (await inboxRef(db(), uid, `qrReprint:${requestId}`).get()).data();
 const filed = async (studentId = 'S1') => (await ask([item(studentId)])).created[0].requestId;
 
@@ -139,7 +140,13 @@ describe('approveQrReprint', () => {
     const id = await filed();
     await approveQrReprint(admin(), { requestId: id });
     expect(await request(id)).toMatchObject({ status: 'approved', open: true, approvedBy: 'admin@x.test', approvedAt: expect.any(Timestamp) });
-    expect((await db().doc('id_card_batch/S1').get()).data()).toEqual({ addedAt: expect.any(Timestamp), addedBy: 'admin@x.test', requestId: id });
+    expect((await db().doc('id_card_batch/S1').get()).data()).toEqual({ addedAt: expect.any(Timestamp), addedBy: 'admin@x.test', addedByName: 'Ada Admin',
+      requestId: id, source: 'qr', approvedBy: 'Ada Admin', requestedBy: 'Ava Adviser' });
+    expect(await batchLog('S1')).toEqual([{
+      studentId: 'S1', lrn: '100000000001', name: 'CRUZ, ANA B.', sectionId: 'SEC1', sectionLabel: 'Grade 7 - Rizal', schoolYear: year,
+      event: 'added', actor: 'admin@x.test', actorName: 'Ada Admin', at: expect.any(Timestamp), source: 'qr', approvedBy: 'Ada Admin',
+      requestedBy: 'Ava Adviser', reprint: true, seeded: false,
+    }]);
     const [row] = (await listQrReprintRequests(admin(), { status: 'approved' })).requests;
     expect(row).toMatchObject({ id, inBatch: true });
   });
@@ -162,6 +169,7 @@ describe('approveQrReprint', () => {
     expect(row).toMatchObject({ id, inBatch: true });
     await declineQrReprint(admin(), { requestId: id, reason: 'Duplicate' });
     expect((await db().doc('id_card_batch/S1').get()).data()).toEqual(entry);
+    expect(await batchLog('S1')).toEqual([]);
   });
   it('refuses a request that can no longer be met', async () => {
     const id = await filed();
@@ -188,6 +196,20 @@ describe('declineQrReprint', () => {
     await db().doc('id_card_batch/S3').set({ addedAt: Timestamp.fromMillis(2), addedBy: 'admin@x.test' });
     await declineQrReprint(admin(), { requestId: other, reason: 'Duplicate' });
     expect((await db().doc('id_card_batch/S3').get()).exists).toBe(true);
+  });
+  it('logs a decline only when it takes the learner out of the batch', async () => {
+    const waiting = await filed();
+    await declineQrReprint(admin(), { requestId: waiting, reason: 'Card was found' });
+    expect(await batchLog('S1')).toEqual([]);
+    const id = await filed('S3');
+    await approveQrReprint(admin(), { requestId: id });
+    await declineQrReprint(admin(), { requestId: id, reason: 'Duplicate' });
+    const events = (await batchLog('S3')).map((e) => e.event).sort();
+    expect(events).toEqual(['added', 'declined']);
+    expect((await batchLog('S3')).find((e) => e.event === 'declined')).toMatchObject({
+      actor: 'admin@x.test', actorName: 'Ada Admin', source: 'qr', approvedBy: 'Ada Admin', requestedBy: 'Ava Adviser',
+      sectionId: 'SEC1', sectionLabel: 'Grade 7 - Rizal', schoolYear: year, seeded: false,
+    });
   });
   it('needs a reason and refuses a closed request', async () => {
     const id = await filed();

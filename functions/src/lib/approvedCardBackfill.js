@@ -32,7 +32,8 @@ export async function backfillApprovedCards(db, { apply = false } = {}) {
     if (batched.exists) { skip('Already in the saved batch.'); continue; }
     if (apply) {
       await db.doc(`${APPROVED_CARDS}/${studentId}`).create(approvedCardEntry({
-        requestId: targetId, schoolYear: request.schoolYear, approvedByName: request.decidedByName, approvedAt: request.decidedAt ?? at ?? Timestamp.now(),
+        requestId: targetId, schoolYear: request.schoolYear, approvedByName: request.decidedByName, requestedByName: request.requestedByName,
+        approvedAt: request.decidedAt ?? at ?? Timestamp.now(),
       }));
     }
     result.added.push(studentId);

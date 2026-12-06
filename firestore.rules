@@ -171,6 +171,27 @@ service cloud.firestore {
     }
     match /schedules/{id}   { allow read: if isAdmin() || isKiosk() || coordinatorMayReadSchedule(); allow write: if isAdmin(); }
     match /id_card_batch/{studentId} { allow read, write: if isAdmin(); }
+    // Saved batch history (spec 2026-12-06): append-only. SIMS logs its own adds, removals, clears and
+    // prints in the same write as the change, under the signed-in admin's email at server time. QR
+    // approvals (added, source 'qr'), declines and the one-time seed come from the server only.
+    function validBatchLog(d) {
+      let fields = ['studentId', 'lrn', 'name', 'sectionId', 'sectionLabel', 'schoolYear', 'event', 'actor', 'actorName',
+        'at', 'source', 'approvedBy', 'requestedBy', 'reprint', 'seeded'];
+      return d.keys().hasAll(fields) && d.keys().hasOnly(fields)
+        && d.studentId is string && d.studentId.size() > 0 && d.schoolYear is string
+        && d.lrn is string && d.name is string && d.sectionId is string && d.sectionLabel is string
+        && d.actorName is string && d.approvedBy is string && d.requestedBy is string
+        && d.actor == request.auth.token.email.lower() && d.at == request.time
+        && d.event in ['added', 'removed', 'cleared', 'printed']
+        && d.source in ['search', 'approved', 'qr', 'before']
+        && (d.event != 'added' || d.source in ['search', 'approved'])
+        && d.reprint is bool && d.seeded == false;
+    }
+    match /id_card_batch_log/{id} {
+      allow read: if isAdmin();
+      allow create: if isAdmin() && validBatchLog(request.resource.data);
+      allow update, delete: if false;
+    }
     // Temporary ID passes (spec 2026-11-27). Functions write them.
     match /temp_passes/{studentId} {
       allow read: if isAdmin() || isLogistic() || coordinatorMayReadPass() || (isKiosk() && resource.data.status == 'active');
