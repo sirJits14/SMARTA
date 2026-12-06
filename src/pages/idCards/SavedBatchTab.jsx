@@ -24,6 +24,13 @@ export default function SavedBatchTab({ me, students, enrollments, sections, sch
   const groups = useMemo(() => groupBySection(printable), [printable]);
   const sectionColors = useMemo(() => sectionColorMap(printable), [printable]);
   const printableStudents = useMemo(() => printable.map((e) => e.student), [printable]);
+  // Each batch learner as the history needs them: who they are, their section, and their batch entry.
+  const docById = useMemo(() => new Map(batchDocs.map((d) => [d.id, d])), [batchDocs]);
+  const items = useMemo(() => new Map([
+    ...printable.map(({ student, section }) => [student.id, { studentId: student.id, student, section, entry: docById.get(student.id) || null }]),
+    ...notPrintable.map(({ id, student }) => [id, { studentId: id, student, section: null, entry: docById.get(id) || null }]),
+  ]), [printable, notPrintable, docById]);
+  const itemOf = (student) => items.get(student.id) || { studentId: student.id, student, section: null, entry: null };
 
   const [query, setQuery] = useState('');
   const [confirmClear, setConfirmClear] = useState(false);
@@ -34,14 +41,15 @@ export default function SavedBatchTab({ me, students, enrollments, sections, sch
     ? searchLearners(searchIndex, searchQuery, { includeLrn: true, limit: SEARCH_LIMIT, accept: (e) => !batchIds.has(e.student.id) })
     : []), [searchIndex, batchIds, searchQuery]);
 
-  const { printAndConfirm, confirmDialog, notice } = useIdCardPrintConfirm(me, { mark: markBatchPrinted, adviserNotice: { sections, enrollments, schoolYear } });
+  const markPrinted = (students, who) => markBatchPrinted(students.map(itemOf), who, schoolYear);
+  const { printAndConfirm, confirmDialog, notice } = useIdCardPrintConfirm(me, { mark: markPrinted, adviserNotice: { sections, enrollments, schoolYear } });
   const printRoot = useRef(null);
   const printKey = printable.map((e) => e.student.id + e.student.lrn + e.section.id).join(',');
   const printReady = usePrintReadiness(printRoot, printKey, printable.length);
   const fill = sheetFillLabel(printable.length);
 
-  const add = (id) => { setQuery(''); action.run('add', () => addToIdCardBatch(id, me)); };
-  const remove = (id) => action.run('remove', () => removeFromIdCardBatch(id));
+  const add = (entry) => { setQuery(''); action.run('add', () => addToIdCardBatch(entry, me, schoolYear)); };
+  const remove = (id) => action.run('remove', () => removeFromIdCardBatch(items.get(id), me, schoolYear));
 
   return (
     <>
@@ -54,15 +62,15 @@ export default function SavedBatchTab({ me, students, enrollments, sections, sch
           </Field>
           {results.length > 0 && (
             <ul style={{ listStyle: 'none', margin: 0, padding: 0 }}>
-              {results.map(({ student, section }) => (
-                <li key={student.id} style={row}>
+              {results.map((entry) => (
+                <li key={entry.student.id} style={row}>
                   <span style={{ flex: 1 }}>
-                    <strong>{fullName(student)}</strong>{' '}
-                    <span style={{ ...T.num, color: T.inkMuted }}>{student.lrn}</span>{' '}
-                    <span style={{ color: T.inkMuted }}>· {sectionLabel(section)}</span>
+                    <strong>{fullName(entry.student)}</strong>{' '}
+                    <span style={{ ...T.num, color: T.inkMuted }}>{entry.student.lrn}</span>{' '}
+                    <span style={{ color: T.inkMuted }}>· {sectionLabel(entry.section)}</span>
                   </span>
-                  {isIdCardPrinted(student) && <Badge tone="accent">Printed</Badge>}
-                  <Btn variant="ghost" disabled={action.busy} onClick={() => add(student.id)} aria-label={`Add ${fullName(student)}`}>Add</Btn>
+                  {isIdCardPrinted(entry.student) && <Badge tone="accent">Printed</Badge>}
+                  <Btn variant="ghost" disabled={action.busy} onClick={() => add(entry)} aria-label={`Add ${fullName(entry.student)}`}>Add</Btn>
                 </li>
               ))}
             </ul>
@@ -135,7 +143,7 @@ export default function SavedBatchTab({ me, students, enrollments, sections, sch
           title="Clear the batch?"
           label="Clear batch"
           message={`Remove all ${plural(batchDocs.length, 'learner', 'learners')} from the batch? Nothing is marked printed.`}
-          onYes={async () => { await clearIdCardBatch(batchDocs.map((d) => d.id)); setConfirmClear(false); }}
+          onYes={async () => { await clearIdCardBatch([...items.values()], me, schoolYear); setConfirmClear(false); }}
           onNo={() => setConfirmClear(false)}
         />
       )}
