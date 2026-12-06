@@ -11,7 +11,7 @@ const SEARCH_LIMIT = 8;
 const sectionLabel = (s) => `Grade ${s.gradeLevel} - ${s.name}${s.strand ? ` · ${s.strand}` : ''}`;
 const row = { display: 'flex', alignItems: 'center', gap: 8, padding: '4px 0', fontSize: 13, flexWrap: 'wrap' };
 const millis = (at) => at?.toMillis?.() ?? null;
-const EMPTY_PAGE = { rows: [], last: null, more: false };
+const EMPTY_PAGE = { rows: [], last: null, more: false, filters: null };
 
 // Saved batch › History (spec 2026-12-06): every add, removal, clear, print and decline, newest first.
 // Picking a learner shows their whole timeline; the When filter applies only to everyone.
@@ -41,8 +41,8 @@ export default function BatchHistoryView({ enrolled, schoolYear, batchIds }) {
     generation.current += 1;
     setStatus({ loading: true, error: '' });
     fetchBatchLogPage(filters).then(
-      (next) => { if (live) { setPage(next); setStatus({ loading: false, error: '' }); } },
-      (error) => { if (live) { setPage(EMPTY_PAGE); setStatus({ loading: false, error: error.message }); } },
+      (next) => { if (live) { setPage({ ...next, filters }); setStatus({ loading: false, error: '' }); } },
+      (error) => { if (live) { setPage({ ...EMPTY_PAGE, filters }); setStatus({ loading: false, error: error.message }); } },
     );
     return () => { live = false; };
   }, [filters]);
@@ -53,7 +53,7 @@ export default function BatchHistoryView({ enrolled, schoolYear, batchIds }) {
     try {
       const next = await fetchBatchLogPage({ ...filters, after: page.last });
       if (mine !== generation.current) return;
-      setPage((prev) => ({ rows: [...prev.rows, ...next.rows], last: next.last ?? prev.last, more: next.more }));
+      setPage((prev) => ({ ...prev, rows: [...prev.rows, ...next.rows], last: next.last ?? prev.last, more: next.more }));
       setStatus({ loading: false, error: '' });
     } catch (error) {
       if (mine !== generation.current) return;
@@ -62,7 +62,8 @@ export default function BatchHistoryView({ enrolled, schoolYear, batchIds }) {
   };
 
   const pick = (entry) => { setLearner(entry); setQuery(''); };
-  const showSummary = learner && event === 'all' && !status.loading && !status.error;
+  const loading = status.loading || page.filters !== filters;
+  const showSummary = learner && event === 'all' && !loading && !status.error;
 
   return (
     <>
@@ -116,13 +117,13 @@ export default function BatchHistoryView({ enrolled, schoolYear, batchIds }) {
           <p role="status" style={{ margin: '0 0 8px', fontWeight: 600 }}>{learnerSummary(page.rows, batchIds.has(learner.student.id))}</p>
         )}
         {status.error && <p role="alert" style={{ margin: '0 0 8px' }}>Could not load the history: {status.error}</p>}
-        {page.rows.length === 0 && !status.loading && !status.error ? (
+        {page.rows.length === 0 && !loading && !status.error ? (
           <EmptyState title="No batch history for these filters." />
         ) : (
           <ul style={{ listStyle: 'none', margin: 0, padding: 0 }}>
             {page.rows.map((r) => (
               <li key={r.id} style={{ ...row, alignItems: 'flex-start', padding: '8px 0' }}>
-                <Badge tone={eventTone(r.event)}>{eventLabel(r.event)}</Badge>
+                <span style={{ minWidth: 76, flex: 'none' }}><Badge tone={eventTone(r.event)}>{eventLabel(r.event)}</Badge></span>
                 <span style={{ flex: 1 }}>
                   <strong>{r.name || 'Learner record not found'}</strong>{' '}
                   <span style={{ ...T.num, color: T.inkMuted, fontSize: 12 }}>{r.lrn || r.studentId}</span>
@@ -131,13 +132,13 @@ export default function BatchHistoryView({ enrolled, schoolYear, batchIds }) {
                     {[`By ${personText(r.actorName || r.actor) || 'staff'}`, logDetails(r)].filter(Boolean).join(' · ')}
                   </span>
                 </span>
-                <span style={{ ...T.num, color: T.inkMuted, fontSize: 12 }}>{whenText(millis(r.at))}</span>
+                <span style={{ ...T.num, color: T.inkMuted, fontSize: 12, flex: 'none', whiteSpace: 'nowrap' }}>{whenText(millis(r.at))}</span>
               </li>
             ))}
           </ul>
         )}
-        {status.loading && <p role="status" style={{ margin: '8px 0 0', color: T.inkMuted, fontSize: 13 }}>Loading…</p>}
-        {page.more && !status.loading && <Btn variant="ghost" onClick={loadMore}>Load more</Btn>}
+        {loading && <p role="status" style={{ margin: '8px 0 0', color: T.inkMuted, fontSize: 13 }}>Loading…</p>}
+        {page.more && !loading && <Btn variant="ghost" onClick={loadMore}>Load more</Btn>}
       </Card>
     </>
   );
