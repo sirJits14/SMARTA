@@ -191,12 +191,26 @@ only by the seed.
 SIMS and functions only. The Parent App is unchanged.
 
 1. Firestore rules and indexes. Wait for the indexes to finish building.
-2. Functions: `approveQrReprint`, `declineQrReprint`, learner request approval (for `requestedByName`)
+2. The seed script: dry run, then `--apply`. It runs **before** the functions and SIMS go live: only the
+   new code writes log entries, so nothing can be logged twice. A learner added or printed between this step
+   and step 4 by the old SIMS is not logged.
+3. Functions: `approveQrReprint`, `declineQrReprint`, learner request approval (for `requestedByName`)
    and the scheduled cleanup.
-3. SIMS hosting, built from the release tree per the documented SIMS release preparation, with the
+4. SIMS hosting, built from the release tree per the documented SIMS release preparation, with the
    reCAPTCHA key check on the bundle.
-4. The seed script: dry run, then `--apply`.
 5. Record the deployment under `docs/audits/deployments/`.
+
+Unsafe orders:
+- SIMS hosting before the rules: every add, remove, clear and print commits its log entry in the same write,
+  so the rules refuse the whole write and these actions fail for every administrator. Rolling the rules back
+  while the new SIMS is live does the same.
+- SIMS hosting before the indexes finish building: writes work, but the History view reports a missing index
+  until the build ends.
+- The seed after the functions or SIMS go live: learners added or printed in between get a second, seeded
+  entry labelled *Recorded before history started*.
+
+Safe: functions before the rules (the server bypasses rules); rules or functions ahead of SIMS (an older
+SIMS keeps working and simply does not log).
 
 ## Out of scope
 

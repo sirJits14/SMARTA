@@ -1781,7 +1781,7 @@ Expected: only `src/data/idCards.js`, `src/data/idCards.test.js`, `SavedBatchTab
 Push the branch and open a PR against `master` titled "Saved batch history: who added, who approved, printed status". The body should:
 - link the spec and this plan
 - include the Task 7 screenshots
-- list the release order from the spec (rules + indexes and wait for the build → functions `approveQrReprintFn`, `declineQrReprintFn`, the learner request resolver, the nightly `expireLinks` job → SIMS hosting from the release tree with the reCAPTCHA key check → `node functions/scripts/seedBatchLog.mjs bnhs-sims` dry run, then `--apply` → deployment record under `docs/audits/deployments/`)
+- list the release order from the spec (rules + indexes and wait for the build → `node functions/scripts/seedBatchLog.mjs bnhs-sims` dry run, then `--apply`, BEFORE anything else goes live so nothing is logged twice → functions `approveQrReprintFn`, `declineQrReprintFn`, the learner request resolver, the nightly `expireLinks` job → SIMS hosting from the release tree with the reCAPTCHA key check → deployment record under `docs/audits/deployments/`), and the unsafe orders (SIMS before the rules breaks add/remove/clear/print for every admin)
 - say that the Parent App is unchanged
 - end with `🤖 Generated with [Claude Code](https://claude.com/claude-code)`
 
