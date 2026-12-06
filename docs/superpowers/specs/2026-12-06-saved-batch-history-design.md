@@ -40,10 +40,11 @@ see at a glance whether a learner's card has printed.
 
 ### Batch entry `id_card_batch/{studentId}`
 
-The existing `addedAt`, `addedBy` and `requestId` fields stay. Three fields are added on every new write:
+The existing `addedAt`, `addedBy` and `requestId` fields stay. Four fields are added on every new write:
 
 | Field | Value |
 |---|---|
+| `addedByName` | The adding staff member's profile name (`users/{email}.name`), so rows read "Added by SIR GETHS" rather than an email. `''` when unknown. |
 | `source` | `search` (Add a learner), `approved` (Recently approved), `qr` (QR request approved) |
 | `approvedBy` | The approver's name or email when a request is behind the entry: `id_card_approved.approvedByName` for `approved`, and the approving Admin for `qr`. `''` for `search`. |
 | `requestedBy` | The name of the person who asked: the learner request's or QR request's `requestedByName`. `''` for `search`. |
@@ -60,7 +61,8 @@ otherwise as **before history** (no "via" text).
 ```
 { studentId, lrn, name, sectionId, sectionLabel, schoolYear,
   event,        // 'added' | 'removed' | 'cleared' | 'printed' | 'declined'
-  actor,        // email of who did it
+  actor,        // email of who did it (checked by the rules)
+  actorName,    // their profile name, for display only ('' when unknown)
   at,           // server time
   source, approvedBy, requestedBy,   // copied from the batch entry ('' when absent)
   reprint,      // boolean: a card was printed for the current LRN before this add
@@ -139,7 +141,8 @@ match /id_card_batch_log/{id} {
     && request.resource.data.event in ['added', 'removed', 'cleared', 'printed']
     && request.resource.data.seeded == false
     && request.resource.data.keys().hasOnly(['studentId', 'lrn', 'name', 'sectionId', 'sectionLabel',
-         'schoolYear', 'event', 'actor', 'at', 'source', 'approvedBy', 'requestedBy', 'reprint', 'seeded']);
+         'schoolYear', 'event', 'actor', 'actorName', 'at', 'source', 'approvedBy', 'requestedBy', 'reprint', 'seeded'])
+    && (request.resource.data.event != 'added' || request.resource.data.source in ['search', 'approved']);
   allow update, delete: if false;
 }
 ```
