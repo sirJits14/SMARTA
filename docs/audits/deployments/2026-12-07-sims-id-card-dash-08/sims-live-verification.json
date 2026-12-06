@@ -1,0 +1,505 @@
+{
+  "checkedAt": "2026-12-06T23:10:25.382Z",
+  "liveMainScript": "assets/index-C0Xym2At.js",
+  "checked": 71,
+  "mismatched": 0,
+  "files": [
+    {
+      "path": "assets/AccountsPage-BA9rI4Ta.js",
+      "sha256": "68a1f6f7d36c1c64bd3098ea61154184f4bfddeb859c847b02f4d9126da56437",
+      "liveSha256": "68a1f6f7d36c1c64bd3098ea61154184f4bfddeb859c847b02f4d9126da56437",
+      "status": 200,
+      "match": true
+    },
+    {
+      "path": "assets/AnnouncementsPage-Xa9gNE7b.js",
+      "sha256": "76c9fd5fab1bc425a9b40415d005b0f166dbf916f09e3eec7d77b8679201a20f",
+      "liveSha256": "76c9fd5fab1bc425a9b40415d005b0f166dbf916f09e3eec7d77b8679201a20f",
+      "status": 200,
+      "match": true
+    },
+    {
+      "path": "assets/AttendanceSummaryPage-UVgtoalo.js",
+      "sha256": "5ac1250aa6319eb6e84eadbece13592000baf6ad1e2317e8461450c050dc394f",
+      "liveSha256": "5ac1250aa6319eb6e84eadbece13592000baf6ad1e2317e8461450c050dc394f",
+      "status": 200,
+      "match": true
+    },
+    {
+      "path": "assets/AttendanceTakePage-lFm_dRtl.js",
+      "sha256": "c69496698bb90ee4040097fc8ddea165b7f61a5bcf8d0d8327e6ac7f20c5a7a5",
+      "liveSha256": "c69496698bb90ee4040097fc8ddea165b7f61a5bcf8d0d8327e6ac7f20c5a7a5",
+      "status": 200,
+      "match": true
+    },
+    {
+      "path": "assets/AuditTab-B9cAfoHR.js",
+      "sha256": "dcdf4aed72ec7401666775ce9f2373b768e6c76eb2fb63904087847fd565576b",
+      "liveSha256": "dcdf4aed72ec7401666775ce9f2373b768e6c76eb2fb63904087847fd565576b",
+      "status": 200,
+      "match": true
+    },
+    {
+      "path": "assets/CodesTab-hVCb5diQ.js",
+      "sha256": "be8eeaf700ea624481736f5256140f198182f66fb0fd38b6969c4b3bad38757a",
+      "liveSha256": "be8eeaf700ea624481736f5256140f198182f66fb0fd38b6969c4b3bad38757a",
+      "status": 200,
+      "match": true
+    },
+    {
+      "path": "assets/DashboardPage-BvIryvwJ.js",
+      "sha256": "eab15f8957f9ef2027f54cde87b3d0e61aea244becb1491611c8f8d9027c74e9",
+      "liveSha256": "eab15f8957f9ef2027f54cde87b3d0e61aea244becb1491611c8f8d9027c74e9",
+      "status": 200,
+      "match": true
+    },
+    {
+      "path": "assets/DashboardPage-DgzRHRxQ.css",
+      "sha256": "9945f5b65d9c1ba037b46090aeb0f2a28a5427b1ff96bb349f891701b1e923ff",
+      "liveSha256": "9945f5b65d9c1ba037b46090aeb0f2a28a5427b1ff96bb349f891701b1e923ff",
+      "status": 200,
+      "match": true
+    },
+    {
+      "path": "assets/DevicesTab-CxKnbSgd.js",
+      "sha256": "b812f10eb370a1e863d25a7e137e15d63cd7e8664534ca1ac0a91f9fe3570a2c",
+      "liveSha256": "b812f10eb370a1e863d25a7e137e15d63cd7e8664534ca1ac0a91f9fe3570a2c",
+      "status": 200,
+      "match": true
+    },
+    {
+      "path": "assets/EnrollPage-DNzsPP-Q.js",
+      "sha256": "e12596c9033caa5dd45a90165314e31cdacfddf7e743acf739c4a2cdcfb2192d",
+      "liveSha256": "e12596c9033caa5dd45a90165314e31cdacfddf7e743acf739c4a2cdcfb2192d",
+      "status": 200,
+      "match": true
+    },
+    {
+      "path": "assets/EnrollPage-D_U-mfMh.css",
+      "sha256": "c48ab1550f3adc91bd017c0f5e4048b07b501185b293b4862e9add11398bf152",
+      "liveSha256": "c48ab1550f3adc91bd017c0f5e4048b07b501185b293b4862e9add11398bf152",
+      "status": 200,
+      "match": true
+    },
+    {
+      "path": "assets/GradePills-DHUd_B-2.js",
+      "sha256": "0a5f337183209418d71691e17e5e6a606a9cd64b1f0218e88f3cf4eb68021f08",
+      "liveSha256": "0a5f337183209418d71691e17e5e6a606a9cd64b1f0218e88f3cf4eb68021f08",
+      "status": 200,
+      "match": true
+    },
+    {
+      "path": "assets/GuardiansPage-D05GluyQ.js",
+      "sha256": "c811a5de973a98560b668b3e37043b0cbb77fe925ccbff79f8bf7c8b3ca99d0d",
+      "liveSha256": "c811a5de973a98560b668b3e37043b0cbb77fe925ccbff79f8bf7c8b3ca99d0d",
+      "status": 200,
+      "match": true
+    },
+    {
+      "path": "assets/IDCardsPage-Dx14jJ3L.js",
+      "sha256": "8562cd9052a8d623ad1fac5b3e7f7f8d88fe4487d0bf35b23278c6866744cf66",
+      "liveSha256": "8562cd9052a8d623ad1fac5b3e7f7f8d88fe4487d0bf35b23278c6866744cf66",
+      "status": 200,
+      "match": true
+    },
+    {
+      "path": "assets/IdCardPrintConfirm-Yly1kXuf.js",
+      "sha256": "780b9d461a67fabe42af78ddce506b350738edf99c3a55b5676d1487229c301d",
+      "liveSha256": "780b9d461a67fabe42af78ddce506b350738edf99c3a55b5676d1487229c301d",
+      "status": 200,
+      "match": true
+    },
+    {
+      "path": "assets/LearnerRequestsPage-BGFvZnwX.js",
+      "sha256": "e1d64b5b1084bebf4f07bbb7bd07b6ad1daaeef8cb61da2b9340ce54cef16af4",
+      "liveSha256": "e1d64b5b1084bebf4f07bbb7bd07b6ad1daaeef8cb61da2b9340ce54cef16af4",
+      "status": 200,
+      "match": true
+    },
+    {
+      "path": "assets/LinksTab-BRT5XJJ7.js",
+      "sha256": "1c7061d77f1987ed00f1d054560ba81303ce3dbf1092c864b5ee3db62dcad2fe",
+      "liveSha256": "1c7061d77f1987ed00f1d054560ba81303ce3dbf1092c864b5ee3db62dcad2fe",
+      "status": 200,
+      "match": true
+    },
+    {
+      "path": "assets/PortalSettingsTab-BVAHd9FA.js",
+      "sha256": "fa6a4242f04afbd652d537ead85d64735bfdebb406b4734de90f1cd4d6a28daf",
+      "liveSha256": "fa6a4242f04afbd652d537ead85d64735bfdebb406b4734de90f1cd4d6a28daf",
+      "status": 200,
+      "match": true
+    },
+    {
+      "path": "assets/ReportsTab-Bj8ysF6m.js",
+      "sha256": "81b55bb98d0a998652e17f11eab283238899522e70ddf0fcb51712b4319a5ef5",
+      "liveSha256": "81b55bb98d0a998652e17f11eab283238899522e70ddf0fcb51712b4319a5ef5",
+      "status": 200,
+      "match": true
+    },
+    {
+      "path": "assets/RequestsTab-Cm0dySrM.js",
+      "sha256": "2a4a2fc6a2b2579ed83f159c9272d78495554242f357f709a712e51e5061a80b",
+      "liveSha256": "2a4a2fc6a2b2579ed83f159c9272d78495554242f357f709a712e51e5061a80b",
+      "status": 200,
+      "match": true
+    },
+    {
+      "path": "assets/ScanLogTab-BDjK8QP0.js",
+      "sha256": "1e1a102019a29a91b89bde136edd8b1b7ff376a31856d30c47a7b0d852264de8",
+      "liveSha256": "1e1a102019a29a91b89bde136edd8b1b7ff376a31856d30c47a7b0d852264de8",
+      "status": 200,
+      "match": true
+    },
+    {
+      "path": "assets/SchedulesPage-8Tm4WDpI.js",
+      "sha256": "690b26a1f10bb9e49818d6f4c3f8e855d7e36d62d9404cba1c821e12729579d9",
+      "liveSha256": "690b26a1f10bb9e49818d6f4c3f8e855d7e36d62d9404cba1c821e12729579d9",
+      "status": 200,
+      "match": true
+    },
+    {
+      "path": "assets/SchoolAccessTab-Dl2ve0lo.js",
+      "sha256": "79da3048b62825a66fecffd187fedc0fbc624c7448f5c927c305fea989c4a1c6",
+      "liveSha256": "79da3048b62825a66fecffd187fedc0fbc624c7448f5c927c305fea989c4a1c6",
+      "status": 200,
+      "match": true
+    },
+    {
+      "path": "assets/SectionPicker-nfcT9uOd.js",
+      "sha256": "c6d9392192fd155866652c3edb6dbad85961edc6b857e910b149c544d7e2d6a4",
+      "liveSha256": "c6d9392192fd155866652c3edb6dbad85961edc6b857e910b149c544d7e2d6a4",
+      "status": 200,
+      "match": true
+    },
+    {
+      "path": "assets/SectionsPage-BvlnRc0L.js",
+      "sha256": "44b3bcfa96ac0a72a80aea4eec5fae77a7c8db571b92eb54c44842e380ea1207",
+      "liveSha256": "44b3bcfa96ac0a72a80aea4eec5fae77a7c8db571b92eb54c44842e380ea1207",
+      "status": 200,
+      "match": true
+    },
+    {
+      "path": "assets/SessionReviewPage-WatIhamb.js",
+      "sha256": "8a7119d58da461508b425f82b08db3f23ae445b20b08402b82e9cbd4c9897306",
+      "liveSha256": "8a7119d58da461508b425f82b08db3f23ae445b20b08402b82e9cbd4c9897306",
+      "status": 200,
+      "match": true
+    },
+    {
+      "path": "assets/SettingsPage-CodtJK3C.js",
+      "sha256": "0dd2f28866dd7417db113251bf3cbade79daacea30002ecbcc1685f06d61bd02",
+      "liveSha256": "0dd2f28866dd7417db113251bf3cbade79daacea30002ecbcc1685f06d61bd02",
+      "status": 200,
+      "match": true
+    },
+    {
+      "path": "assets/SlipPrintControls-IAkvS1yL.js",
+      "sha256": "f153c06b4db4636ad7e9b59637f1fff2592fcc52b7dd62db16356532aeef0158",
+      "liveSha256": "f153c06b4db4636ad7e9b59637f1fff2592fcc52b7dd62db16356532aeef0158",
+      "status": 200,
+      "match": true
+    },
+    {
+      "path": "assets/StudentForm-9l0yebY6.js",
+      "sha256": "41cdbc7c9e61ad07f4825eeb7b064fc88486fab337c4b4dce72c39800bbfaaf3",
+      "liveSha256": "41cdbc7c9e61ad07f4825eeb7b064fc88486fab337c4b4dce72c39800bbfaaf3",
+      "status": 200,
+      "match": true
+    },
+    {
+      "path": "assets/StudentsPage-BhE3aGfb.js",
+      "sha256": "bf34266f3607e45201320f7a9a1b2743b50188f1754477bca156ad0e5a31bedf",
+      "liveSha256": "bf34266f3607e45201320f7a9a1b2743b50188f1754477bca156ad0e5a31bedf",
+      "status": 200,
+      "match": true
+    },
+    {
+      "path": "assets/SubTabs-6fBvhJJa.js",
+      "sha256": "345111f8efcdf52ab0a90054414086f776c2ea659995b511dbd77ca2b8d84b91",
+      "liveSha256": "345111f8efcdf52ab0a90054414086f776c2ea659995b511dbd77ca2b8d84b91",
+      "status": 200,
+      "match": true
+    },
+    {
+      "path": "assets/announcements-YSP3jK4E.js",
+      "sha256": "787d259296efe2b07ab4c5f224c07915bb881f165eec1a797876658a813489b1",
+      "liveSha256": "787d259296efe2b07ab4c5f224c07915bb881f165eec1a797876658a813489b1",
+      "status": 200,
+      "match": true
+    },
+    {
+      "path": "assets/attendance-Voo87ab3.js",
+      "sha256": "c888ce190bae1f1f320671f9d8a2f4556601a5da013ba613e29b94b957092b59",
+      "liveSha256": "c888ce190bae1f1f320671f9d8a2f4556601a5da013ba613e29b94b957092b59",
+      "status": 200,
+      "match": true
+    },
+    {
+      "path": "assets/bnhs_logo-Zi4VGyiY.png",
+      "sha256": "a9df94b58c608213adf37dbcd82a485e0f2b0dc1b5db4a165480874af62f4081",
+      "liveSha256": "a9df94b58c608213adf37dbcd82a485e0f2b0dc1b5db4a165480874af62f4081",
+      "status": 200,
+      "match": true
+    },
+    {
+      "path": "assets/dates-BmMLuwUb.js",
+      "sha256": "2f0606a6da4bacf7a7c6a14b3945c9359552c53b847aaea8a58fe3adb8725adc",
+      "liveSha256": "2f0606a6da4bacf7a7c6a14b3945c9359552c53b847aaea8a58fe3adb8725adc",
+      "status": 200,
+      "match": true
+    },
+    {
+      "path": "assets/dates-owWDfcCO.js",
+      "sha256": "5141d660e95169bbb8ef591eae8e8bba0220f7b07fa7ff0b51ea6ec9004b3252",
+      "liveSha256": "5141d660e95169bbb8ef591eae8e8bba0220f7b07fa7ff0b51ea6ec9004b3252",
+      "status": 200,
+      "match": true
+    },
+    {
+      "path": "assets/downloadBlob-vunXW3da.js",
+      "sha256": "d681cae8f5c7666f42070518aeab2cf1df9ecc802e757d4c32c9d49b768ed35d",
+      "liveSha256": "d681cae8f5c7666f42070518aeab2cf1df9ecc802e757d4c32c9d49b768ed35d",
+      "status": 200,
+      "match": true
+    },
+    {
+      "path": "assets/downloadWorkbook-BxBj2faJ.js",
+      "sha256": "97abf5d42d3fc09974b1627a7a0a583df57c558549bc70b99615ad8f0195a72d",
+      "liveSha256": "97abf5d42d3fc09974b1627a7a0a583df57c558549bc70b99615ad8f0195a72d",
+      "status": 200,
+      "match": true
+    },
+    {
+      "path": "assets/enrollmentChange-iAe66gQz.js",
+      "sha256": "97e5039ec2964c2fa86577ffd8f68ce8ab217b7c46f5abdb71f8c9dd1f50b51d",
+      "liveSha256": "97e5039ec2964c2fa86577ffd8f68ce8ab217b7c46f5abdb71f8c9dd1f50b51d",
+      "status": 200,
+      "match": true
+    },
+    {
+      "path": "assets/enrollments-DZSgHYLj.js",
+      "sha256": "8e36600589c5ed04bffdafc3b2417826eae9f651c55b09dcc8e3ce1333611251",
+      "liveSha256": "8e36600589c5ed04bffdafc3b2417826eae9f651c55b09dcc8e3ce1333611251",
+      "status": 200,
+      "match": true
+    },
+    {
+      "path": "assets/guardians-Bz-CTVEB.js",
+      "sha256": "590aed40abea92fbaa637eaec75b01ac157baa66d5fcef6620acbd94ee58570e",
+      "liveSha256": "590aed40abea92fbaa637eaec75b01ac157baa66d5fcef6620acbd94ee58570e",
+      "status": 200,
+      "match": true
+    },
+    {
+      "path": "assets/index-C0Xym2At.js",
+      "sha256": "a00184da23b8f9eece0b22b566927e10d78add031daa8498e3c9196457836fcf",
+      "liveSha256": "a00184da23b8f9eece0b22b566927e10d78add031daa8498e3c9196457836fcf",
+      "status": 200,
+      "match": true
+    },
+    {
+      "path": "assets/index-D_z-nRso.css",
+      "sha256": "d2a6632e5129fff2835bf3eadef61e4633a200803d25153b4438b7cc74ced43d",
+      "liveSha256": "d2a6632e5129fff2835bf3eadef61e4633a200803d25153b4438b7cc74ced43d",
+      "status": 200,
+      "match": true
+    },
+    {
+      "path": "assets/kioskPresence-BltsSMLn.js",
+      "sha256": "bd4c8ac82badddbf189940a3286f20e72a48c2a38915550da81e2a2e776fe9a0",
+      "liveSha256": "bd4c8ac82badddbf189940a3286f20e72a48c2a38915550da81e2a2e776fe9a0",
+      "status": 200,
+      "match": true
+    },
+    {
+      "path": "assets/loading-CRLLHZYw.gif",
+      "sha256": "f49cf3f4c1ee66843ff9a95281848399c644e9712602c2883eb133b2e1368310",
+      "liveSha256": "f49cf3f4c1ee66843ff9a95281848399c644e9712602c2883eb133b2e1368310",
+      "status": 200,
+      "match": true
+    },
+    {
+      "path": "assets/photos-QcHgwzmq.js",
+      "sha256": "3f06d8212b60248baa8806cbbce292f24259ac00109eae62d52462f9c2f5eb21",
+      "liveSha256": "3f06d8212b60248baa8806cbbce292f24259ac00109eae62d52462f9c2f5eb21",
+      "status": 200,
+      "match": true
+    },
+    {
+      "path": "assets/roster-BT2lZVgZ.js",
+      "sha256": "5c328283801dfb699b205c4297feea651317b5b2d8975b8a52752399cc2921a7",
+      "liveSha256": "5c328283801dfb699b205c4297feea651317b5b2d8975b8a52752399cc2921a7",
+      "status": 200,
+      "match": true
+    },
+    {
+      "path": "assets/scheduleSessions-D6cHsNJm.js",
+      "sha256": "bcb23e44f44accd487db1c70812e52de7e53140d769ff4b5ef690782eed6b292",
+      "liveSha256": "bcb23e44f44accd487db1c70812e52de7e53140d769ff4b5ef690782eed6b292",
+      "status": 200,
+      "match": true
+    },
+    {
+      "path": "assets/school-BUOQKnEc.js",
+      "sha256": "efc2d5f610ff3922eb603422f7f3d07926d5c3a57d743d86baddaebd65327179",
+      "liveSha256": "efc2d5f610ff3922eb603422f7f3d07926d5c3a57d743d86baddaebd65327179",
+      "status": 200,
+      "match": true
+    },
+    {
+      "path": "assets/schoolAssignments-DSHEfsQj.js",
+      "sha256": "b9884e59cfb1df017d4b991b505eb2e0cc43f8eb1d2f3aa548f5b5fccd09593a",
+      "liveSha256": "b9884e59cfb1df017d4b991b505eb2e0cc43f8eb1d2f3aa548f5b5fccd09593a",
+      "status": 200,
+      "match": true
+    },
+    {
+      "path": "assets/search-BFFQz6fc.js",
+      "sha256": "154cdad295794accd313d7248b4c5c51ef3d106961568355ffa2c8a6c87b13d1",
+      "liveSha256": "154cdad295794accd313d7248b4c5c51ef3d106961568355ffa2c8a6c87b13d1",
+      "status": 200,
+      "match": true
+    },
+    {
+      "path": "assets/sessionAttendance-D0WR5V0K.js",
+      "sha256": "f5aabb196129490ea800248de4b9fb817cabc5af1c5849e653c453a6b92d7f4f",
+      "liveSha256": "f5aabb196129490ea800248de4b9fb817cabc5af1c5849e653c453a6b92d7f4f",
+      "status": 200,
+      "match": true
+    },
+    {
+      "path": "assets/settings-DXzHTBRi.js",
+      "sha256": "07117d29d8eb9d44cd8577ac5e15ed93cdc91e0495c36ae93d38721a5d99aecf",
+      "liveSha256": "07117d29d8eb9d44cd8577ac5e15ed93cdc91e0495c36ae93d38721a5d99aecf",
+      "status": 200,
+      "match": true
+    },
+    {
+      "path": "assets/sf2-template-BDOGBomb.xlsx",
+      "sha256": "2fe5668f6fd86ce7cb7a1cc2f76ac2e6e35bc20d3b80d779ce459000c0c9d4ba",
+      "liveSha256": "2fe5668f6fd86ce7cb7a1cc2f76ac2e6e35bc20d3b80d779ce459000c0c9d4ba",
+      "status": 200,
+      "match": true
+    },
+    {
+      "path": "assets/sims-favicon-cSZ_7KH-.png",
+      "sha256": "7a36b7f1843f0e852289d83e019cdc3dc49732702131f65df7c24f3865c6cc68",
+      "liveSha256": "7a36b7f1843f0e852289d83e019cdc3dc49732702131f65df7c24f3865c6cc68",
+      "status": 200,
+      "match": true
+    },
+    {
+      "path": "assets/slipIssue-Dhny8Gmn.js",
+      "sha256": "30391eb5851bfd3f486f049b13f0cac61f8fbf45a978f23731be55bbad3cd147",
+      "liveSha256": "30391eb5851bfd3f486f049b13f0cac61f8fbf45a978f23731be55bbad3cd147",
+      "status": 200,
+      "match": true
+    },
+    {
+      "path": "assets/smarta-mark-CjebIss0.png",
+      "sha256": "506c234045fc059129e1077c50807e158795d417b460cb8090a67ed172e228c5",
+      "liveSha256": "506c234045fc059129e1077c50807e158795d417b460cb8090a67ed172e228c5",
+      "status": 200,
+      "match": true
+    },
+    {
+      "path": "assets/smarta-wordmark-sidebar-CRgRiWJ2.png",
+      "sha256": "9666f11f7ccadd7763a2951fffc46913eb8d940c1f883da2e957163077b9adb1",
+      "liveSha256": "9666f11f7ccadd7763a2951fffc46913eb8d940c1f883da2e957163077b9adb1",
+      "status": 200,
+      "match": true
+    },
+    {
+      "path": "assets/smarta-wordmark-sidebar-dark-CUOzCjZz.png",
+      "sha256": "7409f535c27959d997c19b61a31f0e0f705da0e96bfac7765492d23ace99879d",
+      "liveSha256": "7409f535c27959d997c19b61a31f0e0f705da0e96bfac7765492d23ace99879d",
+      "status": 200,
+      "match": true
+    },
+    {
+      "path": "assets/ui-DTytYPZt.js",
+      "sha256": "15401c15b101434ec64e3ca642cb79c446dd3a18745277c57209241c53d2304a",
+      "liveSha256": "15401c15b101434ec64e3ca642cb79c446dd3a18745277c57209241c53d2304a",
+      "status": 200,
+      "match": true
+    },
+    {
+      "path": "assets/useAsyncAction-DQbL6DDD.js",
+      "sha256": "6aea3a6f577867677e56f0eb017bd70e7498be190f624cdc4cb814a8702549d1",
+      "liveSha256": "6aea3a6f577867677e56f0eb017bd70e7498be190f624cdc4cb814a8702549d1",
+      "status": 200,
+      "match": true
+    },
+    {
+      "path": "assets/useCollection-cLhV6TgW.js",
+      "sha256": "62d2e15bd2876379b6b9b96b1aeb1ba7c8bbb234ced893d32a628f9cf9e39ac6",
+      "liveSha256": "62d2e15bd2876379b6b9b96b1aeb1ba7c8bbb234ced893d32a628f9cf9e39ac6",
+      "status": 200,
+      "match": true
+    },
+    {
+      "path": "assets/usePrintReadiness-Dl5Kuvzl.js",
+      "sha256": "f35dac9cb88e99c32c247c762a6ce6faf6af6b9516b9f42d86d4b1aafb71b1fc",
+      "liveSha256": "f35dac9cb88e99c32c247c762a6ce6faf6af6b9516b9f42d86d4b1aafb71b1fc",
+      "status": 200,
+      "match": true
+    },
+    {
+      "path": "assets/useSchoolPendingCount-DamQUsHL.js",
+      "sha256": "1b70687d3b5bf87777c59d531170e5694cba07abf8600907f8698071e1cda1eb",
+      "liveSha256": "1b70687d3b5bf87777c59d531170e5694cba07abf8600907f8698071e1cda1eb",
+      "status": 200,
+      "match": true
+    },
+    {
+      "path": "icons/apple-touch-icon.png",
+      "sha256": "8d728917cea43e3b8fe64244ba2500b754434d45188153c85632a1aeb599d216",
+      "liveSha256": "8d728917cea43e3b8fe64244ba2500b754434d45188153c85632a1aeb599d216",
+      "status": 200,
+      "match": true
+    },
+    {
+      "path": "icons/icon-192.png",
+      "sha256": "b4b63b43a1db1cba796148902e5b965c8b48e80b056925ab79b84893293e33c8",
+      "liveSha256": "b4b63b43a1db1cba796148902e5b965c8b48e80b056925ab79b84893293e33c8",
+      "status": 200,
+      "match": true
+    },
+    {
+      "path": "icons/icon-512.png",
+      "sha256": "9174f4f7b85634b268d2dfebda14901aa82826078ef9878370533708b8d9f1e3",
+      "liveSha256": "9174f4f7b85634b268d2dfebda14901aa82826078ef9878370533708b8d9f1e3",
+      "status": 200,
+      "match": true
+    },
+    {
+      "path": "icons/icon-maskable-512.png",
+      "sha256": "654bf10f07ea14a25bf762451f2ced38bb480df536496dc900d3e062bb26d3c7",
+      "liveSha256": "654bf10f07ea14a25bf762451f2ced38bb480df536496dc900d3e062bb26d3c7",
+      "status": 200,
+      "match": true
+    },
+    {
+      "path": "index.html",
+      "sha256": "b6c828b2253d3539ff4b7562afc20f8dad763eccd33a9657ad749e6615e49c1d",
+      "liveSha256": "b6c828b2253d3539ff4b7562afc20f8dad763eccd33a9657ad749e6615e49c1d",
+      "status": 200,
+      "match": true
+    },
+    {
+      "path": "manifest.webmanifest",
+      "sha256": "e408b75f44f6aa55b1f395f892900a6679dce9f641b82f7bf76afaa752e4f06c",
+      "liveSha256": "e408b75f44f6aa55b1f395f892900a6679dce9f641b82f7bf76afaa752e4f06c",
+      "status": 200,
+      "match": true
+    },
+    {
+      "path": "sw.js",
+      "sha256": "a40726e5fb84f1022c7fed955823bc4ecf3e3f102b9844731cce8ca649fd9b04",
+      "liveSha256": "a40726e5fb84f1022c7fed955823bc4ecf3e3f102b9844731cce8ca649fd9b04",
+      "status": 200,
+      "match": true
+    }
+  ]
+}
