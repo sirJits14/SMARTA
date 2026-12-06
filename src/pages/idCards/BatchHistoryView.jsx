@@ -1,4 +1,4 @@
-import { useDeferredValue, useEffect, useMemo, useState } from 'react';
+import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { Badge, Btn, Card, EmptyState, Field, Inp, Sel } from '../../components/ui.jsx';
 import { fetchBatchLogPage } from '../../data/idCardBatchLog.js';
 import { EVENT_FILTERS, RANGE_FILTERS, eventLabel, eventTone, historyRangeStart, learnerSummary, logDetails } from '../../lib/idCardBatchLog.js';
@@ -22,6 +22,7 @@ export default function BatchHistoryView({ enrolled, schoolYear, batchIds }) {
   const [range, setRange] = useState('year');
   const [page, setPage] = useState(EMPTY_PAGE);
   const [status, setStatus] = useState({ loading: true, error: '' });
+  const generation = useRef(0);
 
   const searchIndex = useMemo(() => buildLearnerIndex(enrolled, (e) => e.student), [enrolled]);
   const searchQuery = useDeferredValue(query);
@@ -37,6 +38,7 @@ export default function BatchHistoryView({ enrolled, schoolYear, batchIds }) {
 
   useEffect(() => {
     let live = true;
+    generation.current += 1;
     setStatus({ loading: true, error: '' });
     fetchBatchLogPage(filters).then(
       (next) => { if (live) { setPage(next); setStatus({ loading: false, error: '' }); } },
@@ -46,12 +48,15 @@ export default function BatchHistoryView({ enrolled, schoolYear, batchIds }) {
   }, [filters]);
 
   const loadMore = async () => {
+    const mine = generation.current;
     setStatus({ loading: true, error: '' });
     try {
       const next = await fetchBatchLogPage({ ...filters, after: page.last });
+      if (mine !== generation.current) return;
       setPage((prev) => ({ rows: [...prev.rows, ...next.rows], last: next.last ?? prev.last, more: next.more }));
       setStatus({ loading: false, error: '' });
     } catch (error) {
+      if (mine !== generation.current) return;
       setStatus({ loading: false, error: error.message });
     }
   };
