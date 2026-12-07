@@ -36,4 +36,9 @@ export function modeChangeNote(kiosk) {
 }
 
 // Deleted kiosks stay as tombstones so the Scan log can still name them.
-export const visibleKiosks = (kiosks) => kiosks.filter((k) => k.deleted !== true);
+const labelCollator = new Intl.Collator(undefined, { sensitivity: 'base', numeric: true });
+
+// Non-deleted kiosks, A→Z by label ("Gate2" before "Gate10"); same labels fall back to id so the order never jumps.
+export const visibleKiosks = (kiosks) => kiosks
+  .filter((k) => k.deleted !== true)
+  .sort((a, b) => labelCollator.compare(a.label ?? '', b.label ?? '') || String(a.id).localeCompare(String(b.id)));
