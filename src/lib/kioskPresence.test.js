@@ -58,4 +58,30 @@ describe('visibleKiosks', () => {
   it('drops deleted kiosks only', () => {
     expect(visibleKiosks([{ id: 'a' }, { id: 'b', deleted: true }, { id: 'c', active: false }]).map((k) => k.id)).toEqual(['a', 'c']);
   });
+
+  it('sorts by label alphabetically, case-insensitive, numbers in natural order', () => {
+    const kiosks = [
+      { id: '1', label: 'exit Gate2' },
+      { id: '2', label: 'Main Gate 1' },
+      { id: '3', label: 'CB_Backup2' },
+      { id: '4', label: 'Entrance Gate10' },
+      { id: '5', label: 'Entrance Gate2' },
+      { id: '6', label: 'CB_Backup1' },
+      { id: '7' },
+    ];
+    expect(visibleKiosks(kiosks).map((k) => k.label ?? '')).toEqual([
+      '', 'CB_Backup1', 'CB_Backup2', 'Entrance Gate2', 'Entrance Gate10', 'exit Gate2', 'Main Gate 1',
+    ]);
+  });
+
+  it('keeps kiosks with the same label in a stable id order', () => {
+    const kiosks = [{ id: 'z', label: 'CB_Backup2' }, { id: 'a', label: 'CB_Backup2' }];
+    expect(visibleKiosks(kiosks).map((k) => k.id)).toEqual(['a', 'z']);
+  });
+
+  it('does not mutate the input array', () => {
+    const kiosks = [{ id: 'b', label: 'B' }, { id: 'a', label: 'A' }];
+    visibleKiosks(kiosks);
+    expect(kiosks.map((k) => k.id)).toEqual(['b', 'a']);
+  });
 });
