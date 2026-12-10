@@ -1,0 +1,35 @@
+{
+  "copied": [
+    "shared/tempPassCard.js",
+    "shared/tempPassCard.test.js",
+    "src/components/TempPassPrintable.jsx",
+    "src/components/TempPassPrintable.test.js",
+    "src/components/__snapshots__/TempPassPrintable.test.js.snap",
+    "src/lib/tempPass.js",
+    "src/lib/tempPass.test.js",
+    "src/pages/SettingsPage.jsx",
+    "src/pages/SettingsPage.test.js",
+    "src/pages/idCards/usePassPrinting.js",
+    "src/pages/idCards/usePassPrinting.test.js",
+    "src/pages/tempPassPrintLayout.js"
+  ],
+  "added": [
+    "shared/passFont/OFL.txt",
+    "shared/passFont/index.js",
+    "shared/passFont/passFont.test.js",
+    "shared/passFont/poppins-400.woff2",
+    "shared/passFont/poppins-600.woff2",
+    "shared/passFont/poppins-700.woff2",
+    "shared/principalSignature.js",
+    "shared/principalSignature.test.js",
+    "src/components/PrincipalSignatureCard.jsx",
+    "src/components/PrincipalSignatureCard.test.js",
+    "src/data/principalSignature.js",
+    "src/data/principalSignature.test.js",
+    "src/lib/signatureImage.js",
+    "src/lib/signatureImage.test.js"
+  ],
+  "handPorted": [
+    "shared/theme/literals.test.js"
+  ]
+}

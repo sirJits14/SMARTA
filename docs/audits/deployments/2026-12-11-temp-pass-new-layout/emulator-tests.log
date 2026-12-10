@@ -1,0 +1,31 @@
+i  emulators: Starting emulators: auth, firestore
+i  emulators: Detected demo project ID "demo-bnhs", emulated services will use a demo configuration and attempts to access non-emulated services for this project will fail.
+i  firestore: Firestore Emulator logging to firestore-debug.log
++  firestore: Firestore Emulator UI websocket is running on 9150.
+i  Running script: npm run test:emulator
+
+> pretest:emulator
+> node ../scripts/syncShared.mjs
+
+synced shared/ → functions/shared/
+
+> test:emulator
+> vitest run test/emulator --no-file-parallelism
+
+
+ RUN  v4.1.11 C:/Users/jitsb/OneDrive - Department of Education/Desktop/APPS/bnhs-sims/.claude/worktrees/temp-student-id-pass-97a900/.superpowers/releases/temp-pass-new-layout/functions/backend/functions
+
+i  To reset your email address to temporary@bnhs.edu, follow this link: http://127.0.0.1:9099/emulator/action?mode=recoverEmail&lang=en&oobCode=I7PY457YFauHjGdYfbll374-tNFcNnhTjaYkAIlwF29jgGlkTMNjwT&apiKey=fake-api-key
+
+ Test Files  34 passed (34)
+      Tests  791 passed | 10 skipped (801)
+   Start at  03:26:10
+   Duration  440.06s (transform 2.88s, setup 0ms, import 64.91s, tests 359.26s, environment 7ms)
+
++  Script exited successfully (code 0)
+i  emulators: Shutting down emulators.
+i  firestore: Stopping Firestore Emulator
+!  Firestore Emulator has exited upon receiving signal: SIGINT
+i  auth: Stopping Authentication Emulator
+i  hub: Stopping emulator hub
+i  logging: Stopping Logging Emulator

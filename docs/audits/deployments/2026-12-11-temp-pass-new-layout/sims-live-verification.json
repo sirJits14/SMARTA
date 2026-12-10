@@ -1,0 +1,383 @@
+{
+ "site": "https://bnhs-sims.web.app",
+ "checkedAt": "2026-12-10T19:37:51.436Z",
+ "total": 75,
+ "matched": 75,
+ "results": [
+  {
+   "path": "assets/AccountsPage-DSdLix9j.js",
+   "status": 200,
+   "match": true
+  },
+  {
+   "path": "assets/announcements-D9j99E_c.js",
+   "status": 200,
+   "match": true
+  },
+  {
+   "path": "assets/AnnouncementsPage-BTVxKpLo.js",
+   "status": 200,
+   "match": true
+  },
+  {
+   "path": "assets/attendance-Voo87ab3.js",
+   "status": 200,
+   "match": true
+  },
+  {
+   "path": "assets/AttendanceSummaryPage-BbMHnQgX.js",
+   "status": 200,
+   "match": true
+  },
+  {
+   "path": "assets/AttendanceTakePage-DMzYB6AZ.js",
+   "status": 200,
+   "match": true
+  },
+  {
+   "path": "assets/AuditTab-B9cAfoHR.js",
+   "status": 200,
+   "match": true
+  },
+  {
+   "path": "assets/bnhs_logo-Zi4VGyiY.png",
+   "status": 200,
+   "match": true
+  },
+  {
+   "path": "assets/CodesTab-hVCb5diQ.js",
+   "status": 200,
+   "match": true
+  },
+  {
+   "path": "assets/DashboardPage-DgzRHRxQ.css",
+   "status": 200,
+   "match": true
+  },
+  {
+   "path": "assets/DashboardPage-QJAgq1o2.js",
+   "status": 200,
+   "match": true
+  },
+  {
+   "path": "assets/dates-BmMLuwUb.js",
+   "status": 200,
+   "match": true
+  },
+  {
+   "path": "assets/dates-owWDfcCO.js",
+   "status": 200,
+   "match": true
+  },
+  {
+   "path": "assets/DevicesTab-qLNv6KJM.js",
+   "status": 200,
+   "match": true
+  },
+  {
+   "path": "assets/downloadBlob-vunXW3da.js",
+   "status": 200,
+   "match": true
+  },
+  {
+   "path": "assets/downloadWorkbook-BxBj2faJ.js",
+   "status": 200,
+   "match": true
+  },
+  {
+   "path": "assets/enrollmentChange-iAe66gQz.js",
+   "status": 200,
+   "match": true
+  },
+  {
+   "path": "assets/enrollments-DZSgHYLj.js",
+   "status": 200,
+   "match": true
+  },
+  {
+   "path": "assets/EnrollPage-DNzsPP-Q.js",
+   "status": 200,
+   "match": true
+  },
+  {
+   "path": "assets/EnrollPage-D_U-mfMh.css",
+   "status": 200,
+   "match": true
+  },
+  {
+   "path": "assets/GradePills-DHUd_B-2.js",
+   "status": 200,
+   "match": true
+  },
+  {
+   "path": "assets/guardians-Bz-CTVEB.js",
+   "status": 200,
+   "match": true
+  },
+  {
+   "path": "assets/GuardiansPage-DiS4tBv5.js",
+   "status": 200,
+   "match": true
+  },
+  {
+   "path": "assets/IdCardPrintConfirm-CrnGDKfb.js",
+   "status": 200,
+   "match": true
+  },
+  {
+   "path": "assets/IDCardsPage-CAonJm4v.js",
+   "status": 200,
+   "match": true
+  },
+  {
+   "path": "assets/index-BLIxga-B.js",
+   "status": 200,
+   "match": true
+  },
+  {
+   "path": "assets/index-D_z-nRso.css",
+   "status": 200,
+   "match": true
+  },
+  {
+   "path": "assets/kioskPresence-CUEBSEfD.js",
+   "status": 200,
+   "match": true
+  },
+  {
+   "path": "assets/LearnerRequestsPage-BnXq80Vr.js",
+   "status": 200,
+   "match": true
+  },
+  {
+   "path": "assets/LinksTab-BRT5XJJ7.js",
+   "status": 200,
+   "match": true
+  },
+  {
+   "path": "assets/loading-CRLLHZYw.gif",
+   "status": 200,
+   "match": true
+  },
+  {
+   "path": "assets/photoCanvas-DuNRAS6i.js",
+   "status": 200,
+   "match": true
+  },
+  {
+   "path": "assets/photos-QcHgwzmq.js",
+   "status": 200,
+   "match": true
+  },
+  {
+   "path": "assets/poppins-400-cpxAROuN.woff2",
+   "status": 200,
+   "match": true
+  },
+  {
+   "path": "assets/poppins-600-zEkxB9Mr.woff2",
+   "status": 200,
+   "match": true
+  },
+  {
+   "path": "assets/poppins-700-Qrb0O0WB.woff2",
+   "status": 200,
+   "match": true
+  },
+  {
+   "path": "assets/PortalSettingsTab-BVAHd9FA.js",
+   "status": 200,
+   "match": true
+  },
+  {
+   "path": "assets/ReportsTab-Bj8ysF6m.js",
+   "status": 200,
+   "match": true
+  },
+  {
+   "path": "assets/RequestsTab-Cm0dySrM.js",
+   "status": 200,
+   "match": true
+  },
+  {
+   "path": "assets/roster-BT2lZVgZ.js",
+   "status": 200,
+   "match": true
+  },
+  {
+   "path": "assets/ScanLogTab-Did8xKck.js",
+   "status": 200,
+   "match": true
+  },
+  {
+   "path": "assets/scheduleSessions-D6cHsNJm.js",
+   "status": 200,
+   "match": true
+  },
+  {
+   "path": "assets/SchedulesPage-BHFwWZZB.js",
+   "status": 200,
+   "match": true
+  },
+  {
+   "path": "assets/school-BUOQKnEc.js",
+   "status": 200,
+   "match": true
+  },
+  {
+   "path": "assets/SchoolAccessTab-Dl2ve0lo.js",
+   "status": 200,
+   "match": true
+  },
+  {
+   "path": "assets/schoolAssignments-DSHEfsQj.js",
+   "status": 200,
+   "match": true
+  },
+  {
+   "path": "assets/search-BFFQz6fc.js",
+   "status": 200,
+   "match": true
+  },
+  {
+   "path": "assets/SectionPicker-nfcT9uOd.js",
+   "status": 200,
+   "match": true
+  },
+  {
+   "path": "assets/SectionsPage-DoCqIOKU.js",
+   "status": 200,
+   "match": true
+  },
+  {
+   "path": "assets/sessionAttendance-D0WR5V0K.js",
+   "status": 200,
+   "match": true
+  },
+  {
+   "path": "assets/SessionReviewPage-GN4A2S9t.js",
+   "status": 200,
+   "match": true
+  },
+  {
+   "path": "assets/settings-DxdOwLh2.js",
+   "status": 200,
+   "match": true
+  },
+  {
+   "path": "assets/SettingsPage-Bg8OlhE6.js",
+   "status": 200,
+   "match": true
+  },
+  {
+   "path": "assets/sf2-template-BDOGBomb.xlsx",
+   "status": 200,
+   "match": true
+  },
+  {
+   "path": "assets/sims-favicon-cSZ_7KH-.png",
+   "status": 200,
+   "match": true
+  },
+  {
+   "path": "assets/slipIssue-Dhny8Gmn.js",
+   "status": 200,
+   "match": true
+  },
+  {
+   "path": "assets/SlipPrintControls-IAkvS1yL.js",
+   "status": 200,
+   "match": true
+  },
+  {
+   "path": "assets/smarta-mark-CjebIss0.png",
+   "status": 200,
+   "match": true
+  },
+  {
+   "path": "assets/smarta-wordmark-sidebar-CRgRiWJ2.png",
+   "status": 200,
+   "match": true
+  },
+  {
+   "path": "assets/smarta-wordmark-sidebar-dark-CUOzCjZz.png",
+   "status": 200,
+   "match": true
+  },
+  {
+   "path": "assets/StudentForm-9l0yebY6.js",
+   "status": 200,
+   "match": true
+  },
+  {
+   "path": "assets/StudentsPage-DdCNlS-E.js",
+   "status": 200,
+   "match": true
+  },
+  {
+   "path": "assets/SubTabs-6fBvhJJa.js",
+   "status": 200,
+   "match": true
+  },
+  {
+   "path": "assets/ui-DTytYPZt.js",
+   "status": 200,
+   "match": true
+  },
+  {
+   "path": "assets/useAsyncAction-DQbL6DDD.js",
+   "status": 200,
+   "match": true
+  },
+  {
+   "path": "assets/useCollection-cLhV6TgW.js",
+   "status": 200,
+   "match": true
+  },
+  {
+   "path": "assets/usePrintReadiness-Dl5Kuvzl.js",
+   "status": 200,
+   "match": true
+  },
+  {
+   "path": "assets/useSchoolPendingCount-DamQUsHL.js",
+   "status": 200,
+   "match": true
+  },
+  {
+   "path": "icons/apple-touch-icon.png",
+   "status": 200,
+   "match": true
+  },
+  {
+   "path": "icons/icon-192.png",
+   "status": 200,
+   "match": true
+  },
+  {
+   "path": "icons/icon-512.png",
+   "status": 200,
+   "match": true
+  },
+  {
+   "path": "icons/icon-maskable-512.png",
+   "status": 200,
+   "match": true
+  },
+  {
+   "path": "index.html",
+   "status": 200,
+   "match": true
+  },
+  {
+   "path": "manifest.webmanifest",
+   "status": 200,
+   "match": true
+  },
+  {
+   "path": "sw.js",
+   "status": 200,
+   "match": true
+  }
+ ]
+}

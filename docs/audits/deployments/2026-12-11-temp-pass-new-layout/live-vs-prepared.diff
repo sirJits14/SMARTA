@@ -1,0 +1,207 @@
+diff -ru --strip-trailing-cr -x node_modules -x package-lock.json -x test -x '*.test.js' -x .env -x '*-debug.log' C:/Users/jitsb/AppData/Local/Temp/claude/s/335397327600/scratchpad/livesrc/x/index.js .superpowers/releases/temp-pass-new-layout/functions/backend/functions/index.js
+--- C:/Users/jitsb/AppData/Local/Temp/claude/s/335397327600/scratchpad/livesrc/x/index.js	2026-12-10 09:51:50.000000000 +0800
++++ .superpowers/releases/temp-pass-new-layout/functions/backend/functions/index.js	2026-12-10 21:22:11.555909100 +0800
+@@ -32,6 +32,7 @@
+   requestTempPasses, withdrawTempPassRequest, getTempPassRequests, listTempPassRequests, fulfilTempPassRequests, markTempPassRequestsPrinted,
+   declineTempPassRequest, approveTempPassRequests, getApprovedTempPasses,
+ } from './src/handlers/tempPassRequests.js';
++import { savePrincipalSignature, removePrincipalSignature, getPrincipalSignature } from './src/handlers/principalSignature.js';
+ import { requestQrReprints, withdrawQrReprint, getQrReprintRequests, listQrReprintRequests, approveQrReprint, declineQrReprint, closePrintedQrReprints } from './src/handlers/qrReprints.js';
+ import { notePrintedFromQueue } from './src/handlers/qrPrintNotices.js';
+ 
+@@ -166,6 +167,11 @@
+ // Passes the adviser prints (spec 2026-12-10): administrators and grade level coordinators approve.
+ export const approveTempPassRequestsFn = staffCall(approveTempPassRequests, { timeoutSeconds: 120 });
+ export const getApprovedTempPassesFn = schoolCall(getApprovedTempPasses);
++// The principal's signature on temporary passes (spec 2026-12-10 new layout): administrators upload it in
++// Settings; staff who print passes read it.
++export const savePrincipalSignatureFn = adminCall(savePrincipalSignature);
++export const removePrincipalSignatureFn = adminCall(removePrincipalSignature);
++export const getPrincipalSignatureFn = staffCall(getPrincipalSignature);
+ // Adviser requests to reprint official QR cards (spec 2026-12-04): advisers file from the Parent App;
+ // administrators approve them into the Saved batch or decline them in SIMS.
+ export const requestQrReprintsFn = schoolCall(requestQrReprints);
+Only in .superpowers/releases/temp-pass-new-layout/functions/backend/functions/shared: principalSignature.js
+diff -ru --strip-trailing-cr -x node_modules -x package-lock.json -x test -x '*.test.js' -x .env -x '*-debug.log' C:/Users/jitsb/AppData/Local/Temp/claude/s/335397327600/scratchpad/livesrc/x/shared/tempPassCard.js .superpowers/releases/temp-pass-new-layout/functions/backend/functions/shared/tempPassCard.js
+--- C:/Users/jitsb/AppData/Local/Temp/claude/s/335397327600/scratchpad/livesrc/x/shared/tempPassCard.js	2026-12-10 09:44:18.000000000 +0800
++++ .superpowers/releases/temp-pass-new-layout/functions/backend/functions/shared/tempPassCard.js	2026-12-10 21:28:51.772950000 +0800
+@@ -1,9 +1,8 @@
+-// The temporary ID pass as an ordered list of shapes (spec 2026-12-10). SIMS draws it as SVG and the
++// The temporary ID pass as an ordered list of shapes (specs 2026-12-10). SIMS draws it as SVG and the
+ // Parent App on a canvas, so a pass printed by an adviser is the same card as one printed at the office.
+-// Artwork: docs/superpowers/specs/assets/2026-11-27-temp-id-pass-reference.png, on a 591 × 937 canvas
+-// (the CR80 card's proportions) printed at 85 × 134.8 mm, so the 177-unit photo area is 1 × 1 inch.
+-export const CARD = { width: 591, height: 937 };
+-export const CARD_MM = { width: 85, height: 134.8 };
++// Positions are read from docs/superpowers/specs/assets/2026-12-10-temp-pass-layout-reference.png.
++export const CARD = { width: 1176, height: 2000 };
++export const CARD_MM = { width: 79.3, height: 134.8 };
+ export const PAGE_MM = { width: 210, height: 297 };
+ export const PASSES_PER_SHEET = 4;
+ const GAP_MM = 4;
+@@ -13,24 +12,33 @@
+ export const SLOTS_MM = [0, 1, 2, 3].map((i) => ({
+   x: LEFT_MM + (i % 2) * (CARD_MM.width + GAP_MM), y: TOP_MM + Math.floor(i / 2) * (CARD_MM.height + GAP_MM),
+ }));
++// Two modules of white around the code: the card draws a black frame, and scanners need the gap.
+ export const PASS_QR_OPTIONS = { errorCorrectionLevel: 'M', margin: 2, width: 420 };
+ 
++// Poppins, loaded by shared/passFont under a private name so it never replaces an installed copy.
++export const PASS_FONT = 'SMARTA Pass';
++export const FONT_STACKS = { plain: 'Arial, Helvetica, sans-serif', pass: `"${PASS_FONT}", Arial, Helvetica, sans-serif` };
++
+ const INK = '#0A0A0A';
++const TEAL = '#016F78';
++const LIGHT_TEAL = '#16959C';
++const GRAY = '#9C9C9C';
+ const NOTE = [
+-  'Note: This temporary ID pass is issued',
+-  'only to students without an official ID',
+-  'card and expires once the official ID is',
+-  'issued.',
++  'Note: This temporary ID pass is issued only',
++  'to students without an official ID card and',
++  'expires once the official ID is issued.',
+ ];
+-const PHOTO = { x: 209, y: 190, width: 177, height: 177 };
+-const QR = { x: 19, y: 610, width: 250, height: 250 };
+-
+-// A rough width (0.66 em per character) decides whether to shrink; when it does,
+-// textLength makes the renderer guarantee the fit whatever the real glyphs.
+-export function fitText(text, maxWidth, fontSize) {
++const CENTER = CARD.width / 2;
++const PHOTO = { x: 288, y: 496, width: 600, height: 600 };
++const QR = { x: 48, y: 1518, width: 454, height: 454 };
++const SIGNATURE = { x: 622, y: 1471, width: 440, height: 240 };
++const across = (stops) => ({ from: [0, 0], to: [CARD.width, 0], stops });
++
++// The font size at which a text should fit its box, judging Poppins capitals at 0.72 em each, and never
++// under minRatio of the wanted size. The renderers measure the real glyphs and squeeze any that still run wider.
++export function fitFontSize(text, maxWidth, fontSize, minRatio = 0.45) {
+   const length = String(text ?? '').length;
+-  if (!length || length * fontSize * 0.66 <= maxWidth) return { fontSize };
+-  return { fontSize: Math.max(fontSize * 0.6, maxWidth / (length * 0.66)), textLength: maxWidth };
++  return length ? Math.min(fontSize, Math.max(fontSize * minRatio, maxWidth / (length * 0.72))) : fontSize;
+ }
+ 
+ export function chunkSheets(items) {
+@@ -42,38 +50,51 @@
+ export const passSectionLine = (section) =>
+   `GRADE ${section.gradeLevel} – ${section.name}${section.strand ? ` · ${section.strand}` : ''}`.toUpperCase();
+ 
+-// Centred text shrunk to its box (fitText). Letter spacing counts as part of
+-// each character's width and shrinks with the font.
+-function fitted(x, y, text, maxWidth, fontSize, { fontWeight, letterSpacing = 0 } = {}) {
+-  const fit = fitText(text, maxWidth * (0.66 / (0.66 + letterSpacing / fontSize)), fontSize);
+-  return { type: 'text', text, x, y, anchor: 'middle', fontSize: fit.fontSize, fontWeight, fill: INK,
+-    letterSpacing: letterSpacing ? letterSpacing * (fit.fontSize / fontSize) : undefined, maxWidth, pinned: !!fit.textLength };
+-}
+-
+-// In drawing order. A text with maxWidth must stay within it: stretched or squeezed to exactly that width
+-// when `pinned`, otherwise squeezed only if the real glyphs run wider.
+-export function passCardShapes({ name, sectionLine, lrn, principalName, principalTitle, hasPhoto }) {
++const fitted = (x, y, text, maxWidth, fontSize, fontWeight, fill) => ({
++  type: 'text', text, x, y, anchor: 'middle', font: 'pass', fontSize: fitFontSize(text, maxWidth, fontSize), fontWeight, fill, maxWidth,
++});
++const side = (x, y, rotate) => ({ type: 'text', text: 'TEMPORARY ID PASS', x, y, rotate, fontSize: 49, fill: GRAY, maxWidth: 488, pinned: true });
++const rule = (x, y) => ({ type: 'rect', x, y, width: 6, height: 55, fill: GRAY });
++
++// In drawing order. `fill` is a color or a gradient { from, to, stops }. A text with maxWidth must stay within
++// it: exactly that width when `pinned`, otherwise squeezed only if the real glyphs run wider. An image with
++// fit 'bottom' keeps its proportions and rests on the foot of its box; the photo fills its box.
++export function passCardShapes({ name, sectionLine, principalName, principalTitle, hasPhoto, hasSignature }) {
+   return [
+-    { type: 'rect', width: CARD.width, height: CARD.height, fill: '#FFF8F1' },
+-    // The green ends behind the 1 × 1 inch photo (x ≤ 386 from y 190), as in the reference.
+-    { type: 'path', d: 'M0 0H473V40C473 120 440 165 380 190V300H0Z', fill: '#00BF63' },
+-    { type: 'image', image: 'logo', x: 17, y: 38, width: 82, height: 82 },
+-    { type: 'text', text: 'BUKIDNON NATIONAL', x: 122, y: 75, fontSize: 28, fontWeight: '700', fill: INK },
+-    { type: 'text', text: 'HIGH SCHOOL', x: 122, y: 104, fontSize: 28, fontWeight: '700', fill: INK },
+-    { type: 'text', text: 'BNHS ID PASS', x: 519, y: 25, rotate: 90, fontSize: 60, fontWeight: '700', fill: INK, maxWidth: 411, pinned: true },
++    { type: 'rect', width: CARD.width, height: CARD.height, fill: '#FDFDFD' },
++    { type: 'path', d: 'M0 1010L750 1760H330L0 1430Z', fill: '#F6F6F6' },
++    { type: 'path', d: 'M700 1092L1176 1568V1180L900 904Z', fill: '#F6F6F6' },
++    // Header: the dark field, the lighter sweep over it, and the lower band.
++    { type: 'path', d: 'M0 0H1176V167C783 362 392 428 0 379Z', fill: across([[0, '#035D63'], [0.5, '#026A70'], [1, TEAL]]) },
++    { type: 'path', d: 'M0 0H1176V42C780 181 390 211 0 119Z', fill: across([[0, '#147579'], [1, '#158F95']]) },
++    { type: 'path', d: 'M428 404C700 379 937 318 1176 204V307C937 387 700 418 428 404Z', fill: TEAL },
++    { type: 'image', image: 'logo', x: 48, y: 83, width: 210, height: 210 },
++    { type: 'rect', x: 272, y: 95, width: 6, height: 190, fill: '#FFFFFF' },
++    { type: 'text', text: 'BUKIDNON NATIONAL', x: 310, y: 180, font: 'pass', fontSize: 70, fontWeight: '600', fill: '#FFFFFF', maxWidth: 800 },
++    { type: 'text', text: 'HIGH SCHOOL', x: 310, y: 247, font: 'pass', fontSize: 70, fontWeight: '600', fill: '#FFFFFF', maxWidth: 800 },
++    // TEMPORARY ID PASS reads up the left of the photo and down the right.
++    rule(231.5, 484), side(252, 1040, -90), rule(231.5, 1053),
++    rule(938.5, 484), side(924, 552, 90), rule(938.5, 1053),
+     ...(hasPhoto ? [{ type: 'image', image: 'photo', ...PHOTO }] : [
+-      { type: 'rect', ...PHOTO, fill: '#FFFFFF', stroke: '#555555', strokeWidth: 2, dash: [8, 6] },
+-      { type: 'text', text: 'Attach 1×1 photo', x: 297.5, y: 284, anchor: 'middle', fontSize: 16, fill: '#555555' },
++      { type: 'rect', ...PHOTO, fill: '#FFFFFF', stroke: '#555555', strokeWidth: 4, dash: [18, 14] },
++      { type: 'text', text: 'Attach photo', x: CENTER, y: 790, anchor: 'middle', fontSize: 44, fill: '#555555' },
++      { type: 'text', text: '1.5 × 1.5 in', x: CENTER, y: 842, anchor: 'middle', fontSize: 36, fill: '#555555' },
+     ]),
+-    // The vertical BNHS ID PASS runs down to y≈436 at x 514–568, so the name's capitals start below it.
+-    fitted(297, 474, name, 551, 46, { fontWeight: '700' }),
+-    fitted(297, 514, sectionLine, 540, 25, { letterSpacing: 5 }),
+-    fitted(297, 558, `LRN: ${lrn}`, 551, 32),
+-    { type: 'text', text: "STUDENT'S TEMPORARY QR CODE:", x: 18, y: 598, fontSize: 14, fill: INK },
+-    { type: 'rect', ...QR, fill: '#FFFFFF' },
++    fitted(CENTER, 1243, name, 1060, 104, '700', TEAL),
++    fitted(CENTER, 1308, sectionLine, 1060, 44, '700', TEAL),
++    // Footer: a white wave with a thin gray edge, two light slivers and the teal field.
++    { type: 'path', d: 'M0 1706C392 1706 783 1838 1176 1751V2000H0Z', fill: '#E1E1E1' },
++    { type: 'path', d: 'M0 1708C392 1708 783 1840 1176 1753V2000H0Z', fill: '#FFFFFF' },
++    { type: 'path', d: 'M0 1745C60 1737 110 1733 160 1732V1764C100 1766 50 1773 0 1783Z', fill: LIGHT_TEAL },
++    { type: 'path', d: 'M1136 1794L1176 1787V1794Z', fill: LIGHT_TEAL },
++    { type: 'path', d: 'M0 1816C392 1739 783 1830 1176 1828V2000H0Z', fill: TEAL },
++    { type: 'text', text: 'STUDENT’S TEMPORARY QR CODE:', x: 27, y: 1501, font: 'pass', fontSize: 30, fontWeight: '600', fill: INK, maxWidth: 514 },
++    { type: 'rect', x: 45, y: 1515, width: 460, height: 460, fill: '#FFFFFF', stroke: '#000000', strokeWidth: 6 },
+     { type: 'image', image: 'qr', ...QR },
+-    fitted(430, 680, String(principalName ?? '').toUpperCase(), 280, 30, { fontWeight: '700' }),
+-    fitted(430, 704, String(principalTitle ?? '').toUpperCase(), 280, 14),
+-    ...NOTE.map((text, i) => ({ type: 'text', text, x: 284, y: 790 + i * 20, fontSize: 16, fontWeight: '700', fill: '#E53935', maxWidth: 290 })),
++    // Without a signature the space above the name stays free to sign by hand.
++    ...(hasSignature ? [{ type: 'image', image: 'signature', fit: 'bottom', ...SIGNATURE }] : []),
++    fitted(842, 1696, String(principalName ?? '').toUpperCase(), 580, 64, '700', INK),
++    fitted(842, 1739, String(principalTitle ?? '').toUpperCase(), 580, 35, '400', INK),
++    ...NOTE.map((text, i) => ({ type: 'text', text, x: 532, y: 1885 + i * 33, fontSize: 29, fontWeight: '700', fill: '#FFFFFF', maxWidth: 616 })),
+   ];
+ }
+Only in .superpowers/releases/temp-pass-new-layout/functions/backend/functions/src/handlers: principalSignature.js
+diff -ru --strip-trailing-cr -x node_modules -x package-lock.json -x test -x '*.test.js' -x .env -x '*-debug.log' C:/Users/jitsb/AppData/Local/Temp/claude/s/335397327600/scratchpad/livesrc/x/src/handlers/tempPassRequests.js .superpowers/releases/temp-pass-new-layout/functions/backend/functions/src/handlers/tempPassRequests.js
+--- C:/Users/jitsb/AppData/Local/Temp/claude/s/335397327600/scratchpad/livesrc/x/src/handlers/tempPassRequests.js	2026-12-10 09:51:44.000000000 +0800
++++ .superpowers/releases/temp-pass-new-layout/functions/backend/functions/src/handlers/tempPassRequests.js	2026-12-10 21:22:11.554908800 +0800
+@@ -7,6 +7,7 @@
+ import { loadSchoolActor, inboxRef } from './schoolAccess.js';
+ import { currentYear } from './advisorySlips.js';
+ import { issueInTransaction } from './tempPasses.js';
++import { SIGNATURE_DOC } from './principalSignature.js';
+ import { isSectionAdviser } from '../../shared/learnerRequests.js';
+ import { canApprovePasses, canManagePasses, passGrades } from '../../shared/tempPass.js';
+ import {
+@@ -14,6 +15,7 @@
+   canPrintGrade, cleanPassText, declinedNotice, isActivePassFor, isSelfPrint, passRequestBlocker, passRequestsOpen, readyNotice, reasonError,
+ } from '../../shared/tempPassRequests.js';
+ import { passSectionLine } from '../../shared/tempPassCard.js';
++import { usableSignature } from '../../shared/principalSignature.js';
+ import { fullName as cardName } from '../../shared/sf2/names.js';
+ import { fullName } from '../lib/format.js';
+ 
+@@ -472,8 +474,8 @@
+   requireAdviser(actor, input.sectionId);
+   const { schoolYear } = actor;
+   await enforceRateLimit(db, uid, 'tempPassOpen', LIMITS.tempPassOpen, clock(deps).getTime());
+-  const [section, principal, found] = await Promise.all([
+-    currentSection(db, input.sectionId, schoolYear), requirePrincipal(db), readAll(db, ids.map((id) => requestsOf(db).doc(id))),
++  const [section, principal, signed, found] = await Promise.all([
++    currentSection(db, input.sectionId, schoolYear), requirePrincipal(db), db.doc(SIGNATURE_DOC).get(), readAll(db, ids.map((id) => requestsOf(db).doc(id))),
+   ]);
+   // Anyone else's request is reported exactly like a missing one.
+   const own = found.map((r) => (r?.requestedByUid === uid && r.sectionId === section.id && r.schoolYear === schoolYear && identifier(r.studentId) ? r : null));
+@@ -495,5 +497,6 @@
+   });
+   // The record is written before any code leaves the server.
+   if (passes.length) await batch.commit();
+-  return { passes, skipped, ...principal };
++  // The signature leaves the server only with a pass to print it on.
++  return { passes, skipped, ...principal, signature: passes.length ? usableSignature(signed.data(), principal.principalName) : null };
+ }

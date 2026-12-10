@@ -1,0 +1,608 @@
+{
+ "functions": {
+  "getStudentPhotoFn": {
+   "state": "ACTIVE",
+   "revision": "getstudentphotofn-00002-weh",
+   "updated": "2026-11-28T09:10:42.234311996Z"
+  },
+  "onScanEventCreated": {
+   "state": "ACTIVE",
+   "revision": "onscaneventcreated-00022-dep",
+   "updated": "2026-11-27T13:58:50.574216428Z"
+  },
+  "listLearnerRequestsFn": {
+   "state": "ACTIVE",
+   "revision": "listlearnerrequestsfn-00001-vul",
+   "updated": "2026-10-28T06:11:43.916127119Z"
+  },
+  "issueActivationCodesFn": {
+   "state": "ACTIVE",
+   "revision": "issueactivationcodesfn-00019-liy",
+   "updated": "2026-10-28T02:18:04.157069132Z"
+  },
+  "getPrincipalSignatureFn": {
+   "state": "ACTIVE",
+   "revision": "getprincipalsignaturefn-00001-yuz",
+   "updated": "2026-12-10T19:36:08.463510100Z"
+  },
+  "revokeLinkFn": {
+   "state": "ACTIVE",
+   "revision": "revokelinkfn-00015-nub",
+   "updated": "2026-10-12T00:33:34.707953891Z"
+  },
+  "correctEventFn": {
+   "state": "ACTIVE",
+   "revision": "correcteventfn-00015-vep",
+   "updated": "2026-10-12T00:33:27.230090607Z"
+  },
+  "requestTempPassesFn": {
+   "state": "ACTIVE",
+   "revision": "requesttemppassesfn-00003-vus",
+   "updated": "2026-12-10T11:40:16.738269479Z"
+  },
+  "resolveLearnerRequestFn": {
+   "state": "ACTIVE",
+   "revision": "resolvelearnerrequestfn-00003-her",
+   "updated": "2026-12-06T22:52:57.216675280Z"
+  },
+  "assignSchoolRoleFn": {
+   "state": "ACTIVE",
+   "revision": "assignschoolrolefn-00006-nen",
+   "updated": "2026-10-20T20:50:56.651128601Z"
+  },
+  "revokeAdvisorySlipFn": {
+   "state": "ACTIVE",
+   "revision": "revokeadvisoryslipfn-00002-mok",
+   "updated": "2026-10-20T20:50:52.652264930Z"
+  },
+  "removePrincipalSignatureFn": {
+   "state": "ACTIVE",
+   "revision": "removeprincipalsignaturefn-00001-geg",
+   "updated": "2026-12-10T19:36:12.739781952Z"
+  },
+  "deleteKioskFn": {
+   "state": "ACTIVE",
+   "revision": "deletekioskfn-00001-jun",
+   "updated": "2026-11-24T12:59:54.525608960Z"
+  },
+  "deleteStaffUserFn": {
+   "state": "ACTIVE",
+   "revision": "deletestaffuserfn-00008-roc",
+   "updated": "2026-11-28T09:24:37.962046960Z"
+  },
+  "previewAdvisorySlipFn": {
+   "state": "ACTIVE",
+   "revision": "previewadvisoryslipfn-00003-jif",
+   "updated": "2026-10-20T23:22:26.806762584Z"
+  },
+  "revokeTempPassFn": {
+   "state": "ACTIVE",
+   "revision": "revoketemppassfn-00001-zuf",
+   "updated": "2026-11-27T13:58:47.024291494Z"
+  },
+  "changeOwnPasswordFn": {
+   "state": "ACTIVE",
+   "revision": "changeownpasswordfn-00008-dov",
+   "updated": "2026-11-28T09:24:37.444857404Z"
+  },
+  "pruneDevicesJob": {
+   "state": "ACTIVE",
+   "revision": "prunedevicesjob-00014-lih",
+   "updated": "2026-10-10T14:16:16.431304161Z"
+  },
+  "getCoordinatorSectionOptionsFn": {
+   "state": "ACTIVE",
+   "revision": "getcoordinatorsectionoptionsfn-00001-wub",
+   "updated": "2026-10-15T05:39:05.489236257Z"
+  },
+  "declineTempPassRequestFn": {
+   "state": "ACTIVE",
+   "revision": "declinetemppassrequestfn-00002-ren",
+   "updated": "2026-12-10T11:40:16.263853061Z"
+  },
+  "revokeSchoolRoleFn": {
+   "state": "ACTIVE",
+   "revision": "revokeschoolrolefn-00006-fem",
+   "updated": "2026-10-20T20:50:56.523508847Z"
+  },
+  "provisionKioskFn": {
+   "state": "ACTIVE",
+   "revision": "provisionkioskfn-00013-rex",
+   "updated": "2026-10-12T00:33:29.160881901Z"
+  },
+  "listAdvisoryStatusFn": {
+   "state": "ACTIVE",
+   "revision": "listadvisorystatusfn-00002-cav",
+   "updated": "2026-10-20T20:51:03.823818492Z"
+  },
+  "setAdvisoryRequestsEnabledFn": {
+   "state": "ACTIVE",
+   "revision": "setadvisoryrequestsenabledfn-00002-reb",
+   "updated": "2026-10-20T21:45:02.619814528Z"
+  },
+  "resetStaffPasswordFn": {
+   "state": "ACTIVE",
+   "revision": "resetstaffpasswordfn-00008-xak",
+   "updated": "2026-11-28T09:24:38.126672642Z"
+  },
+  "publishAnnouncementsJob": {
+   "state": "ACTIVE",
+   "revision": "publishannouncementsjob-00009-kup",
+   "updated": "2026-10-20T20:50:56.029822654Z"
+  },
+  "getTempPassRequestsFn": {
+   "state": "ACTIVE",
+   "revision": "gettemppassrequestsfn-00003-reh",
+   "updated": "2026-12-10T11:40:16.954881981Z"
+  },
+  "getApprovedTempPassesFn": {
+   "state": "ACTIVE",
+   "revision": "getapprovedtemppassesfn-00002-hij",
+   "updated": "2026-12-10T19:36:14.677136587Z"
+  },
+  "withdrawLearnerRequestFn": {
+   "state": "ACTIVE",
+   "revision": "withdrawlearnerrequestfn-00001-xuf",
+   "updated": "2026-10-28T06:11:42.764148182Z"
+  },
+  "onStudentWritten": {
+   "state": "ACTIVE",
+   "revision": "onstudentwritten-00002-bit",
+   "updated": "2026-12-04T06:33:07.557351149Z"
+  },
+  "savePrincipalSignatureFn": {
+   "state": "ACTIVE",
+   "revision": "saveprincipalsignaturefn-00001-fon",
+   "updated": "2026-12-10T19:36:11.977694298Z"
+  },
+  "announcementAudienceCountFn": {
+   "state": "ACTIVE",
+   "revision": "announcementaudiencecountfn-00010-qof",
+   "updated": "2026-10-20T20:51:03.993789500Z"
+  },
+  "requestQrReprintsFn": {
+   "state": "ACTIVE",
+   "revision": "requestqrreprintsfn-00003-gis",
+   "updated": "2026-12-05T14:09:30.718568138Z"
+  },
+  "withdrawTempPassRequestFn": {
+   "state": "ACTIVE",
+   "revision": "withdrawtemppassrequestfn-00001-vah",
+   "updated": "2026-11-28T09:10:42.711992049Z"
+  },
+  "declineQrReprintFn": {
+   "state": "ACTIVE",
+   "revision": "declineqrreprintfn-00003-cis",
+   "updated": "2026-12-06T16:11:42.344447824Z"
+  },
+  "reissueClassActivationCodeFn": {
+   "state": "ACTIVE",
+   "revision": "reissueclassactivationcodefn-00001-muq",
+   "updated": "2026-12-04T06:33:03.007761438Z"
+  },
+  "getSchoolPendingCountFn": {
+   "state": "ACTIVE",
+   "revision": "getschoolpendingcountfn-00002-wef",
+   "updated": "2026-10-20T20:50:49.635311236Z"
+  },
+  "createStaffUserFn": {
+   "state": "ACTIVE",
+   "revision": "createstaffuserfn-00008-qax",
+   "updated": "2026-11-28T09:24:37.924544550Z"
+  },
+  "deactivateKioskFn": {
+   "state": "ACTIVE",
+   "revision": "deactivatekioskfn-00015-nin",
+   "updated": "2026-10-12T00:33:28.036016328Z"
+  },
+  "deleteGuardianAccountFn": {
+   "state": "ACTIVE",
+   "revision": "deleteguardianaccountfn-00019-fec",
+   "updated": "2026-10-28T06:11:45.605983695Z"
+  },
+  "expireLinksJob": {
+   "state": "ACTIVE",
+   "revision": "expirelinksjob-00017-nit",
+   "updated": "2026-12-06T16:11:44.125712152Z"
+  },
+  "addManualEventFn": {
+   "state": "ACTIVE",
+   "revision": "addmanualeventfn-00015-sef",
+   "updated": "2026-10-12T00:33:27.328113416Z"
+  },
+  "onAnnouncementWritten": {
+   "state": "ACTIVE",
+   "revision": "onannouncementwritten-00009-nar",
+   "updated": "2026-10-20T20:51:04.750258071Z"
+  },
+  "withdrawSchoolRequestFn": {
+   "state": "ACTIVE",
+   "revision": "withdrawschoolrequestfn-00002-ref",
+   "updated": "2026-10-20T20:50:53.252859135Z"
+  },
+  "correctLinkRelationshipFn": {
+   "state": "ACTIVE",
+   "revision": "correctlinkrelationshipfn-00001-tug",
+   "updated": "2026-10-18T09:48:47.007850549Z"
+  },
+  "getSchoolRosterFn": {
+   "state": "ACTIVE",
+   "revision": "getschoolrosterfn-00004-car",
+   "updated": "2026-12-05T01:07:46.467338142Z"
+  },
+  "getPortalAnnouncementFn": {
+   "state": "ACTIVE",
+   "revision": "getportalannouncementfn-00004-lab",
+   "updated": "2026-10-20T20:50:56.860758569Z"
+  },
+  "listTempPassRequestsFn": {
+   "state": "ACTIVE",
+   "revision": "listtemppassrequestsfn-00002-kuh",
+   "updated": "2026-12-10T11:40:16.353386559Z"
+  },
+  "approveQrReprintFn": {
+   "state": "ACTIVE",
+   "revision": "approveqrreprintfn-00003-jop",
+   "updated": "2026-12-06T16:11:38.820982862Z"
+  },
+  "resolveReportFn": {
+   "state": "ACTIVE",
+   "revision": "resolvereportfn-00015-vap",
+   "updated": "2026-10-12T00:33:27.147619022Z"
+  },
+  "getPortalAnnouncementsFn": {
+   "state": "ACTIVE",
+   "revision": "getportalannouncementsfn-00004-den",
+   "updated": "2026-10-20T20:50:49.729501941Z"
+  },
+  "markTempPassRequestsPrintedFn": {
+   "state": "ACTIVE",
+   "revision": "marktemppassrequestsprintedfn-00002-bov",
+   "updated": "2026-12-10T11:40:17.154980101Z"
+  },
+  "replaceAdviserFn": {
+   "state": "ACTIVE",
+   "revision": "replaceadviserfn-00004-foj",
+   "updated": "2026-10-20T20:50:56.146399715Z"
+  },
+  "updateStaffUserFn": {
+   "state": "ACTIVE",
+   "revision": "updatestaffuserfn-00008-bid",
+   "updated": "2026-11-28T09:24:39.972981262Z"
+  },
+  "getQrReprintRequestsFn": {
+   "state": "ACTIVE",
+   "revision": "getqrreprintrequestsfn-00003-xiv",
+   "updated": "2026-12-05T14:09:30.599394347Z"
+  },
+  "getFamilyAttendanceFn": {
+   "state": "ACTIVE",
+   "revision": "getfamilyattendancefn-00003-gun",
+   "updated": "2026-10-18T13:34:32.637787088Z"
+  },
+  "reissueActivationCodeFn": {
+   "state": "ACTIVE",
+   "revision": "reissueactivationcodefn-00002-puf",
+   "updated": "2026-10-13T05:37:47.392234418Z"
+  },
+  "resetKioskPasswordFn": {
+   "state": "ACTIVE",
+   "revision": "resetkioskpasswordfn-00013-lek",
+   "updated": "2026-10-12T00:33:27.027360978Z"
+  },
+  "submitReportFn": {
+   "state": "ACTIVE",
+   "revision": "submitreportfn-00017-fir",
+   "updated": "2026-10-18T08:42:13.511308986Z"
+  },
+  "revokeCodeFn": {
+   "state": "ACTIVE",
+   "revision": "revokecodefn-00015-fes",
+   "updated": "2026-10-12T00:33:30.001680044Z"
+  },
+  "setKioskModeFn": {
+   "state": "ACTIVE",
+   "revision": "setkioskmodefn-00001-cec",
+   "updated": "2026-11-24T12:59:55.905711928Z"
+  },
+  "requestSchoolRoleFn": {
+   "state": "ACTIVE",
+   "revision": "requestschoolrolefn-00008-ruz",
+   "updated": "2026-10-20T23:22:31.200782911Z"
+  },
+  "markSchoolOpenedFn": {
+   "state": "ACTIVE",
+   "revision": "markschoolopenedfn-00002-rog",
+   "updated": "2026-10-20T20:50:47.712129911Z"
+  },
+  "onAttendanceCorrectionCreated": {
+   "state": "ACTIVE",
+   "revision": "onattendancecorrectioncreated-00002-kag",
+   "updated": "2026-10-18T08:42:23.094898669Z"
+  },
+  "onGuardianLinkWritten": {
+   "state": "ACTIVE",
+   "revision": "onguardianlinkwritten-00007-tor",
+   "updated": "2026-10-18T08:42:13.321786363Z"
+  },
+  "resolveSchoolRolesFn": {
+   "state": "ACTIVE",
+   "revision": "resolveschoolrolesfn-00004-puf",
+   "updated": "2026-10-20T20:50:55.276769163Z"
+  },
+  "saveStudentPhotoFn": {
+   "state": "ACTIVE",
+   "revision": "savestudentphotofn-00002-fer",
+   "updated": "2026-11-28T09:10:42.386959636Z"
+  },
+  "updateCoordinatorSectionFn": {
+   "state": "ACTIVE",
+   "revision": "updatecoordinatorsectionfn-00002-xof",
+   "updated": "2026-10-19T13:41:11.717988050Z"
+  },
+  "issueAdvisorySlipsFn": {
+   "state": "ACTIVE",
+   "revision": "issueadvisoryslipsfn-00002-rub",
+   "updated": "2026-10-20T20:50:54.397666162Z"
+  },
+  "resolveAccessRequestFn": {
+   "state": "ACTIVE",
+   "revision": "resolveaccessrequestfn-00018-vev",
+   "updated": "2026-10-18T09:48:57.049070934Z"
+  },
+  "getLearnerRequestCountFn": {
+   "state": "ACTIVE",
+   "revision": "getlearnerrequestcountfn-00001-fic",
+   "updated": "2026-10-28T06:11:39.656968118Z"
+  },
+  "setSessionAbsenceFn": {
+   "state": "ACTIVE",
+   "revision": "setsessionabsencefn-00002-yox",
+   "updated": "2026-10-18T08:42:14.245098141Z"
+  },
+  "setStaffUserDisabledFn": {
+   "state": "ACTIVE",
+   "revision": "setstaffuserdisabledfn-00008-hip",
+   "updated": "2026-11-28T09:24:37.656845219Z"
+  },
+  "listQrReprintRequestsFn": {
+   "state": "ACTIVE",
+   "revision": "listqrreprintrequestsfn-00002-mah",
+   "updated": "2026-12-04T14:57:34.070229692Z"
+  },
+  "getSchoolContextFn": {
+   "state": "ACTIVE",
+   "revision": "getschoolcontextfn-00007-weq",
+   "updated": "2026-10-20T21:44:59.503034094Z"
+  },
+  "retireSubjectTeachersFn": {
+   "state": "ACTIVE",
+   "revision": "retiresubjectteachersfn-00001-nor",
+   "updated": "2026-10-20T20:50:41.371659881Z"
+  },
+  "withdrawQrReprintFn": {
+   "state": "ACTIVE",
+   "revision": "withdrawqrreprintfn-00002-yeh",
+   "updated": "2026-12-04T14:57:35.243937114Z"
+  },
+  "getLearnerRequestsFn": {
+   "state": "ACTIVE",
+   "revision": "getlearnerrequestsfn-00001-juv",
+   "updated": "2026-10-28T06:11:44.388999194Z"
+  },
+  "requestLearnerRemovalFn": {
+   "state": "ACTIVE",
+   "revision": "requestlearnerremovalfn-00001-rur",
+   "updated": "2026-10-28T06:11:45.158187589Z"
+  },
+  "approveTempPassRequestsFn": {
+   "state": "ACTIVE",
+   "revision": "approvetemppassrequestsfn-00001-haw",
+   "updated": "2026-12-10T11:40:09.627502867Z"
+  },
+  "activateCodeFn": {
+   "state": "ACTIVE",
+   "revision": "activatecodefn-00021-yih",
+   "updated": "2026-10-18T09:49:00.679664231Z"
+  },
+  "setActivationRestrictedFn": {
+   "state": "ACTIVE",
+   "revision": "setactivationrestrictedfn-00015-ref",
+   "updated": "2026-10-12T00:33:29.812944880Z"
+  },
+  "reconcileEventsJob": {
+   "state": "ACTIVE",
+   "revision": "reconcileeventsjob-00017-hef",
+   "updated": "2026-10-18T08:42:08.694732667Z"
+  },
+  "acceptConsentFn": {
+   "state": "ACTIVE",
+   "revision": "acceptconsentfn-00016-wux",
+   "updated": "2026-10-13T01:44:14.048864941Z"
+  },
+  "onIdCardApprovedDeleted": {
+   "state": "ACTIVE",
+   "revision": "onidcardapproveddeleted-00001-yoh",
+   "updated": "2026-12-05T14:09:46.573185383Z"
+  },
+  "getSchoolLearnerHistoryFn": {
+   "state": "ACTIVE",
+   "revision": "getschoollearnerhistoryfn-00001-doh",
+   "updated": "2026-10-21T13:18:07.739330252Z"
+  },
+  "requestLearnerAddFn": {
+   "state": "ACTIVE",
+   "revision": "requestlearneraddfn-00001-lej",
+   "updated": "2026-10-28T06:11:44.807861768Z"
+  },
+  "exportSchoolSf2Fn": {
+   "state": "ACTIVE",
+   "revision": "exportschoolsf2fn-00001-law",
+   "updated": "2026-10-28T06:11:31.780765287Z"
+  },
+  "fulfilTempPassRequestsFn": {
+   "state": "ACTIVE",
+   "revision": "fulfiltemppassrequestsfn-00002-baz",
+   "updated": "2026-12-10T11:40:16.155908230Z"
+  },
+  "changeLinkRelationshipFn": {
+   "state": "ACTIVE",
+   "revision": "changelinkrelationshipfn-00004-fer",
+   "updated": "2026-10-18T09:48:56.723016827Z"
+  },
+  "redeemAdvisorySlipFn": {
+   "state": "ACTIVE",
+   "revision": "redeemadvisoryslipfn-00003-sav",
+   "updated": "2026-10-20T23:22:32.163301632Z"
+  },
+  "getSchoolLearnerAttendanceFn": {
+   "state": "ACTIVE",
+   "revision": "getschoollearnerattendancefn-00001-quj",
+   "updated": "2026-10-21T13:18:04.963785737Z"
+  },
+  "issueTempPassFn": {
+   "state": "ACTIVE",
+   "revision": "issuetemppassfn-00002-juj",
+   "updated": "2026-11-28T09:10:40.683385483Z"
+  },
+  "endSchoolYearFn": {
+   "state": "ACTIVE",
+   "revision": "endschoolyearfn-00012-wuw",
+   "updated": "2026-10-28T06:11:46.378153190Z"
+  },
+  "onEnrollmentWritten": {
+   "state": "ACTIVE",
+   "revision": "onenrollmentwritten-00001-xej",
+   "updated": "2026-11-27T13:59:09.851008531Z"
+  },
+  "registerKioskFn": {
+   "state": "ACTIVE",
+   "revision": "registerkioskfn-00016-wod",
+   "updated": "2026-11-24T12:59:58.944854626Z"
+  },
+  "onParentPortalSettingsChanged": {
+   "state": "ACTIVE",
+   "revision": "onparentportalsettingschanged-00014-jof",
+   "updated": "2026-10-10T14:16:21.180509113Z"
+  },
+  "onIdCardBatchDeleted": {
+   "state": "ACTIVE",
+   "revision": "onidcardbatchdeleted-00001-qos",
+   "updated": "2026-12-05T14:09:55.354610574Z"
+  },
+  "requestAccessFn": {
+   "state": "ACTIVE",
+   "revision": "requestaccessfn-00015-vov",
+   "updated": "2026-10-12T00:33:41.010639633Z"
+  },
+  "savePortalAnnouncementFn": {
+   "state": "ACTIVE",
+   "revision": "saveportalannouncementfn-00003-laq",
+   "updated": "2026-10-20T20:50:56.611780279Z"
+  },
+  "resolveSchoolRoleFn": {
+   "state": "ACTIVE",
+   "revision": "resolveschoolrolefn-00006-siz",
+   "updated": "2026-10-20T20:50:56.686066592Z"
+  },
+  "sendAttendanceUpdatesJob": {
+   "state": "ACTIVE",
+   "revision": "sendattendanceupdatesjob-00001-sid",
+   "updated": "2026-10-18T08:42:12.964018561Z"
+  }
+ },
+ "hosting:bnhs-sims": [
+  {
+   "time": "2026-12-10T19:37:22.755Z",
+   "version": "dd470c7ca69cc8db",
+   "message": "New temporary pass layout and the principal signature (PR 136)",
+   "by": "bnhs.ictservices@gmail.com"
+  },
+  {
+   "time": "2026-12-10T11:42:45.129Z",
+   "version": "d357c3fd6c200c45",
+   "message": "Advisers print approved temporary passes: approval in ID Cards (PR 134)",
+   "by": "bnhs.ictservices@gmail.com"
+  },
+  {
+   "time": "2026-12-07T01:07:04.684Z",
+   "version": "5791629c536d0066",
+   "message": "Kiosk devices: list alphabetically by label (PR 132)",
+   "by": "bnhs.ictservices@gmail.com"
+  },
+  {
+   "time": "2026-12-06T23:09:50.450Z",
+   "version": "24cb9515a0d7c403",
+   "message": "ID Cards: 0.8mm dashed section borders again (PR 131)",
+   "by": "bnhs.ictservices@gmail.com"
+  },
+  {
+   "time": "2026-12-06T16:13:07.454Z",
+   "version": "086f521e71091df9",
+   "message": "SIMS: Saved batch history, who added and approved, Reprint badge (PR 128)",
+   "by": "bnhs.ictservices@gmail.com"
+  }
+ ],
+ "hosting:bnhs-parent": [
+  {
+   "time": "2026-12-10T19:38:41.891Z",
+   "version": "270633c772ac984b",
+   "message": "Parent App: new temporary pass layout (PR 136)",
+   "by": "bnhs.ictservices@gmail.com"
+  },
+  {
+   "time": "2026-12-10T11:45:23.019Z",
+   "version": "1f2b6fa6ecfd5b29",
+   "message": "Parent App: advisers print approved temporary passes (PR 134)",
+   "by": "bnhs.ictservices@gmail.com"
+  },
+  {
+   "time": "2026-12-05T14:04:02.326Z",
+   "version": "57755c2de5b0761b",
+   "message": "Parent App: QR Code on its way, Waiting for print and QR Code printing is done rows (PR 126)",
+   "by": "bnhs.ictservices@gmail.com"
+  },
+  {
+   "time": "2026-12-05T01:47:22.565Z",
+   "version": "d715cef4169bac5f",
+   "message": "Parent App: Adviser instead of School in Use the app as (PR 123, 628e320)",
+   "by": "bnhs.ictservices@gmail.com"
+  },
+  {
+   "time": "2026-12-05T01:10:30.687Z",
+   "version": "634d6a87c0cbf98f",
+   "message": "Parent App: learner rows with formal names and the latest kiosk tap (PR 121)",
+   "by": "bnhs.ictservices@gmail.com"
+  }
+ ],
+ "hosting:bnhs-student-kiosk": [
+  {
+   "time": "2026-12-04T09:10:31.271Z",
+   "version": "86afe5bfbcd5fdd1",
+   "by": "bnhs.ictservices@gmail.com"
+  },
+  {
+   "time": "2026-12-04T08:56:24.441Z",
+   "version": "2bd5be08160a3522",
+   "by": "bnhs.ictservices@gmail.com"
+  },
+  {
+   "time": "2026-12-04T08:50:25.502Z",
+   "version": "78cf2f3427089fab",
+   "by": "bnhs.ictservices@gmail.com"
+  },
+  {
+   "time": "2026-12-04T08:44:28.742Z",
+   "version": "a2878c3680d7bd23",
+   "by": "bnhs.ictservices@gmail.com"
+  },
+  {
+   "time": "2026-12-04T08:34:02.453Z",
+   "version": "ccf6f77abb8ed977",
+   "by": "bnhs.ictservices@gmail.com"
+  }
+ ],
+ "firestoreRuleset": "projects/bnhs-sims/rulesets/f001ddda-56c4-483b-9e1d-289bef814cb4",
+ "firestoreRulesUpdated": "2026-12-06T16:00:53.202624Z",
+ "indexes": []
+}
