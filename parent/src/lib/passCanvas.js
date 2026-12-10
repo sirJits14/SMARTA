@@ -24,6 +24,7 @@ export function textPlan(measure, { text, anchor, letterSpacing = 0, maxWidth, p
 function drawText(ctx, shape) {
   ctx.save();
   ctx.font = `${shape.fontWeight || '400'} ${shape.fontSize}px ${FONT}`;
+  ctx.fontKerning = 'normal'; // SVG kerns text fully, so unpinned names must not come out wider here
   ctx.textAlign = 'left';
   ctx.textBaseline = 'alphabetic';
   ctx.fillStyle = shape.fill;

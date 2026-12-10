@@ -35,7 +35,12 @@ function renderPage(cards) {
   const canvas = document.createElement('canvas');
   canvas.width = PAGE_PX.width;
   canvas.height = PAGE_PX.height;
-  drawPage(canvas.getContext('2d'), cards);
+  try {
+    drawPage(canvas.getContext('2d'), cards);
+  } catch (error) {
+    canvas.width = 0; canvas.height = 0;
+    throw error;
+  }
   return new Promise((resolve, reject) => {
     canvas.toBlob((blob) => {
       canvas.width = 0; canvas.height = 0;

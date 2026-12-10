@@ -693,6 +693,17 @@ describe('passes the adviser prints (spec 2026-12-10)', () => {
       const first = await open([id]);
       expect(await open([id])).toEqual(first);
     });
+    it('makes an older approved request for the same learner unprintable once a Lost one is approved', async () => {
+      const old = await selfFiled('S1');
+      await approve([old]);
+      const lostId = await selfFiled('S1', 'lost');
+      await approve([lostId]);
+      expect(await open([old])).toMatchObject({ passes: [], skipped: [{ requestId: old, studentId: 'S1', reason: 'replaced' }] });
+      expect((await mine(old))?.printable).not.toBe(true);
+      const latest = await open([lostId]);
+      expect(latest.passes).toHaveLength(1);
+      expect(latest.passes[0].code).toBe((await passOf('S1')).code);
+    });
     it('gives nothing for waiting, office, foreign or missing requests', async () => {
       const waiting = await selfFiled('S1');
       const office = await filed('S3');

@@ -47,6 +47,14 @@ describe('drawCard', () => {
     expect(photo).toBe(images.photo);
     expect(box.map((n) => Math.round(n * 1000) / 1000)).toEqual([100, 0, 600, 600, 209, 190, 177, 177]);
   });
+  it('kerns text as SVG does', () => {
+    const { ctx, calls, of } = fakeContext();
+    drawCard(ctx, pass, images);
+    const kerning = calls.filter(([key, name]) => key === 'set' && name === 'fontKerning');
+    expect(of('fillText').length).toBeGreaterThan(0);
+    expect(kerning.length).toBeGreaterThan(0);
+    expect(kerning.every(([, , value]) => value === 'normal')).toBe(true);
+  });
   it('draws a dashed frame and no photo when there is none', () => {
     const { ctx, of } = fakeContext();
     drawCard(ctx, { ...pass, hasPhoto: false }, { ...images, photo: null });
