@@ -4,6 +4,7 @@ import { ResourceState } from '../components/ui.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { useDocResource } from '../hooks/useCollection.js';
 import InstallAppCard from '../components/InstallAppCard.jsx';
+import PrincipalSignatureCard from '../components/PrincipalSignatureCard.jsx';
 import { updateSettings, PICKUP_PLACE_MAX } from '../data/settings.js';
 import { T, S } from '../styles.js';
 import { Btn, Inp, Field, Card } from '../components/ui.jsx';
@@ -15,6 +16,7 @@ export default function SettingsPage() {
   const [f, setF] = useState({ schoolId: '', schoolName: '', principalName: '', principalTitle: '', passPickupPlace: '' });
   const [saved, setSaved] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [saves, setSaves] = useState(0);
   const initedRef = useRef(false);
 
   // Sync from Firestore into local edit state exactly once, the first time
@@ -39,6 +41,7 @@ export default function SettingsPage() {
     setSaving(true);
     try {
       await updateSettings(f);
+      setSaves((n) => n + 1);
       setSaved(true);
     } finally {
       setSaving(false);
@@ -46,6 +49,8 @@ export default function SettingsPage() {
   });
 
   if ([settingsResource].some(r => r.loading || r.error)) return <ResourceState resources={[settingsResource]}/>;
+
+  const savedName = String(settings?.principalName ?? '').trim();
 
   return (
     <div>
@@ -66,6 +71,7 @@ export default function SettingsPage() {
           <Btn onClick={save} disabled={saving}>{saving ? 'Saving…' : 'Save'}</Btn>
         </div>
       </Card>
+      <PrincipalSignatureCard name={savedName} title={String(settings?.principalTitle ?? '').trim()} nameChanged={f.principalName.trim() !== savedName} saves={saves} />
       <InstallAppCard/>
     </div>
   );
