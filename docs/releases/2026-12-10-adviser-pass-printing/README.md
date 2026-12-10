@@ -8,8 +8,9 @@ Plan: `docs/superpowers/plans/2026-12-10-adviser-pass-printing.md`.
 
 Base everything on **production, not `master`**. The newest records under `docs/audits/deployments/` at
 the time of writing are the ones below; check for newer releases (including ones without a record)
-before each step. No rules, indexes or kiosk change: the diff against the design's base commit
-(`git diff --stat c25d62a HEAD`) touches only `functions/`, `shared/`, `src/` and `parent/`, the
+before each step. No rules, indexes or kiosk change: the feature's diff (the merge commit against its first parent,
+`git diff --stat <merge>^1 <merge>`, or `c25d62a..103ddf7` on the branch) touches only `functions/`,
+`shared/`, `src/` and `parent/`, the
 `temp_pass_requests` collection stays closed to clients, and the existing indexes cover the Approved list.
 
 ## Live bases (from the records; confirm each in production first)
@@ -29,8 +30,10 @@ before each step. No rules, indexes or kiosk change: the diff against the design
 | `declineTempPassRequestFn` | `declinetemppassrequestfn-00001-tic` | same |
 | `approveTempPassRequestsFn`, `getApprovedTempPassesFn` | new; do not exist yet | |
 
-No record after 2026-11-28 lists a new revision for any of the six, but none re-lists them either.
-**Read the six revisions, the SIMS and Parent hosting versions and the function count from production
+No record after 2026-11-28 changes any of the six. `2026-12-07-saved-batch-history/live-state-after.json`
+re-lists all six at the revisions above (`requesttemppassesfn-00002-kud`, `gettemppassrequestsfn-00002-bac`,
+and the `-00001-` revisions of the other four); it is the source of the table's revisions.
+**Still read the six revisions, the SIMS and Parent hosting versions and the function count from production
 first** (a read-only check, adapted from the `check-live.cjs` files in the records), and write them
 down below the table before step 1. If any differs, find the newer release and re-base.
 
@@ -109,10 +112,14 @@ Eight names: `approveTempPassRequestsFn` and `getApprovedTempPassesFn` (new); `r
 - [ ] Never publish a root build. Copy the live release tree and its kit files (see the table: the
       `kiosk-sort` kit's `sims/`, including `.firebaserc`, `verify-hosting.mjs`, `check-bundle.mjs` and
       the hosting config) to `<new>/sims/`, leaving out `node_modules`, `dist`, `dist-new` and
-      `dist-tree`, so old output cannot be published and still pass the byte check. Rebuild the
-      unchanged tree first and confirm it is byte-identical to live (71/71); the earlier releases did.
-- [ ] Port these files from the merged `master` onto the copy (`git diff --stat c25d62a HEAD`, `src/` and
-      `shared/`). Copy a file only if the tree's copy equals the source it was ported from (compare with
+      `dist-tree`, so old output cannot be published and still pass the byte check. Create the
+      `tree/sims/node_modules` junction to the main checkout's `node_modules` (`npm test` fails without
+      it; remove it with `.Delete()` before deleting any folder, as the kiosk record does). Build the
+      unchanged tree first into its own folder (`npx vite build --outDir dist-base`), confirm it is
+      byte-identical to live (71/71; the earlier releases did), and keep it as the baseline the
+      build-diff step compares `dist-new` against.
+- [ ] Port these files from the merged `master` onto the copy (the feature's diff as above; only these
+      `src/` and `shared/` files). Copy a file only if the tree's copy equals the source it was ported from (compare with
       the master revision named in the kiosk-sort and 2026-12-05/07 records); wherever the live tree's
       copy differs, **hand-port** the change instead of overwriting:
       - `shared/tempPassCard.js` (new), `shared/tempPassCard.test.js` (new)
@@ -152,8 +159,9 @@ Eight names: `approveTempPassRequestsFn` and `getApprovedTempPassesFn` (new); `r
       `npm run deploy:parent`. Its predeploy hook checks the source revision (it must include PR #74,
       `e311ee95cbfa095984721e417f0428b42953a44e`) and builds a fresh bundle; in a worktree set
       `PARENT_ENV_DIR` to the directory holding the production Parent `.env`. Do not print or commit it.
-      Check the build report: initial load stays under 260 KB gz (the canvas, PDF writer, logo and
-      `qrcode` load only when pages are made).
+      Check the build report: initial load stays under 260 KB gz (measured 222.0 KB without production settings). The
+      canvas, PDF writer and logo ship in the lazy, preloaded `PassRequestSheet` chunk; only `qrcode`
+      waits for Make pages.
 - [ ] Byte-check the live HTML and every asset against the new build, and record the source revision and
       result under `docs/audits/deployments/` (`AGENTS.md`). A Parent-only deploy touches only
       `hosting:parent`.
@@ -164,6 +172,8 @@ Eight names: `approveTempPassRequestsFn` and `getApprovedTempPassesFn` (new); `r
   step (Parent `57755c2de5b0761b`, SIMS `5791629c536d0066`, unless production showed otherwise).
 - Functions: Google Cloud console > Cloud Run > each of the six changed functions > Revisions > send
   traffic back to the revision written down in step 1. The two new functions can stay unused.
+  While the old functions are live, waiting `self` requests are treated as ordinary office requests,
+  which the office can then prepare and print.
 - Approved requests stay in the data. The older functions do not know `approved`, so they ignore these
   requests, and the passes already issued keep working at the gate (the kiosk checks the code in
   `temp_passes`, not the request). Printed PDFs keep working until the pass is replaced or revoked.
@@ -180,6 +190,8 @@ possible; do not print real learner data to share.
 - [ ] The adviser's inbox shows "Temporary pass approved" and the Class tab opens.
 - [ ] **Ready to print** lists both passes. Make pages, then **Save PDF** and **Print**, from a phone and
       from a computer.
+- [ ] On a low-end phone, make pages and save the PDF for 40 passes (10 pages): phone memory with 40
+      passes has not been tested.
 - [ ] Measure the printed pass: 85 × 134.8 mm, and the photo area 1 × 1 inch. The learner without a photo
       shows the dashed "Attach 1×1 photo" frame.
 - [ ] Scan both passes at the gate.
