@@ -31,6 +31,8 @@ Stop if production shows anything else, and find the newer release first.
 - [ ] Deploy `savePrincipalSignatureFn`, `removePrincipalSignatureFn`, `getPrincipalSignatureFn` (new) and
       `getApprovedTempPassesFn` (changed). Answer **N** to any question about deleting functions.
 - [ ] All four are `ACTIVE`, and there are 102 functions.
+- [ ] `functions/shared` in the backend tree came from `scripts/syncShared.mjs` and has no `passFont/` folder.
+- [ ] Smoke check before the Parent release: an administrator opens SIMS Settings and sees "No signature uploaded", not "Could not load the signature".
 
 ## 2. SIMS
 
@@ -53,7 +55,8 @@ Stop if production shows anything else, and find the newer release first.
 ## After
 
 - [ ] Prepare one pass in SIMS and one approved pass in the Parent App: same card, with the signature.
-- [ ] Print at 100%: 79.3 × 134.8 mm. Scan both at the gate, and one pass printed in the old layout.
+- [ ] Print at 100%: 79.3 × 134.8 mm. Scan both at the gate, and one pass printed in the old layout. Do a real gate scan of a new-layout pass: the offline decoder could not read the full-size card picture in the pre-release check.
+- [ ] Follow AGENTS.md for the Parent publish: PR #74's UI preserved, a fresh `npm run deploy:parent` build from merged `master`, and a deployment record under `docs/audits/deployments/`.
 - [ ] A learner without a photo shows "Attach photo", "1.5 × 1.5 in".
 - [ ] Save the PDF on a phone and on a computer.
 - [ ] Record the release under `docs/audits/deployments/`. Never include the signature or a real pass.
