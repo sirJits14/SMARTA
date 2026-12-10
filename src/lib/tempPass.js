@@ -35,6 +35,9 @@ const SKIP_REASONS = {
   'qr-failed': 'the QR code could not be made',
   'not-pending': 'the request was already handled',
   requested: 'has a waiting request; print it from Requests',
+  'not-in-class': 'no longer enrolled in the requested class',
+  'adviser-prints': 'the adviser prints this one; approve it in Requests',
+  'office-prints': 'the office prints this one',
 };
 export const skipReasonText = (reason) => SKIP_REASONS[reason] ?? 'could not be prepared';
 

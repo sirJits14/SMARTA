@@ -11,7 +11,7 @@ export const issueTempPasses = (studentIds) => call('issueTempPassFn', { student
 export const revokeTempPass = (studentId) => call('revokeTempPassFn', { studentId });
 
 // Adviser requests (functions/src/handlers/tempPassRequests.js).
-// { requests, truncated }; status 'pending' (oldest first), 'printed' or 'declined' (newest first); at most 200.
+// { requests, truncated }; status 'pending' (oldest first), 'approved', 'printed' or 'declined' (newest first); at most 200.
 export const listTempPassRequests = (status) => call('listTempPassRequestsFn', { status });
 // { issued: [{ requestId, studentId, code }], skipped: [{ requestId, studentId, reason }] }; at most 200 a call.
 // Preparing a request again returns the code it already produced.
@@ -20,3 +20,6 @@ export const fulfilTempPassRequests = (requestIds) => call('fulfilTempPassReques
 export const markTempPassRequestsPrinted = (requestIds) => call('markTempPassRequestsPrintedFn', { requestIds });
 // { ok: true }; refused once the request's pass is prepared.
 export const declineTempPassRequest = (requestId, reason) => call('declineTempPassRequestFn', { requestId, reason });
+// { approved: [{ requestId, studentId }], skipped: [{ requestId, studentId, reason }] }; at most 200 a call.
+// Administrators and grade level coordinators; the adviser then prints. A Lost request's old code stops now.
+export const approveTempPassRequests = (requestIds) => call('approveTempPassRequestsFn', { requestIds }, { timeout: 125000 });

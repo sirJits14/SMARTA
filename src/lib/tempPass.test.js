@@ -90,6 +90,11 @@ describe('skipReasonText', () => {
     expect(skipReasonText('not-pending')).toBe('the request was already handled');
     expect(skipReasonText('requested')).toBe('has a waiting request; print it from Requests');
   });
+  it('explains approval skips', () => {
+    expect(skipReasonText('not-in-class')).toBe('no longer enrolled in the requested class');
+    expect(skipReasonText('adviser-prints')).toBe('the adviser prints this one; approve it in Requests');
+    expect(skipReasonText('office-prints')).toBe('the office prints this one');
+  });
 });
 
 describe('mapWithLimit', () => {

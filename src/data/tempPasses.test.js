@@ -7,7 +7,7 @@ vi.mock('firebase/functions', () => ({
 }));
 
 import {
-  issueTempPasses, revokeTempPass, listTempPassRequests, fulfilTempPassRequests, markTempPassRequestsPrinted, declineTempPassRequest,
+  issueTempPasses, revokeTempPass, listTempPassRequests, fulfilTempPassRequests, markTempPassRequestsPrinted, declineTempPassRequest, approveTempPassRequests,
 } from './tempPasses.js';
 
 beforeEach(() => { sent.length = 0; });
@@ -29,6 +29,10 @@ describe('temporary pass calls', () => {
   it('fulfils requests with the long timeout', async () => {
     await expect(fulfilTempPassRequests(['r1'])).resolves.toEqual({ from: 'fulfilTempPassRequestsFn' });
     expect(sent).toEqual([['fulfilTempPassRequestsFn', { requestIds: ['r1'] }, { timeout: 125000 }]]);
+  });
+  it('approves requests with the long timeout', async () => {
+    await expect(approveTempPassRequests(['r1'])).resolves.toEqual({ from: 'approveTempPassRequestsFn' });
+    expect(sent).toEqual([['approveTempPassRequestsFn', { requestIds: ['r1'] }, { timeout: 125000 }]]);
   });
   it('marks requests printed', async () => {
     await expect(markTempPassRequestsPrinted(['r1', 'r2'])).resolves.toEqual({ from: 'markTempPassRequestsPrintedFn' });

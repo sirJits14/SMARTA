@@ -6,7 +6,7 @@ const fixture = vi.hoisted(() => ({ settings: null, subscribed: [] }));
 vi.mock('../../firebase.js', () => ({ db: {}, functions: {} }));
 vi.mock('../../data/tempPasses.js', () => ({
   issueTempPasses: vi.fn(), revokeTempPass: vi.fn(), listTempPassRequests: vi.fn(() => new Promise(() => {})),
-  fulfilTempPassRequests: vi.fn(), markTempPassRequestsPrinted: vi.fn(), declineTempPassRequest: vi.fn(),
+  fulfilTempPassRequests: vi.fn(), markTempPassRequestsPrinted: vi.fn(), declineTempPassRequest: vi.fn(), approveTempPassRequests: vi.fn(),
 }));
 vi.mock('../../data/photos.js', () => ({ getStudentPhoto: vi.fn(), photoDataUrl: vi.fn() }));
 vi.mock('../../data/idCards.js', () => ({ markIdCardsPrinted: vi.fn(), addToIdCardBatch: vi.fn(), removeFromIdCardBatch: vi.fn(), clearIdCardBatch: vi.fn(), markBatchPrinted: vi.fn() }));
@@ -41,6 +41,14 @@ beforeEach(() => {
 });
 
 describe('temporary passes tab', () => {
+  it('leaves a learner whose adviser will print to the approval', () => {
+    const pending = { requests: [{ id: 'r3', studentId: 's3', status: 'pending', method: 'self', blocker: null, prepared: false }], truncated: false, loading: false, error: null };
+    const html = render({ role: 'admin' }, { pending });
+    expect(html).toMatch(/CRUZ, ANA<\/td>(?:(?!<\/tr>)[\s\S])*>Waiting for approval</);
+    expect(html).not.toContain('>Requested<');
+    expect(html).toMatch(/<input[^>]*aria-label="Select CRUZ, ANA"[^>]*disabled=""/);
+    expect(render({ role: 'admin' })).not.toMatch(/<input[^>]*aria-label="Select CRUZ, ANA"[^>]*disabled=""/);
+  });
   it('asks for the principal before printing and disables preparing', () => {
     fixture.settings = { principalName: 'Paul O. Orong', principalTitle: ' ' };
     const html = render({ role: 'admin' });
