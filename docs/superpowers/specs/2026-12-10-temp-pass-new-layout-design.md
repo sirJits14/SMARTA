@@ -1,7 +1,7 @@
 # New temporary ID pass layout and principal's signature — Design
 
 Date: 2026-12-10
-Status: Design approved in brainstorming 2026-12-10; written spec awaiting review. Not implemented.
+Status: Approved 2026-12-10. Not implemented.
 Builds on: [2026-12-10-adviser-pass-printing-design.md](2026-12-10-adviser-pass-printing-design.md) (live).
 Artwork: [assets/2026-12-10-temp-pass-layout-reference.png](assets/2026-12-10-temp-pass-layout-reference.png).
 The photo, the QR code and the signature are covered in this copy because the repository is public.
@@ -71,9 +71,9 @@ case and extra spaces. One shared function decides this for every caller.
 
 | Name | Caller | Behavior |
 |---|---|---|
-| `savePrincipalSignatureFn` (new) | administrator | Checks that the file is a PNG within the limits, then stores it with the saved principal's name. Refused when that name is blank. Replaces any earlier signature. |
+| `savePrincipalSignatureFn` (new) | administrator | Checks that the file is a PNG within the limits, then stores it with the saved principal's name. Refused when that name is blank or is not the one shown to the administrator. Replaces any earlier signature. |
 | `removePrincipalSignatureFn` (new) | administrator | Deletes it. Succeeds when there is none. |
-| `getPrincipalSignatureFn` (new) | pass printers (`canManagePasses`) | Returns `status`: `ready`, `none` or `name-changed`. The picture is returned only when `ready`. |
+| `getPrincipalSignatureFn` (new) | pass printers (`canManagePasses`) | Returns `status`: `ready`, `none` or `name-changed`. The picture is returned only when `ready`. Refused when the caller's screen still shows an earlier principal's name. |
 | `getApprovedTempPassesFn` | adviser | Also returns `signature`: the picture when usable and at least one pass is returned, otherwise `null`. Its existing checks and rate limit are unchanged. |
 
 Pass printers are Administrators, Grade Level Coordinators and Logistic Operators. Academic Coordinators,
