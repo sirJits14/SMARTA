@@ -1,0 +1,14 @@
+{
+  "copied": [
+    "shared/tempPassRequests.js",
+    "shared/tempPassRequests.test.js",
+    "src/data/settings.js",
+    "src/data/settings.test.js",
+    "src/pages/idCards/PassRequestsTab.jsx",
+    "src/pages/idCards/PassRequestsTab.test.js"
+  ],
+  "added": [
+    "src/pages/idCards/RequestSwitch.jsx",
+    "src/pages/idCards/RequestSwitch.test.js"
+  ]
+}

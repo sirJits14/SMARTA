@@ -1,6 +1,6 @@
 # Release checklist — switch for adviser temporary pass requests
 
-Status: **nothing here has been deployed.**
+Status: **published 2026-11-28**; see `docs/audits/deployments/2026-11-28-temp-pass-request-switch/`.
 Design: `docs/superpowers/specs/2026-11-28-temp-pass-request-switch-design.md`.
 
 Base everything on **production, not `master`**: see

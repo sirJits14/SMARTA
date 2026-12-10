@@ -1,0 +1,82 @@
+diff -ru -x node_modules -x test -x '*.test.js' -x package-lock.json -x .env -x '.env.*' LIVE/shared/tempPassRequests.js PREPARED/shared/tempPassRequests.js
+--- LIVE/shared/tempPassRequests.js	2026-11-28 23:29:09.335867500 +0800
++++ PREPARED/shared/tempPassRequests.js	2026-11-28 22:49:17.188386200 +0800
+@@ -9,6 +9,11 @@
+ export const PASS_NOTE_MAX = 500;
+ export const DECLINE_REASON_MAX = 300;
+ 
++// Administrators switch new adviser requests off in SIMS (settings/app.passRequestsEnabled).
++// Only an explicit false is off, so a project that never set it keeps accepting requests.
++export const passRequestsOpen = (settings) => settings?.passRequestsEnabled !== false;
++export const PASS_REQUESTS_CLOSED = 'Temporary pass requests are closed for now.';
++
+ // True only for this school year's active pass for the learner's current LRN.
+ export const isActivePassFor = (pass, student, schoolYear) =>
+   pass?.status === 'active' && pass.schoolYear === schoolYear && pass.lrn === student?.lrn;
+diff -ru -x node_modules -x test -x '*.test.js' -x package-lock.json -x .env -x '.env.*' LIVE/src/handlers/tempPassRequests.js PREPARED/src/handlers/tempPassRequests.js
+--- LIVE/src/handlers/tempPassRequests.js	2026-11-28 23:29:09.380869300 +0800
++++ PREPARED/src/handlers/tempPassRequests.js	2026-11-28 22:51:04.962745900 +0800
+@@ -10,8 +10,8 @@
+ import { isSectionAdviser } from '../../shared/learnerRequests.js';
+ import { canManagePasses, passGrades } from '../../shared/tempPass.js';
+ import {
+-  DECLINE_REASON_MAX, MAX_PENDING_PASS_REQUESTS, PASS_NOTE_MAX, PASS_REQUEST_REASONS, canPrintGrade, cleanPassText, declinedNotice,
+-  isActivePassFor, passRequestBlocker, readyNotice, reasonError,
++  DECLINE_REASON_MAX, MAX_PENDING_PASS_REQUESTS, PASS_NOTE_MAX, PASS_REQUESTS_CLOSED, PASS_REQUEST_REASONS, canPrintGrade, cleanPassText,
++  declinedNotice, isActivePassFor, passRequestBlocker, passRequestsOpen, readyNotice, reasonError,
+ } from '../../shared/tempPassRequests.js';
+ import { fullName } from '../lib/format.js';
+ 
+@@ -76,6 +76,14 @@
+   return { ...section, id: snap.id };
+ }
+ 
++// Administrators can switch new requests off. Inside a filing transaction the read makes a switch
++// made during the call take effect on the next learner.
++async function requireRequestsOpen(db, tx) {
++  const ref = db.doc('settings/app');
++  const snap = tx ? await tx.get(ref) : await ref.get();
++  if (!passRequestsOpen(snap.data())) fail('failed-precondition', PASS_REQUESTS_CLOSED);
++}
++
+ function requestItems(input) {
+   const items = input?.items;
+   if (!Array.isArray(items) || items.length < 1 || items.length > MAX_PENDING_PASS_REQUESTS) fail('invalid-argument', 'Choose 1–40 learners.');
+@@ -94,6 +102,8 @@
+   const items = requestItems(input);
+   if (input.note !== undefined && input.note !== null && typeof input.note !== 'string') fail('invalid-argument', 'Check the note and try again.');
+   const note = cleanPassText(input.note, PASS_NOTE_MAX);
++  // Before the rate limit, so refused attempts do not use up the adviser's hourly budget.
++  await requireRequestsOpen(db);
+   await enforceRateLimit(db, uid, 'tempPassRequest', LIMITS.tempPassRequest, clock(deps).getTime());
+   const section = await currentSection(db, input.sectionId, actor.schoolYear);
+   const { schoolYear } = actor;
+@@ -110,6 +120,7 @@
+       await tx.get(adviserLock);
+       await tx.get(learnerLock);
+       const now = await loadSchoolActor(deps, tx);
++      await requireRequestsOpen(db, tx);
+       const [student, enrollment, pass, waiting, mine] = await Promise.all([
+         tx.get(db.doc(`students/${studentId}`)), tx.get(db.doc(`enrollments/${studentId}_${schoolYear}`)), tx.get(db.doc(`temp_passes/${studentId}`)),
+         learnerPending(db, studentId, schoolYear).get(), adviserPending(db, uid, schoolYear).get(),
+@@ -173,9 +184,10 @@
+   requireAdviser(actor, input.sectionId);
+   const { schoolYear } = actor;
+   // Equality filters only, so neither query needs a composite index; the requests are sorted here.
+-  const [enrolled, mine] = await Promise.all([
++  const [enrolled, mine, settings] = await Promise.all([
+     db.collection('enrollments').where('sectionId', '==', input.sectionId).where('schoolYear', '==', schoolYear).where('status', '==', 'enrolled').get(),
+     requestsOf(db).where('requestedByUid', '==', uid).where('sectionId', '==', input.sectionId).where('schoolYear', '==', schoolYear).get(),
++    db.doc('settings/app').get(),
+   ]);
+   const rows = enrolled.docs.map((d) => d.data()).filter((e) => identifier(e.studentId));
+   const ids = rows.map((e) => e.studentId);
+@@ -212,7 +224,7 @@
+       declineReason: r.status === 'declined' ? r.declineReason || '' : '', createdAt: millis(r.createdAt), decidedAt: millis(r.decidedAt),
+       prepared: r.status === 'pending' && isPrepared(r, pass, student, schoolYear) };
+   });
+-  return { learners, requests };
++  return { learners, requests, requestsOpen: passRequestsOpen(settings.data()) };
+ }
+ 
+ // ---- Printers: administrators, grade level coordinators (own grade) and logistic operators. ----
