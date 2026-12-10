@@ -1,0 +1,92 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`card artwork > with a photo 1`] = `
+"<svg aria-label="Temporary ID pass for CRUZ, JUAN D." class="temp-pass-card" font-family="Arial, Helvetica, sans-serif" role="img" viewBox="0 0 591 937" xmlns="http://www.w3.org/2000/svg">
+<rect fill="#FFF8F1" height="937" width="591">
+</rect>
+<path d="M0 0H473V40C473 120 440 165 380 190V300H0Z" fill="#00BF63">
+</path>
+<image height="82" href="/src/assets/bnhs_logo.png" width="82" x="17" y="38">
+</image>
+<text fill="#0A0A0A" font-size="28" font-weight="700" x="122" y="75">BUKIDNON NATIONAL</text>
+<text fill="#0A0A0A" font-size="28" font-weight="700" x="122" y="104">HIGH SCHOOL</text>
+<text fill="#0A0A0A" font-size="60" font-weight="700" lengthAdjust="spacingAndGlyphs" textLength="411" transform="translate(519 25) rotate(90)">BNHS ID PASS</text>
+<image height="177" href="data:image/jpeg;base64,AAAA" preserveAspectRatio="xMidYMid slice" width="177" x="209" y="190">
+</image>
+<text fill="#0A0A0A" font-size="46" font-weight="700" text-anchor="middle" x="297" y="474">CRUZ, JUAN D.</text>
+<text fill="#0A0A0A" font-size="25" letter-spacing="5" text-anchor="middle" x="297" y="514">GRADE 11 – RIZAL · STEM</text>
+<text fill="#0A0A0A" font-size="32" text-anchor="middle" x="297" y="558">LRN: 123456789012</text>
+<text fill="#0A0A0A" font-size="14" x="18" y="598">STUDENT&#x27;S TEMPORARY QR CODE:</text>
+<rect fill="#FFFFFF" height="250" width="250" x="19" y="610">
+</rect>
+<image height="250" href="data:image/png;base64,BBBB" width="250" x="19" y="610">
+</image>
+<text fill="#0A0A0A" font-size="30" font-weight="700" text-anchor="middle" x="430" y="680">PAUL O. ORONG</text>
+<text fill="#0A0A0A" font-size="14" text-anchor="middle" x="430" y="704">SECONDARY PRINCIPAL IV</text>
+<text fill="#E53935" font-size="16" font-weight="700" x="284" y="790">Note: This temporary ID pass is issued</text>
+<text fill="#E53935" font-size="16" font-weight="700" x="284" y="810">only to students without an official ID</text>
+<text fill="#E53935" font-size="16" font-weight="700" x="284" y="830">card and expires once the official ID is</text>
+<text fill="#E53935" font-size="16" font-weight="700" x="284" y="850">issued.</text>
+</svg>"
+`;
+
+exports[`card artwork > with long texts 1`] = `
+"<svg aria-label="Temporary ID pass for DELA CRUZ-VILLANUEVA, MARIA CRISTINA ANGELICA S. III" class="temp-pass-card" font-family="Arial, Helvetica, sans-serif" role="img" viewBox="0 0 591 937" xmlns="http://www.w3.org/2000/svg">
+<rect fill="#FFF8F1" height="937" width="591">
+</rect>
+<path d="M0 0H473V40C473 120 440 165 380 190V300H0Z" fill="#00BF63">
+</path>
+<image height="82" href="/src/assets/bnhs_logo.png" width="82" x="17" y="38">
+</image>
+<text fill="#0A0A0A" font-size="28" font-weight="700" x="122" y="75">BUKIDNON NATIONAL</text>
+<text fill="#0A0A0A" font-size="28" font-weight="700" x="122" y="104">HIGH SCHOOL</text>
+<text fill="#0A0A0A" font-size="60" font-weight="700" lengthAdjust="spacingAndGlyphs" textLength="411" transform="translate(519 25) rotate(90)">BNHS ID PASS</text>
+<image height="177" href="data:image/jpeg;base64,AAAA" preserveAspectRatio="xMidYMid slice" width="177" x="209" y="190">
+</image>
+<text fill="#0A0A0A" font-size="27.599999999999998" font-weight="700" lengthAdjust="spacingAndGlyphs" text-anchor="middle" textLength="551" x="297" y="474">DELA CRUZ-VILLANUEVA, MARIA CRISTINA ANGELICA S. III</text>
+<text fill="#0A0A0A" font-size="16.100178890876563" lengthAdjust="spacingAndGlyphs" letter-spacing="3.2200357781753124" text-anchor="middle" textLength="540" x="297" y="514">GRADE 12 – SAINT LORENZO RUIZ · TVL-ICT</text>
+<text fill="#0A0A0A" font-size="32" text-anchor="middle" x="297" y="558">LRN: 123456789012</text>
+<text fill="#0A0A0A" font-size="14" x="18" y="598">STUDENT&#x27;S TEMPORARY QR CODE:</text>
+<rect fill="#FFFFFF" height="250" width="250" x="19" y="610">
+</rect>
+<image height="250" href="data:image/png;base64,BBBB" width="250" x="19" y="610">
+</image>
+<text fill="#0A0A0A" font-size="18" font-weight="700" lengthAdjust="spacingAndGlyphs" text-anchor="middle" textLength="280" x="430" y="680">MARIA CRISTINA DELA CRUZ-VILLANUEVA</text>
+<text fill="#0A0A0A" font-size="14" text-anchor="middle" x="430" y="704">SECONDARY PRINCIPAL IV</text>
+<text fill="#E53935" font-size="16" font-weight="700" x="284" y="790">Note: This temporary ID pass is issued</text>
+<text fill="#E53935" font-size="16" font-weight="700" x="284" y="810">only to students without an official ID</text>
+<text fill="#E53935" font-size="16" font-weight="700" x="284" y="830">card and expires once the official ID is</text>
+<text fill="#E53935" font-size="16" font-weight="700" x="284" y="850">issued.</text>
+</svg>"
+`;
+
+exports[`card artwork > without a photo 1`] = `
+"<svg aria-label="Temporary ID pass for CRUZ, JUAN D." class="temp-pass-card" font-family="Arial, Helvetica, sans-serif" role="img" viewBox="0 0 591 937" xmlns="http://www.w3.org/2000/svg">
+<rect fill="#FFF8F1" height="937" width="591">
+</rect>
+<path d="M0 0H473V40C473 120 440 165 380 190V300H0Z" fill="#00BF63">
+</path>
+<image height="82" href="/src/assets/bnhs_logo.png" width="82" x="17" y="38">
+</image>
+<text fill="#0A0A0A" font-size="28" font-weight="700" x="122" y="75">BUKIDNON NATIONAL</text>
+<text fill="#0A0A0A" font-size="28" font-weight="700" x="122" y="104">HIGH SCHOOL</text>
+<text fill="#0A0A0A" font-size="60" font-weight="700" lengthAdjust="spacingAndGlyphs" textLength="411" transform="translate(519 25) rotate(90)">BNHS ID PASS</text>
+<rect fill="#FFFFFF" height="177" stroke-dasharray="8 6" stroke-width="2" stroke="#555555" width="177" x="209" y="190">
+</rect>
+<text fill="#555555" font-size="16" text-anchor="middle" x="297.5" y="284">Attach 1×1 photo</text>
+<text fill="#0A0A0A" font-size="46" font-weight="700" text-anchor="middle" x="297" y="474">CRUZ, JUAN D.</text>
+<text fill="#0A0A0A" font-size="25" letter-spacing="5" text-anchor="middle" x="297" y="514">GRADE 11 – RIZAL · STEM</text>
+<text fill="#0A0A0A" font-size="32" text-anchor="middle" x="297" y="558">LRN: 123456789012</text>
+<text fill="#0A0A0A" font-size="14" x="18" y="598">STUDENT&#x27;S TEMPORARY QR CODE:</text>
+<rect fill="#FFFFFF" height="250" width="250" x="19" y="610">
+</rect>
+<image height="250" href="data:image/png;base64,BBBB" width="250" x="19" y="610">
+</image>
+<text fill="#0A0A0A" font-size="30" font-weight="700" text-anchor="middle" x="430" y="680">PAUL O. ORONG</text>
+<text fill="#0A0A0A" font-size="14" text-anchor="middle" x="430" y="704">SECONDARY PRINCIPAL IV</text>
+<text fill="#E53935" font-size="16" font-weight="700" x="284" y="790">Note: This temporary ID pass is issued</text>
+<text fill="#E53935" font-size="16" font-weight="700" x="284" y="810">only to students without an official ID</text>
+<text fill="#E53935" font-size="16" font-weight="700" x="284" y="830">card and expires once the official ID is</text>
+<text fill="#E53935" font-size="16" font-weight="700" x="284" y="850">issued.</text>
+</svg>"
+`;

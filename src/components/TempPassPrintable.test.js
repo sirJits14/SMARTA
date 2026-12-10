@@ -84,3 +84,17 @@ describe('temporary pass print styles', () => {
     expect(TEMP_PASS_PRINT_STYLES).toContain('.temp-pass-sheet:not(:last-child) { break-after: page; }');
   });
 });
+
+// The card is drawn from shared/tempPassCard.js. These snapshots were recorded from the hand-written
+// SVG it replaced: attribute order is ignored, everything else must stay the same.
+describe('card artwork', () => {
+  const sorted = (html) => html.replace(/<(\w+)((?:\s[\w:-]+="[^"]*")+)/g,
+    (_, tag, attrs) => `<${tag} ${attrs.match(/[\w:-]+="[^"]*"/g).sort().join(' ')}`).replaceAll('><', '>\n<');
+  const card = (over) => sorted(renderToStaticMarkup(h(TempPassCard, { ...props, ...over })));
+  it('with a photo', () => { expect(card()).toMatchSnapshot(); });
+  it('without a photo', () => { expect(card({ photoSrc: null })).toMatchSnapshot(); });
+  it('with long texts', () => {
+    expect(card({ name: 'DELA CRUZ-VILLANUEVA, MARIA CRISTINA ANGELICA S. III', sectionLine: 'GRADE 12 – SAINT LORENZO RUIZ · TVL-ICT',
+      principalName: 'Maria Cristina Dela Cruz-Villanueva' })).toMatchSnapshot();
+  });
+});

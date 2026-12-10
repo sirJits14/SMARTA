@@ -1,8 +1,9 @@
 import { tempPassBlocker, isOfficialCardPrinted } from '../../shared/tempPass.js';
 
+// The card itself and its page positions are shared with the Parent App.
+export { PASSES_PER_SHEET, chunkSheets, fitText, passSectionLine } from '../../shared/tempPassCard.js';
+
 // Temporary ID pass helpers for the SIMS (spec 2026-11-27).
-// 85 × 134.8 mm passes, two across and two down on A4 (spec 2026-11-27 requests).
-export const PASSES_PER_SHEET = 4;
 
 const row = (key, label, tone, printable) => ({ key, label, tone, printable });
 
@@ -22,23 +23,6 @@ export function passRowStatus({ student, enrollment, section, schoolYear, pass }
   // A learner without a photo still prints: the card carries a frame to attach one.
   return student?.photo?.path ? row('ready', 'Ready', 'info', true) : row('ready', 'Ready · no photo', 'info', true);
 }
-
-// A rough width (0.66 em per character) decides whether to shrink; when it does,
-// textLength makes the SVG renderer guarantee the fit whatever the real glyphs.
-export function fitText(text, maxWidth, fontSize) {
-  const length = String(text ?? '').length;
-  if (!length || length * fontSize * 0.66 <= maxWidth) return { fontSize };
-  return { fontSize: Math.max(fontSize * 0.6, maxWidth / (length * 0.66)), textLength: maxWidth };
-}
-
-export function chunkSheets(items) {
-  const sheets = [];
-  for (let i = 0; i < items.length; i += PASSES_PER_SHEET) sheets.push(items.slice(i, i + PASSES_PER_SHEET));
-  return sheets;
-}
-
-export const passSectionLine = (section) =>
-  `GRADE ${section.gradeLevel} – ${section.name}${section.strand ? ` · ${section.strand}` : ''}`.toUpperCase();
 
 const SKIP_REASONS = {
   'not-found': 'learner record not found',

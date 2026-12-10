@@ -6,12 +6,12 @@ import { fulfilTempPassRequests, issueTempPasses, markTempPassRequestsPrinted } 
 import { getStudentPhoto, photoDataUrl } from '../../data/photos.js';
 import { fullName } from '../../lib/roster.js';
 import { passSectionLine, mapWithLimit, loadImage, livePreviewCheck, ignoreWhenStale } from '../../lib/tempPass.js';
+import { PASS_QR_OPTIONS } from '../../../shared/tempPassCard.js';
 
 // The prepare → confirm → print → mark-as-printed flow shared by the Requests and
 // Temporary passes tabs (spec 2026-11-27 requests).
 const ISSUE_CHUNK = 200;
 const PHOTO_CONCURRENCY = 4;
-const QR_OPTIONS = { errorCorrectionLevel: 'M', margin: 2, width: 420 };
 // How long Print may wait for the live passes to confirm the prepared ones.
 const CONFIRM_TIMEOUT_MS = 15000;
 
@@ -100,7 +100,7 @@ export async function preparePasses({ targets, principalName, principalTitle }, 
     const requestId = target.requestId || null;
     let qrSrc;
     try {
-      qrSrc = await QRCode.toDataURL(code, QR_OPTIONS);
+      qrSrc = await QRCode.toDataURL(code, PASS_QR_OPTIONS);
       await load(qrSrc);
     } catch { return { skip: 'qr-failed', studentId, requestId }; }
     return { studentId, requestId, code, name: fullName(student), sectionLine: passSectionLine(section), lrn: student.lrn,
