@@ -1,7 +1,7 @@
 import { tempPassBlocker, isOfficialCardPrinted } from '../../shared/tempPass.js';
 
 // The card itself and its page positions are shared with the Parent App.
-export { PASSES_PER_SHEET, chunkSheets, fitText, passSectionLine } from '../../shared/tempPassCard.js';
+export { PASSES_PER_SHEET, chunkSheets, passSectionLine } from '../../shared/tempPassCard.js';
 
 // Temporary ID pass helpers for the SIMS (spec 2026-11-27).
 

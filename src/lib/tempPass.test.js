@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { PASSES_PER_SHEET, passRowStatus, fitText, chunkSheets, passSectionLine, skipReasonText, mapWithLimit, loadImage, livePreviewCheck, previewKey, ignoreWhenStale } from './tempPass.js';
+import { PASSES_PER_SHEET, passRowStatus, chunkSheets, passSectionLine, skipReasonText, mapWithLimit, loadImage, livePreviewCheck, previewKey, ignoreWhenStale } from './tempPass.js';
 
 const schoolYear = '2026-2027';
 const section = { id: 'sec11', gradeLevel: 11, name: 'Rizal', strand: 'STEM', schoolYear };
@@ -43,20 +43,6 @@ describe('passRowStatus', () => {
   });
   it('refuses a learner who is not enrolled in a section this year', () => {
     expect(status({ enrollment: { ...enrollment, status: 'dropped' } })).toMatchObject({ key: 'not-enrolled', printable: false });
-  });
-});
-
-describe('fitText', () => {
-  it('keeps the size when the text fits', () => {
-    expect(fitText('JUAN', 551, 40)).toEqual({ fontSize: 40 });
-  });
-  it('shrinks long text and pins its length', () => {
-    const text = 'X'.repeat(30);
-    expect(fitText(text, 551, 40)).toEqual({ fontSize: 551 / (30 * 0.66), textLength: 551 });
-  });
-  it('never shrinks below 60% of the size', () => {
-    const text = 'X'.repeat(60);
-    expect(fitText(text, 551, 40)).toEqual({ fontSize: 24, textLength: 551 });
   });
 });
 

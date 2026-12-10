@@ -1,6 +1,5 @@
-// Temporary ID passes print at 85 × 134.8 mm (the CR80 card's proportions,
-// with a 1 × 1 inch photo area), two across and two down on A4: 174 × 273.6 mm
-// with the gaps, inside the 194 × 281 mm printable area, so a sheet never
+// Temporary ID passes print at 79.3 × 134.8 mm (CARD_MM in shared/tempPassCard.js), two across and two
+// down on A4: 162.6 × 273.6 mm with the gaps, inside the 194 × 281 mm printable area, so a sheet never
 // spills onto a second page.
 export const TEMP_PASS_PRINT_STYLES = `
   .temp-pass-sheets { display: flex; flex-wrap: wrap; gap: 12px; }
@@ -14,14 +13,14 @@ export const TEMP_PASS_PRINT_STYLES = `
     .temp-pass-sheets { display: block !important; }
     .temp-pass-sheet {
       display: grid !important;
-      grid-template-columns: repeat(2, 85mm);
+      grid-template-columns: repeat(2, 79.3mm);
       grid-auto-rows: 134.8mm;
       gap: 4mm;
       justify-content: center;
     }
     .temp-pass-sheet:not(:last-child) { break-after: page; }
     .temp-pass-sheet .temp-pass-card {
-      width: 85mm;
+      width: 79.3mm;
       height: 134.8mm;
       outline: 0.2mm dashed #999;
       /* Drawn inside the card: an outline above the first row would otherwise
