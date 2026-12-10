@@ -14,6 +14,7 @@ function setup(answer, over = {}) {
     photo: vi.fn(async (studentId) => `data:${studentId}`),
     load: vi.fn(async (src) => ({ src })),
     qr: vi.fn(async (code) => ({ code })),
+    font: vi.fn(async () => {}),
     render: vi.fn(async (cards) => { pages.push(cards); return new Blob([new Uint8Array([1, 2, 3])], { type: 'image/jpeg' }); }),
     url: () => `blob:${pages.length}`,
     ...over,
@@ -64,6 +65,32 @@ describe('makePassPages', () => {
   it('fails as a whole when the passes cannot be fetched or a page cannot be drawn', async () => {
     await expect(make(1, setup({}, { open: async () => { throw new Error('down'); } }).deps)).rejects.toThrow('down');
     await expect(make(1, setup({}, { render: async () => { throw new Error('canvas'); } }).deps)).rejects.toThrow('canvas');
+  });
+  it('draws the signature that came with the passes on every card, loaded once', async () => {
+    const { deps, pages } = setup({ signature: 'SIG' });
+    await make(2, deps);
+    expect(pages[0]).toHaveLength(2);
+    for (const card of pages[0]) {
+      expect(card.pass.hasSignature).toBe(true);
+      expect(card.images.signature).toEqual({ src: 'data:image/png;base64,SIG' });
+    }
+    expect(deps.load.mock.calls.filter(([src]) => src === 'data:image/png;base64,SIG')).toHaveLength(1);
+  });
+  it.each([['no signature', null], ['an older backend', undefined]])('leaves the space to sign with %s', async (_, signature) => {
+    const { deps, pages } = setup({ signature });
+    await make(1, deps);
+    expect(pages[0][0].pass.hasSignature).toBe(false);
+    expect(pages[0][0].images.signature).toBeNull();
+  });
+  it('makes nothing when the signature cannot be shown', async () => {
+    const { deps, pages } = setup({ signature: 'SIG' }, { load: async (src) => { if (src.endsWith('SIG')) throw new Error('bad'); return { src }; } });
+    await expect(make(1, deps)).rejects.toThrow('bad');
+    expect(pages).toEqual([]);
+  });
+  it('does not open the passes until the font is ready', async () => {
+    const { deps } = setup({}, { font: async () => { throw new Error('font'); } });
+    await expect(make(1, deps)).rejects.toThrow('font');
+    expect(deps.open).not.toHaveBeenCalled();
   });
   it('stops quietly once it is no longer wanted', async () => {
     const { deps, pages } = setup({}, { isCurrent: () => false });

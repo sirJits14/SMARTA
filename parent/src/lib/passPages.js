@@ -5,6 +5,8 @@ import { callable } from '../firebase.js';
 import logoUrl from '../assets/bnhs_logo.png?url';
 import { manilaDate } from '../../../shared/dates.js';
 import { PASS_QR_OPTIONS, chunkSheets } from '../../../shared/tempPassCard.js';
+import { signatureDataUrl } from '../../../shared/principalSignature.js';
+import { loadPassFont } from '../../../shared/passFont/index.js';
 import { createLimiter, photoDataUrl } from './studentPhoto.js';
 import { blockerText } from './passRequests.js';
 import { PAGE_PX, drawPage } from './passCanvas.js';
@@ -60,16 +62,19 @@ export const releasePages = (pages, revoke = (url) => URL.revokeObjectURL(url)) 
 // requests: the ticked rows, [{ id, displayName }]. A learner whose photo is on record but cannot be
 // loaded is left out and named, so a pass never prints without its photo by accident.
 export async function makePassPages({ sectionId, classLabel, requests }, deps = {}) {
-  const { open = openPasses, photo = fetchPhoto, load = loadPicture, qr = qrPicture, render = renderPage,
+  const { open = openPasses, photo = fetchPhoto, load = loadPicture, qr = qrPicture, render = renderPage, font = loadPassFont,
     url = (blob) => URL.createObjectURL(blob), isCurrent = () => true } = deps;
   const names = new Map(requests.map((r) => [r.id, r.displayName]));
+  // Opening passes is recorded, so what can fail without them comes first.
+  const [logo] = await Promise.all([load(logoUrl), font()]);
+  if (!isCurrent()) return undefined;
   const answer = await open({ sectionId, requestIds: requests.map((r) => r.id) });
   if (!isCurrent()) return undefined;
   const leftOut = answer.skipped.map(({ requestId, reason }) => ({ requestId, name: names.get(requestId) || '', text: leftOutText(reason) }));
   if (!answer.passes.length) return { pages: [], pdf: null, leftOut };
 
   const { principalName, principalTitle } = answer;
-  const logo = await load(logoUrl);
+  const signature = answer.signature ? await load(signatureDataUrl(answer.signature)) : null;
   const limit = createLimiter(PHOTOS_AT_ONCE);
   const cards = await Promise.all(answer.passes.map((pass) => limit(async () => {
     let picture = null;
@@ -80,7 +85,7 @@ export async function makePassPages({ sectionId, classLabel, requests }, deps = 
       } catch { picture = null; }
       if (!picture) return { missing: pass.requestId };
     }
-    return { pass: { ...pass, principalName, principalTitle }, images: { logo, photo: picture, qr: await qr(pass.code) } };
+    return { pass: { ...pass, principalName, principalTitle, hasSignature: !!signature }, images: { logo, photo: picture, qr: await qr(pass.code), signature } };
   })));
   for (const { missing } of cards) if (missing) leftOut.push({ requestId: missing, name: names.get(missing) || '', text: S.passLeftPhoto });
 

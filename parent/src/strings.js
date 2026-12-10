@@ -460,7 +460,7 @@ const S = {
   passPagesSaved: 'PDF saved.',
   passPagesSaveFailed: 'The PDF could not be saved. Try again.',
   passPagesPrint: 'Print',
-  passPagesSize: 'If a printed pass is not 8.5 cm wide, save the PDF and print that at 100% scale.',
+  passPagesSize: 'If a printed pass is not 7.9 cm wide, save the PDF and print that at 100% scale.',
   passLeftTitle: 'Left out:',
   passLeftPhoto: 'The photo could not be loaded. Try again.',
   passLeftEnded: 'This pass can no longer be printed',
