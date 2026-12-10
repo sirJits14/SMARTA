@@ -1,8 +1,6 @@
 # Release checklist — advisers print approved temporary passes
 
-Status: **nothing here has been deployed.** The code is on branch `claude/adviser-pass-printing`
-(commits `1aa61d6`, `b9f1b0e`, `308acd3`, `2728fb5`, plus `cc119aa` for the shared card), not yet merged
-into `master`.
+Status: **published 2026-12-10**; see `docs/audits/deployments/2026-12-10-adviser-pass-printing/`.
 Design: `docs/superpowers/specs/2026-12-10-adviser-pass-printing-design.md`.
 Plan: `docs/superpowers/plans/2026-12-10-adviser-pass-printing.md`.
 

@@ -1,0 +1,28 @@
+{
+  "copied": [
+    "shared/tempPass.js",
+    "shared/tempPass.test.js",
+    "shared/tempPassRequests.js",
+    "shared/tempPassRequests.test.js",
+    "src/components/TempPassPrintable.jsx",
+    "src/components/TempPassPrintable.test.js",
+    "src/data/tempPasses.js",
+    "src/data/tempPasses.test.js",
+    "src/lib/tempPass.js",
+    "src/lib/tempPass.test.js",
+    "src/pages/idCards/PassRequestsTab.jsx",
+    "src/pages/idCards/PassRequestsTab.test.js",
+    "src/pages/idCards/TempPassesTab.jsx",
+    "src/pages/idCards/usePassPrinting.js"
+  ],
+  "added": [
+    "shared/tempPassCard.js",
+    "shared/tempPassCard.test.js",
+    "src/components/__snapshots__/TempPassPrintable.test.js.snap",
+    "src/pages/idCards/ApprovePasses.jsx",
+    "src/pages/idCards/ApprovePasses.test.js"
+  ],
+  "handPorted": [
+    "src/pages/idCards/TempPassesTab.test.js"
+  ]
+}
