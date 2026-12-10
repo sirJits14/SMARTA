@@ -24,6 +24,9 @@ export function canManagePasses(profile) {
   const grades = passGrades(profile);
   return grades === null || grades.length > 0;
 }
+// Who approves passes that advisers print themselves (spec 2026-12-10). The grades are passGrades().
+// Logistic operators print at the office but do not approve.
+export const canApprovePasses = (profile) => ['admin', 'glc'].includes(roleOf(profile)) && canManagePasses(profile);
 
 // Same test as the official card queue: printed, and for the present LRN.
 export const isOfficialCardPrinted = (student) => !!student?.idCard?.printedAt && student.idCard.lrn === student.lrn;

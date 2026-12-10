@@ -30,7 +30,7 @@ import { saveStudentPhoto, getStudentPhoto, deletePhotoFile } from './src/handle
 import { issueTempPasses, revokeTempPass, reconcileTempPass } from './src/handlers/tempPasses.js';
 import {
   requestTempPasses, withdrawTempPassRequest, getTempPassRequests, listTempPassRequests, fulfilTempPassRequests, markTempPassRequestsPrinted,
-  declineTempPassRequest,
+  declineTempPassRequest, approveTempPassRequests, getApprovedTempPasses,
 } from './src/handlers/tempPassRequests.js';
 import { requestQrReprints, withdrawQrReprint, getQrReprintRequests, listQrReprintRequests, approveQrReprint, declineQrReprint, closePrintedQrReprints } from './src/handlers/qrReprints.js';
 import { notePrintedFromQueue } from './src/handlers/qrPrintNotices.js';
@@ -163,6 +163,9 @@ export const listTempPassRequestsFn = staffCall(listTempPassRequests, { timeoutS
 export const fulfilTempPassRequestsFn = staffCall(fulfilTempPassRequests, { timeoutSeconds: 120 });
 export const markTempPassRequestsPrintedFn = staffCall(markTempPassRequestsPrinted);
 export const declineTempPassRequestFn = staffCall(declineTempPassRequest);
+// Passes the adviser prints (spec 2026-12-10): administrators and grade level coordinators approve.
+export const approveTempPassRequestsFn = staffCall(approveTempPassRequests, { timeoutSeconds: 120 });
+export const getApprovedTempPassesFn = schoolCall(getApprovedTempPasses);
 // Adviser requests to reprint official QR cards (spec 2026-12-04): advisers file from the Parent App;
 // administrators approve them into the Saved batch or decline them in SIMS.
 export const requestQrReprintsFn = schoolCall(requestQrReprints);

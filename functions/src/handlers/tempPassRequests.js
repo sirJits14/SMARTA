@@ -8,11 +8,13 @@ import { loadSchoolActor, inboxRef } from './schoolAccess.js';
 import { currentYear } from './advisorySlips.js';
 import { issueInTransaction } from './tempPasses.js';
 import { isSectionAdviser } from '../../shared/learnerRequests.js';
-import { canManagePasses, passGrades } from '../../shared/tempPass.js';
+import { canApprovePasses, canManagePasses, passGrades } from '../../shared/tempPass.js';
 import {
-  DECLINE_REASON_MAX, MAX_PENDING_PASS_REQUESTS, PASS_NOTE_MAX, PASS_REQUESTS_CLOSED, PASS_REQUEST_REASONS, canPrintGrade, cleanPassText,
-  declinedNotice, isActivePassFor, passRequestBlocker, passRequestsOpen, readyNotice, reasonError,
+  DECLINE_REASON_MAX, MAX_PENDING_PASS_REQUESTS, PASS_NOTE_MAX, PASS_PRINT_METHODS, PASS_REQUESTS_CLOSED, PASS_REQUEST_REASONS, approvedNotice,
+  canPrintGrade, cleanPassText, declinedNotice, isActivePassFor, isSelfPrint, passRequestBlocker, passRequestsOpen, readyNotice, reasonError,
 } from '../../shared/tempPassRequests.js';
+import { passSectionLine } from '../../shared/tempPassCard.js';
+import { fullName as cardName } from '../../shared/sf2/names.js';
 import { fullName } from '../lib/format.js';
 
 const fail = (code, message) => { throw new CallableError(code, message); };
@@ -27,7 +29,9 @@ const audit = (db, tx, ...row) => tx.set(db.collection('audit_log').doc(), audit
 
 const FULL = `You already have ${MAX_PENDING_PASS_REQUESTS} requests waiting. Wait for some to be printed.`;
 const DENIED = 'Temporary passes are for administrators, grade level coordinators and logistic operators.';
-const LIST_STATUSES = ['pending', 'printed', 'declined'];
+const APPROVE_DENIED = 'Only an administrator or the grade level coordinator can decide a pass the adviser will print.';
+const NO_PRINCIPAL = "The principal's name and title are not set. Ask an administrator to add them in SIMS Settings.";
+const LIST_STATUSES = ['pending', 'approved', 'printed', 'declined'];
 const ADVISER_LIST = 50;
 const PRINTER_LIST = 200;
 const MAX_BATCH = 200;
@@ -60,6 +64,23 @@ async function preparedIn(db, tx, request, schoolYear) {
   if (!request.passCode || !identifier(request.studentId)) return false;
   const [pass, student] = await Promise.all([tx.get(db.doc(`temp_passes/${request.studentId}`)), tx.get(db.doc(`students/${request.studentId}`))]);
   return isPrepared(request, pass.data(), student.data(), schoolYear);
+}
+
+// Why an adviser cannot print a request's pass now, or null while they can. Nothing is stored when a pass
+// ends: an official card, a revoked or replaced code, or a move to another class shows here at once.
+function printBlocker({ request, student, enrollment, pass, sectionId, schoolYear }) {
+  if (!isSelfPrint(request) || request.status !== 'approved') return 'not-approved';
+  return passRequestBlocker({ student, enrollment, sectionId, schoolYear, pendingRequest: false })
+    || (isPrepared(request, pass, student, schoolYear) ? null : 'replaced');
+}
+
+// Both are printed on every card.
+async function requirePrincipal(db) {
+  const settings = (await db.doc('settings/app').get()).data();
+  const principalName = String(settings?.principalName ?? '').trim();
+  const principalTitle = String(settings?.principalTitle ?? '').trim();
+  if (!principalName || !principalTitle) fail('failed-precondition', NO_PRINCIPAL);
+  return { principalName, principalTitle };
 }
 
 function requireAdviser(actor, sectionId) {
@@ -102,6 +123,9 @@ export async function requestTempPasses(deps, input) {
   const items = requestItems(input);
   if (input.note !== undefined && input.note !== null && typeof input.note !== 'string') fail('invalid-argument', 'Check the note and try again.');
   const note = cleanPassText(input.note, PASS_NOTE_MAX);
+  // An older Parent App sends no choice: the office prints, as before.
+  const method = input.method === undefined ? 'office' : input.method;
+  if (!PASS_PRINT_METHODS.includes(method)) fail('invalid-argument', 'Choose who prints these passes.');
   // Before the rate limit, so refused attempts do not use up the adviser's hourly budget.
   await requireRequestsOpen(db);
   await enforceRateLimit(db, uid, 'tempPassRequest', LIMITS.tempPassRequest, clock(deps).getTime());
@@ -136,7 +160,7 @@ export async function requestTempPasses(deps, input) {
       tx.set(adviserLock, { at });
       tx.set(learnerLock, { at });
       const ref = requestsOf(db).doc();
-      tx.set(ref, { studentId, sectionId: section.id, sectionName: section.name || '', gradeLevel: section.gradeLevel, schoolYear, reason, note,
+      tx.set(ref, { studentId, sectionId: section.id, sectionName: section.name || '', gradeLevel: section.gradeLevel, schoolYear, reason, note, method,
         status: 'pending', displayName: fullName(student.data()), requestedByUid: uid, requestedByName: actor.displayName,
         requestedByEmail: actor.email, createdAt: at });
       // The note stays on the request; the audit row carries no free text.
@@ -204,11 +228,21 @@ export async function getTempPassRequests(deps, input) {
       blocker: passRequestBlocker({ student, enrollment, sectionId: input.sectionId, schoolYear, pendingRequest }),
     }));
   const newest = mine.docs.sort((a, b) => (millis(b.data().createdAt) ?? 0) - (millis(a.data().createdAt) ?? 0));
-  // Every waiting request is returned, however old, so it can still be withdrawn; the newest of the others
-  // fill the list up to ADVISER_LIST rows. The order stays newest first.
-  const isWaiting = (d) => d.data().status === 'pending';
-  const history = new Set(newest.filter((d) => !isWaiting(d)).slice(0, Math.max(0, ADVISER_LIST - newest.filter(isWaiting).length)));
-  const latest = newest.filter((d) => isWaiting(d) || history.has(d));
+  // The newest printable request of each learner. Anyone not enrolled here has no record below, so is not printable.
+  const recordOf = new Map(ids.map((id, i) => [id, { student: students[i], enrollment: rows[i], pass: passes[i] }]));
+  const printable = new Set();
+  const offered = new Set();
+  for (const d of newest) {
+    const request = d.data();
+    if (offered.has(request.studentId) || printBlocker({ request, ...recordOf.get(request.studentId), sectionId: input.sectionId, schoolYear })) continue;
+    offered.add(request.studentId);
+    printable.add(d.id);
+  }
+  // Every waiting or printable request is returned, however old, so it can still be withdrawn or printed; the
+  // newest of the others fill the list up to ADVISER_LIST rows. The order stays newest first.
+  const isKept = (d) => d.data().status === 'pending' || printable.has(d.id);
+  const history = new Set(newest.filter((d) => !isKept(d)).slice(0, Math.max(0, ADVISER_LIST - newest.filter(isKept).length)));
+  const latest = newest.filter((d) => isKept(d) || history.has(d));
   // Only a waiting request with a code can be prepared; its learner's pass and record decide (see isPrepared).
   const preparedIds = [...new Set(latest.map((d) => d.data()).filter((r) => r.status === 'pending' && r.passCode && identifier(r.studentId))
     .map((r) => r.studentId))];
@@ -222,7 +256,8 @@ export async function getTempPassRequests(deps, input) {
     const [pass, student] = passOf.get(r.studentId) || [];
     return { id: d.id, studentId: r.studentId || '', displayName: r.displayName || '', reason: r.reason || '', note: r.note || '', status: r.status,
       declineReason: r.status === 'declined' ? r.declineReason || '' : '', createdAt: millis(r.createdAt), decidedAt: millis(r.decidedAt),
-      prepared: r.status === 'pending' && isPrepared(r, pass, student, schoolYear) };
+      prepared: r.status === 'pending' && isPrepared(r, pass, student, schoolYear),
+      method: isSelfPrint(r) ? 'self' : 'office', printable: printable.has(d.id) };
   });
   return { learners, requests, requestsOpen: passRequestsOpen(settings.data()) };
 }
@@ -243,7 +278,7 @@ export async function listTempPassRequests(deps, input) {
   const { db, profile } = deps;
   requirePrinter(profile);
   const status = input?.status ?? 'pending';
-  if (!LIST_STATUSES.includes(status)) fail('invalid-argument', 'Choose waiting, printed or declined requests.');
+  if (!LIST_STATUSES.includes(status)) fail('invalid-argument', 'Choose waiting, approved, printed or declined requests.');
   const { schoolYear } = await currentYear(db);
   const grades = passGrades(profile);
   // Composite indexes: (status, schoolYear, createdAt) and (status, schoolYear, gradeLevel, createdAt), both directions.
@@ -271,7 +306,7 @@ export async function listTempPassRequests(deps, input) {
     return {
       id: d.id, studentId: r.studentId || '', displayName: r.displayName || '', lrn: student?.lrn || '', sectionId: r.sectionId || '',
       sectionName: r.sectionName || '', gradeLevel: r.gradeLevel, reason: r.reason || '', note: r.note || '', requestedByName: r.requestedByName || '',
-      createdAt: millis(r.createdAt), status: r.status, hasPhoto: !!student?.photo?.path,
+      createdAt: millis(r.createdAt), status: r.status, hasPhoto: !!student?.photo?.path, method: isSelfPrint(r) ? 'self' : 'office',
       // A waiting request that can no longer be met: SIMS suggests declining it (no trigger closes requests).
       blocker: waiting
         ? passRequestBlocker({ student, enrollment: enrollmentOf.get(r.studentId), sectionId: r.sectionId, schoolYear, pendingRequest: false })
@@ -302,6 +337,7 @@ export async function fulfilTempPassRequests(deps, input) {
       if (!canPrintGrade(profile, request.gradeLevel)) return { studentId: '', skip: 'out-of-scope' };
       if (request.schoolYear !== schoolYear || !identifier(studentId)) return { studentId, skip: 'not-found' };
       if (request.status !== 'pending') return { studentId, skip: 'not-pending' };
+      if (isSelfPrint(request)) return { studentId, skip: 'adviser-prints' };
       // A Lost request replaces the code once. Preparing it again (a paper jam) keeps the replacement it
       // already produced, so the sheet just printed still works.
       const currentPass = (await tx.get(db.doc(`temp_passes/${studentId}`))).data();
@@ -332,7 +368,7 @@ export async function markTempPassRequestsPrinted(deps, input) {
       const ref = requestsOf(db).doc(requestId);
       const request = (await tx.get(ref)).data();
       if (!request || request.schoolYear !== schoolYear || !identifier(request.studentId)) return false;
-      if (!canPrintGrade(profile, request.gradeLevel) || request.status !== 'pending' || !request.passCode) return false;
+      if (!canPrintGrade(profile, request.gradeLevel) || request.status !== 'pending' || isSelfPrint(request) || !request.passCode) return false;
       const [pass, student, settings] = await Promise.all([
         tx.get(db.doc(`temp_passes/${request.studentId}`)), tx.get(db.doc(`students/${request.studentId}`)), tx.get(db.doc('settings/app')),
       ]);
@@ -362,6 +398,7 @@ export async function declineTempPassRequest(deps, input) {
     // Another grade's request is reported exactly like a missing one.
     if (!request || !canPrintGrade(profile, request.gradeLevel)) fail('not-found', 'Request not found.');
     if (request.status !== 'pending') fail('failed-precondition', 'This request was already handled.');
+    if (isSelfPrint(request) && !canApprovePasses(profile)) fail('permission-denied', APPROVE_DENIED);
     // A prepared request is marked printed, not declined, unless it can no longer be met (for example the
     // learner moved to another class): then declining is the only way to close it.
     if (await preparedIn(db, tx, request, schoolYear)) {
@@ -378,4 +415,85 @@ export async function declineTempPassRequest(deps, input) {
     audit(db, tx, email, 'tempPassRequest.declined', ref.id, { studentId: request.studentId, sectionId: request.sectionId, gradeLevel: request.gradeLevel });
     return { ok: true };
   });
+}
+
+// ---- Passes the adviser prints (spec 2026-12-10). ----
+
+// Approving issues the pass: a Lost request replaces the code, so the old card stops working now.
+export async function approveTempPassRequests(deps, input) {
+  const { db, uid, email, profile } = deps;
+  if (!canApprovePasses(profile)) fail('permission-denied', APPROVE_DENIED);
+  const ids = requestIds(input);
+  await enforceRateLimit(db, uid, 'tempPass', LIMITS.tempPass, clock(deps).getTime());
+  const { schoolYear, ended } = await currentYear(db);
+  if (ended) fail('failed-precondition', `The ${schoolYear} school year has ended.`);
+  await requirePrincipal(db);
+  const grades = passGrades(profile);
+  const approved = []; const skipped = [];
+  for (const requestId of ids) {
+    const result = await db.runTransaction(async (tx) => {
+      const ref = requestsOf(db).doc(requestId);
+      const request = (await tx.get(ref)).data();
+      const studentId = request?.studentId || '';
+      if (!request) return { studentId: '', skip: 'not-found' };
+      // Scope first: another grade's request reveals neither its learner nor its school year.
+      if (!canPrintGrade(profile, request.gradeLevel)) return { studentId: '', skip: 'out-of-scope' };
+      if (request.schoolYear !== schoolYear || !identifier(studentId)) return { studentId, skip: 'not-found' };
+      if (request.status !== 'pending') return { studentId, skip: 'not-pending' };
+      if (!isSelfPrint(request)) return { studentId, skip: 'office-prints' };
+      const [student, enrollment] = await Promise.all([
+        tx.get(db.doc(`students/${studentId}`)), tx.get(db.doc(`enrollments/${studentId}_${schoolYear}`)),
+      ]);
+      // The adviser could not print for a learner who left the class, so no pass is issued for one.
+      const blocker = passRequestBlocker({ student: student.data(), enrollment: enrollment.data(), sectionId: request.sectionId, schoolYear, pendingRequest: false });
+      if (blocker) return { studentId, skip: blocker };
+      // Reads end inside issueInTransaction; only writes follow.
+      const outcome = await issueInTransaction(db, tx, { studentId, schoolYear, grades, email, newCode: request.reason === 'lost' });
+      if (!outcome.code) return { studentId, skip: outcome.skip };
+      tx.update(ref, { status: 'approved', passCode: outcome.code, decidedBy: email, decidedAt: FieldValue.serverTimestamp() });
+      notify(db, tx, request, requestId, 'approved', approvedNotice({ name: request.displayName || '' }));
+      audit(db, tx, email, 'tempPassRequest.approved', requestId, { studentId, sectionId: request.sectionId, gradeLevel: request.gradeLevel });
+      return { studentId };
+    });
+    // The code stays on the server: only the adviser who asked can open it.
+    if (result.skip) skipped.push({ requestId, studentId: result.studentId, reason: result.skip });
+    else approved.push({ requestId, studentId: result.studentId });
+  }
+  return { approved, skipped };
+}
+
+// What the cards need, for the adviser who filed the requests. Every condition is checked again on each call.
+export async function getApprovedTempPasses(deps, input) {
+  const { db, uid } = deps;
+  if (!identifier(input?.sectionId)) fail('invalid-argument', 'Choose a class.');
+  const ids = Array.isArray(input.requestIds) ? [...new Set(input.requestIds)] : [];
+  if (!ids.length || ids.length > MAX_PENDING_PASS_REQUESTS || !ids.every(identifier)) fail('invalid-argument', 'Choose 1–40 passes.');
+  const actor = await loadSchoolActor(deps);
+  requireAdviser(actor, input.sectionId);
+  const { schoolYear } = actor;
+  await enforceRateLimit(db, uid, 'tempPassOpen', LIMITS.tempPassOpen, clock(deps).getTime());
+  const [section, principal, found] = await Promise.all([
+    currentSection(db, input.sectionId, schoolYear), requirePrincipal(db), readAll(db, ids.map((id) => requestsOf(db).doc(id))),
+  ]);
+  // Anyone else's request is reported exactly like a missing one.
+  const own = found.map((r) => (r?.requestedByUid === uid && r.sectionId === section.id && r.schoolYear === schoolYear && identifier(r.studentId) ? r : null));
+  const records = (path) => Promise.all(own.map(async (r) => (r ? (await db.doc(path(r.studentId)).get()).data() : undefined)));
+  const [students, enrollments, issued] = await Promise.all([
+    records((id) => `students/${id}`), records((id) => `enrollments/${id}_${schoolYear}`), records((id) => `temp_passes/${id}`),
+  ]);
+  const passes = []; const skipped = [];
+  const batch = db.batch();
+  ids.forEach((requestId, i) => {
+    const request = own[i];
+    if (!request) { skipped.push({ requestId, studentId: '', reason: 'not-found' }); return; }
+    const { studentId } = request;
+    const student = students[i];
+    const reason = printBlocker({ request, student, enrollment: enrollments[i], pass: issued[i], sectionId: section.id, schoolYear });
+    if (reason) { skipped.push({ requestId, studentId, reason }); return; }
+    passes.push({ requestId, studentId, name: cardName(student), sectionLine: passSectionLine(section), lrn: student.lrn, code: issued[i].code, hasPhoto: !!student.photo?.path });
+    batch.set(db.collection('audit_log').doc(), auditRow(actor.email, 'tempPassRequest.opened', requestId, { studentId, sectionId: section.id, gradeLevel: section.gradeLevel }));
+  });
+  // The record is written before any code leaves the server.
+  if (passes.length) await batch.commit();
+  return { passes, skipped, ...principal };
 }

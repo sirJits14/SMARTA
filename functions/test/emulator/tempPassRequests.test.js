@@ -3,12 +3,12 @@ import { Timestamp } from 'firebase-admin/firestore';
 import { db, auth, clearAll, clearAllAuthUsers, seedSchool } from './helpers.js';
 import {
   requestTempPasses, withdrawTempPassRequest, getTempPassRequests, listTempPassRequests, fulfilTempPassRequests,
-  markTempPassRequestsPrinted, declineTempPassRequest,
+  markTempPassRequestsPrinted, declineTempPassRequest, approveTempPassRequests, getApprovedTempPasses,
 } from '../../src/handlers/tempPassRequests.js';
 import { issueTempPasses, revokeTempPass } from '../../src/handlers/tempPasses.js';
 import {
   requestTempPassesFn, withdrawTempPassRequestFn, getTempPassRequestsFn, listTempPassRequestsFn, fulfilTempPassRequestsFn,
-  markTempPassRequestsPrintedFn, declineTempPassRequestFn,
+  markTempPassRequestsPrintedFn, declineTempPassRequestFn, approveTempPassRequestsFn, getApprovedTempPassesFn,
 } from '../../index.js';
 import { LIMITS } from '../../src/callable.js';
 import { inboxRef } from '../../src/handlers/schoolAccess.js';
@@ -90,7 +90,7 @@ describe('requestTempPasses (1)', () => {
     const saved = await request(result.created[0].requestId);
     expect(saved).toEqual({
       studentId: 'S1', sectionId: 'SEC1', sectionName: 'Rizal', gradeLevel: 7, schoolYear: year, reason: 'new', note: 'Needs it for the exam',
-      status: 'pending', displayName: 'Ana B. Cruz', requestedByUid: 'adv', requestedByName: 'Ava Adviser', requestedByEmail: 'adv@deped.gov.ph',
+      method: 'office', status: 'pending', displayName: 'Ana B. Cruz', requestedByUid: 'adv', requestedByName: 'Ava Adviser', requestedByEmail: 'adv@deped.gov.ph',
       createdAt: expect.any(Timestamp),
     });
     const rows = await audits();
@@ -200,7 +200,7 @@ describe('getTempPassRequests (3)', () => {
     expect(result.learners).toHaveLength(3);
     expect(result.requests.map((r) => r.id)).toEqual([second, first]);
     expect(result.requests[1]).toEqual({ id: first, studentId: 'S1', displayName: 'Ana B. Cruz', reason: 'new', note: '', status: 'declined',
-      declineReason: 'Wrong learner', createdAt: expect.any(Number), decidedAt: expect.any(Number), prepared: false });
+      declineReason: 'Wrong learner', createdAt: expect.any(Number), decidedAt: expect.any(Number), prepared: false, method: 'office', printable: false });
     expect(result.requests[0]).toMatchObject({ status: 'pending', decidedAt: null, declineReason: '' });
   });
   it('is for the class adviser only', async () => {
@@ -361,7 +361,7 @@ describe('listTempPassRequests (5)', () => {
     const rows = (await list()).requests;
     expect(rows.map((r) => r.id)).toEqual([first, eight, third]);
     expect(rows[0]).toEqual({ id: first, studentId: 'S1', displayName: 'Ana B. Cruz', lrn: '100000000001', sectionId: 'SEC1', sectionName: 'Rizal',
-      gradeLevel: 7, reason: 'new', note: '', requestedByName: 'Ava Adviser', createdAt: expect.any(Number), status: 'pending', hasPhoto: true, blocker: null, prepared: false });
+      gradeLevel: 7, reason: 'new', note: '', requestedByName: 'Ava Adviser', createdAt: expect.any(Number), status: 'pending', hasPhoto: true, blocker: null, prepared: false, method: 'office' });
     expect(rows[2]).toMatchObject({ hasPhoto: false });
     expect((await list('admin')).requests.map((r) => r.id)).toEqual([first, eight, third]);
     expect((await list('glc7')).requests.map((r) => r.id)).toEqual([first, third]);
@@ -552,6 +552,227 @@ describe('requests switched off', () => {
   });
 });
 
+describe('passes the adviser prints (spec 2026-12-10)', () => {
+  const PRINCIPAL = { principalName: 'Paul O. Orong', principalTitle: 'Secondary Principal IV' };
+  const selfFiled = async (studentId = 'S1', reason = 'new', uid = 'adv') => (await ask([item(studentId, reason)], uid, { method: 'self' })).created[0].requestId;
+  const approve = (requestIds, who = 'admin') => approveTempPassRequests(printer(who), { requestIds });
+  const open = (requestIds, uid = 'adv', sectionId = 'SEC1') => getApprovedTempPasses(school(uid), { sectionId, requestIds });
+  const mine = async (id, uid = 'adv', sectionId = 'SEC1') => (await getTempPassRequests(school(uid), { sectionId })).requests.find((r) => r.id === id);
+  const passOf = (studentId) => read(`temp_passes/${studentId}`);
+  beforeEach(() => db().doc('settings/app').update(PRINCIPAL));
+
+  describe('asking', () => {
+    it('saves who prints, and treats a missing choice as the office', async () => {
+      expect((await request(await selfFiled('S1'))).method).toBe('self');
+      expect((await request(await filed('S3'))).method).toBe('office');
+    });
+    it('refuses any other choice and files nothing', async () => {
+      for (const method of ['home', '', 1, null, {}]) await expect(ask([item('S1')], 'adv', { method })).rejects.toMatchObject({ code: 'invalid-argument' });
+      expect(await all()).toEqual([]);
+    });
+  });
+
+  describe('approving', () => {
+    it('issues the pass, notifies the adviser and audits without the code', async () => {
+      const id = await selfFiled('S1');
+      expect(await approve([id])).toEqual({ approved: [{ requestId: id, studentId: 'S1' }], skipped: [] });
+      const pass = await passOf('S1');
+      expect(isTempPassCode(pass.code)).toBe(true);
+      expect(await request(id)).toMatchObject({ status: 'approved', passCode: pass.code, decidedBy: staff.admin.email, decidedAt: expect.any(Timestamp) });
+      const notice = await inbox('adv', id);
+      expect(notice).toMatchObject({ type: 'temp_pass_request', requestId: id, status: 'approved', title: 'Temporary pass approved',
+        body: 'Temporary pass for Ana B. Cruz is approved. You can print it now.' });
+      const rows = await audits();
+      expect(rows).toContainEqual(expect.objectContaining({ action: 'tempPassRequest.approved', actorUid: staff.admin.email, targetId: id,
+        details: { studentId: 'S1', sectionId: 'SEC1', gradeLevel: 7 } }));
+      expect(JSON.stringify([rows, notice])).not.toContain(pass.code);
+    });
+    it('is for administrators and the coordinator of the grade', async () => {
+      const seven = await selfFiled('S1');
+      for (const who of ['logistic', 'jhs']) await expect(approve([seven], who)).rejects.toMatchObject({ code: 'permission-denied' });
+      expect(await approve([seven], 'glc8')).toEqual({ approved: [], skipped: [{ requestId: seven, studentId: '', reason: 'out-of-scope' }] });
+      expect(await request(seven)).toMatchObject({ status: 'pending' });
+      expect(await passOf('S1')).toBeUndefined();
+      expect((await approve([seven], 'glc7')).approved).toHaveLength(1);
+    });
+    it('replaces a lost code at once and keeps a damaged one', async () => {
+      await issueDirect(['S1', 'S3']);
+      const before = { S1: (await passOf('S1')).code, S3: (await passOf('S3')).code };
+      const lost = await selfFiled('S1', 'lost');
+      const damaged = await selfFiled('S3', 'damaged');
+      expect((await passOf('S1')).code).toBe(before.S1);
+      await approve([lost, damaged]);
+      expect((await passOf('S1')).code).not.toBe(before.S1);
+      expect((await passOf('S3')).code).toBe(before.S3);
+    });
+    it('skips office requests, handled requests and learners who can no longer be requested', async () => {
+      const office = await filed('S1');
+      const handled = await selfFiled('S3');
+      await approve([handled]);
+      const code = (await passOf('S3')).code;
+      const moved = await selfFiled('S2', 'new', 'adv2');
+      await db().doc(`enrollments/S2_${year}`).update({ sectionId: 'SEC1' });
+      const result = await approve([office, handled, moved, 'missing']);
+      expect(result.approved).toEqual([]);
+      expect(result.skipped).toEqual([
+        { requestId: office, studentId: 'S1', reason: 'office-prints' }, { requestId: handled, studentId: 'S3', reason: 'not-pending' },
+        { requestId: moved, studentId: 'S2', reason: 'not-in-class' }, { requestId: 'missing', studentId: '', reason: 'not-found' },
+      ]);
+      expect((await passOf('S3')).code).toBe(code);
+      expect(await passOf('S2')).toBeUndefined();
+    });
+    it.each([['principalName'], ['principalTitle']])('is refused as a whole while %s is blank', async (field) => {
+      const id = await selfFiled('S1');
+      await db().doc('settings/app').update({ [field]: ' ' });
+      await expect(approve([id])).rejects.toMatchObject({ code: 'failed-precondition' });
+      expect(await request(id)).toMatchObject({ status: 'pending' });
+    });
+    it('still works while new requests are switched off', async () => {
+      const id = await selfFiled('S1');
+      await db().doc('settings/app').update({ passRequestsEnabled: false });
+      expect((await approve([id])).approved).toHaveLength(1);
+      expect((await open([id])).passes).toHaveLength(1);
+    });
+  });
+
+  describe('the office and a self-print request', () => {
+    it('never prepares or marks it', async () => {
+      const id = await selfFiled('S1');
+      expect(await fulfil([id])).toEqual({ issued: [], skipped: [{ requestId: id, studentId: 'S1', reason: 'adviser-prints' }] });
+      expect(await markPrinted([id])).toEqual({ printed: 0 });
+      await approve([id]);
+      expect(await markPrinted([id])).toEqual({ printed: 0 });
+      expect(await request(id)).toMatchObject({ status: 'approved' });
+    });
+    it('is declined only by those who could approve it', async () => {
+      const id = await selfFiled('S1');
+      await expect(decline(id, 'No', 'logistic')).rejects.toMatchObject({ code: 'permission-denied' });
+      expect(await request(id)).toMatchObject({ status: 'pending' });
+      await expect(decline(id, 'Official ID is ready', 'glc7')).resolves.toEqual({ ok: true });
+      expect(await request(id)).toMatchObject({ status: 'declined', declineReason: 'Official ID is ready' });
+    });
+    it('can be withdrawn only while waiting', async () => {
+      const a = await selfFiled('S1');
+      await expect(withdrawTempPassRequest(school('adv'), { requestId: a })).resolves.toEqual({ ok: true });
+      const b = await selfFiled('S1');
+      await approve([b]);
+      await expect(withdrawTempPassRequest(school('adv'), { requestId: b })).rejects.toMatchObject({ code: 'failed-precondition' });
+    });
+    it('lists waiting and approved ones to every pass printer, without codes', async () => {
+      const a = await selfFiled('S1');
+      const b = await selfFiled('S3');
+      await approve([b]);
+      expect((await list('logistic')).requests).toEqual([expect.objectContaining({ id: a, method: 'self' })]);
+      const approved = await list('logistic', 'approved');
+      expect(approved.requests).toEqual([expect.objectContaining({ id: b, status: 'approved', method: 'self' })]);
+      expect(JSON.stringify(approved)).not.toContain((await passOf('S3')).code);
+    });
+  });
+
+  describe('opening approved passes', () => {
+    it('returns what the card prints, in the order asked, and audits each learner', async () => {
+      const a = await selfFiled('S1');
+      const b = await selfFiled('S3');
+      await approve([a, b]);
+      const result = await open([b, a]);
+      expect(result).toEqual({
+        ...PRINCIPAL, skipped: [],
+        passes: [
+          { requestId: b, studentId: 'S3', name: 'TEST, S3', sectionLine: 'GRADE 7 – RIZAL', lrn: 'lrn-S3', code: (await passOf('S3')).code, hasPhoto: false },
+          { requestId: a, studentId: 'S1', name: expect.stringMatching(/^CRUZ, ANA/), sectionLine: 'GRADE 7 – RIZAL', lrn: '100000000001', code: (await passOf('S1')).code, hasPhoto: true },
+        ],
+      });
+      const opened = (await audits()).filter((r) => r.action === 'tempPassRequest.opened');
+      expect(opened.map((r) => r.targetId).sort()).toEqual([a, b].sort());
+      expect(opened[0]).toMatchObject({ actorUid: advisers.adv.email });
+      expect(JSON.stringify(opened)).not.toContain('BNHS-TP-');
+    });
+    it('can be opened again as often as needed', async () => {
+      const id = await selfFiled('S1');
+      await approve([id]);
+      const first = await open([id]);
+      expect(await open([id])).toEqual(first);
+    });
+    it('gives nothing for waiting, office, foreign or missing requests', async () => {
+      const waiting = await selfFiled('S1');
+      const office = await filed('S3');
+      await fulfil([office]);
+      const other = await selfFiled('S2', 'new', 'adv2');
+      await approve([other]);
+      const result = await open([waiting, office, other, 'missing']);
+      expect(result.passes).toEqual([]);
+      expect(result.skipped).toEqual([
+        { requestId: waiting, studentId: 'S1', reason: 'not-approved' }, { requestId: office, studentId: 'S3', reason: 'not-approved' },
+        { requestId: other, studentId: '', reason: 'not-found' }, { requestId: 'missing', studentId: '', reason: 'not-found' },
+      ]);
+      expect((await audits()).filter((r) => r.action === 'tempPassRequest.opened')).toEqual([]);
+    });
+    it.each([
+      ['the official card is printed', () => db().doc('students/S1').update({ idCard: { printedAt: 1, lrn: '100000000001' } }), 'official-printed'],
+      ['the pass is revoked', () => revokeTempPass(printer('admin'), { studentId: 'S1' }), 'replaced'],
+      ['the pass is replaced', () => db().doc('temp_passes/S1').update({ code: 'BNHS-TP-ABCDEFGHJK' }), 'replaced'],
+      ['the LRN changes', () => db().doc('students/S1').update({ lrn: '999999999999' }), 'replaced'],
+      ['the learner moves to another class', () => db().doc(`enrollments/S1_${year}`).update({ sectionId: 'SEC2' }), 'not-in-class'],
+      ['the learner is no longer active', () => db().doc('students/S1').update({ status: 'dropped' }), 'inactive'],
+    ])('stops when %s', async (_, change, reason) => {
+      const id = await selfFiled('S1');
+      await approve([id]);
+      expect(await mine(id)).toMatchObject({ status: 'approved', method: 'self', printable: true });
+      await change();
+      expect(await open([id])).toMatchObject({ passes: [], skipped: [{ requestId: id, studentId: 'S1', reason }] });
+      expect(await mine(id)).toMatchObject({ status: 'approved', printable: false });
+    });
+    it('is for the adviser of the class, in an open year', async () => {
+      const id = await selfFiled('S1');
+      await approve([id]);
+      await expect(open([id], 'adv2')).rejects.toMatchObject({ code: 'permission-denied' });
+      await db().doc('school_accounts/adv').update({ assignments: [] });
+      await expect(open([id])).rejects.toMatchObject({ code: 'permission-denied' });
+    });
+    it('accepts 1–40 requests and needs the principal', async () => {
+      const id = await selfFiled('S1');
+      await approve([id]);
+      for (const ids of [[], undefined, ['a/b'], Array.from({ length: 41 }, (_, i) => `R${i}`)]) await expect(open(ids)).rejects.toMatchObject({ code: 'invalid-argument' });
+      await db().doc('settings/app').update({ principalName: '' });
+      await expect(open([id])).rejects.toMatchObject({ code: 'failed-precondition' });
+    });
+    it('has its own hourly limit', async () => {
+      const id = await selfFiled('S1');
+      await approve([id]);
+      await db().doc('rate_limits/adv').set({ tempPassOpen: { windowStartMs: NOW.getTime(), count: LIMITS.tempPassOpen.max } }, { merge: true });
+      await expect(open([id])).rejects.toMatchObject({ code: 'resource-exhausted' });
+    });
+  });
+
+  describe('the adviser’s list', () => {
+    it('always includes printable requests, offers one per learner and never a code', async () => {
+      const old = await selfFiled('S1');
+      await approve([old]);
+      await db().doc(`temp_pass_requests/${old}`).update({ createdAt: Timestamp.fromMillis(Date.UTC(2026, 5, 1)) });
+      const batch = db().batch();
+      for (let i = 0; i < 55; i++) batch.set(db().doc(`temp_pass_requests/H${i}`), { studentId: 'S3', sectionId: 'SEC1', status: 'withdrawn', requestedByUid: 'adv',
+        schoolYear: year, reason: 'new', createdAt: Timestamp.fromMillis(Date.UTC(2026, 9, 1) + i * 1000) });
+      await batch.commit();
+      const result = await getTempPassRequests(school('adv'), { sectionId: 'SEC1' });
+      expect(result.requests).toHaveLength(50);
+      expect(result.requests.find((r) => r.id === old)).toMatchObject({ printable: true });
+      expect(JSON.stringify(result)).not.toContain('BNHS-TP-');
+      const again = await selfFiled('S1', 'damaged');
+      await approve([again]);
+      expect(await mine(again)).toMatchObject({ printable: true });
+      // Only the newest is offered; the older one is now ordinary history and may fall off the list.
+      expect((await mine(old))?.printable).not.toBe(true);
+    });
+    it('lets an approved learner be requested again, and not as New', async () => {
+      const id = await selfFiled('S1');
+      await approve([id]);
+      const { learners } = await getTempPassRequests(school('adv'), { sectionId: 'SEC1' });
+      expect(learners.find((l) => l.studentId === 'S1')).toMatchObject({ hasActivePass: true, blocker: null });
+      expect((await ask([item('S1', 'new')], 'adv', { method: 'self' })).skipped).toEqual([{ studentId: 'S1', reason: 'reason' }]);
+    });
+  });
+});
+
 describe('callable wrappers', () => {
   const call = (uid, email, data, verified = true) => ({ app: { appId: 'local-test' }, auth: { uid, token: {
     email, email_verified: verified, auth_time: Math.floor(Date.now() / 1000) + 5, firebase: { sign_in_provider: 'password' },
@@ -567,6 +788,14 @@ describe('callable wrappers', () => {
     expect(created).toHaveLength(1);
     expect((await getTempPassRequestsFn.run(call('adv', advisers.adv.email, { sectionId: 'SEC1' }))).requests).toHaveLength(1);
     await expect(withdrawTempPassRequestFn.run(call('adv', advisers.adv.email, { requestId: created[0].requestId }))).resolves.toEqual({ ok: true });
+  });
+  it('let a coordinator approve and the adviser open the pass', async () => {
+    await db().doc('settings/app').update({ principalName: 'Paul O. Orong', principalTitle: 'Secondary Principal IV' });
+    const { created } = await requestTempPassesFn.run(call('adv', advisers.adv.email, { sectionId: 'SEC1', items: [item('S1')], method: 'self' }));
+    const requestIds = [created[0].requestId];
+    await expect(approveTempPassRequestsFn.run(staffCall('logistic', { requestIds }))).rejects.toMatchObject({ code: 'permission-denied' });
+    expect((await approveTempPassRequestsFn.run(staffCall('glc7', { requestIds }))).approved).toHaveLength(1);
+    expect((await getApprovedTempPassesFn.run(call('adv', advisers.adv.email, { sectionId: 'SEC1', requestIds }))).passes).toHaveLength(1);
   });
   it('let a logistic operator list, prepare, print and decline', async () => {
     const a = await filed('S1');
