@@ -1,6 +1,6 @@
-import { useLayoutEffect, useMemo, useRef } from 'react';
+import { useId, useLayoutEffect, useMemo, useRef } from 'react';
 import logoUrl from '../assets/bnhs_logo.png?url';
-import { CARD, chunkSheets, passCardShapes } from '../../shared/tempPassCard.js';
+import { CARD, FONT_STACKS, chunkSheets, passCardShapes } from '../../shared/tempPassCard.js';
 import { TEMP_PASS_PRINT_STYLES } from '../pages/tempPassPrintLayout.js';
 
 export const TEMP_PASS_LOGO_URL = logoUrl;
@@ -25,32 +25,46 @@ function BoundedText({ maxWidth, pinned = false, children, ...attrs }) {
   );
 }
 
-function Shape({ shape, images }) {
-  const { type, x, y, width, height, fill } = shape;
-  if (type === 'rect') return <rect {...{ x, y, width, height, fill }} stroke={shape.stroke} strokeWidth={shape.strokeWidth} strokeDasharray={shape.dash?.join(' ')} />;
-  if (type === 'path') return <path d={shape.d} fill={fill} />;
-  if (type === 'image') {
-    return <image href={images[shape.image]} {...{ x, y, width, height }} preserveAspectRatio={shape.image === 'photo' ? 'xMidYMid slice' : undefined} />;
+const RATIO = { photo: 'xMidYMid slice', signature: 'xMidYMax meet' };
+
+function Shape({ shape, images, gradientId }) {
+  const { type, x, y, width, height } = shape;
+  if (type === 'image') return <image href={images[shape.image]} {...{ x, y, width, height }} preserveAspectRatio={RATIO[shape.image]} />;
+  if (type === 'text') {
+    const at = shape.rotate ? { transform: `translate(${x} ${y}) rotate(${shape.rotate})` } : { x, y };
+    return (
+      <BoundedText {...at} textAnchor={shape.anchor} fontFamily={FONT_STACKS[shape.font ?? 'plain']} fontSize={shape.fontSize} fontWeight={shape.fontWeight}
+        fill={shape.fill} maxWidth={shape.maxWidth} pinned={shape.pinned}>{shape.text}</BoundedText>
+    );
   }
-  const at = shape.rotate ? { transform: `translate(${x} ${y}) rotate(${shape.rotate})` } : { x, y };
+  const gradient = shape.fill.stops ? shape.fill : null;
+  const fill = gradient ? `url(#${gradientId})` : shape.fill;
   return (
-    <BoundedText {...at} textAnchor={shape.anchor} fontSize={shape.fontSize} fontWeight={shape.fontWeight} fill={fill}
-      letterSpacing={shape.letterSpacing} maxWidth={shape.maxWidth} pinned={shape.pinned}>{shape.text}</BoundedText>
+    <>
+      {gradient && (
+        <linearGradient id={gradientId} gradientUnits="userSpaceOnUse" x1={gradient.from[0]} y1={gradient.from[1]} x2={gradient.to[0]} y2={gradient.to[1]}>
+          {gradient.stops.map(([offset, color]) => <stop key={offset} offset={offset} stopColor={color} />)}
+        </linearGradient>
+      )}
+      {type === 'path' ? <path d={shape.d} fill={fill} />
+        : <rect {...{ x, y, width, height, fill }} stroke={shape.stroke} strokeWidth={shape.strokeWidth} strokeDasharray={shape.dash?.join(' ')} />}
+    </>
   );
 }
 
-export function TempPassCard({ name, sectionLine, lrn, photoSrc, qrSrc, principalName, principalTitle }) {
-  const images = { logo: logoUrl, photo: photoSrc, qr: qrSrc };
+export function TempPassCard({ name, sectionLine, photoSrc, qrSrc, signatureSrc, principalName, principalTitle }) {
+  const id = useId().replace(/[^\w-]/g, '');
+  const images = { logo: logoUrl, photo: photoSrc, qr: qrSrc, signature: signatureSrc };
   return (
     <svg className="temp-pass-card" viewBox={`0 0 ${CARD.width} ${CARD.height}`} role="img" aria-label={`Temporary ID pass for ${name}`}
-      xmlns="http://www.w3.org/2000/svg" fontFamily="Arial, Helvetica, sans-serif">
-      {passCardShapes({ name, sectionLine, lrn, principalName, principalTitle, hasPhoto: !!photoSrc })
-        .map((shape, i) => <Shape key={i} shape={shape} images={images} />)}
+      xmlns="http://www.w3.org/2000/svg">
+      {passCardShapes({ name, sectionLine, principalName, principalTitle, hasPhoto: !!photoSrc, hasSignature: !!signatureSrc })
+        .map((shape, i) => <Shape key={i} shape={shape} images={images} gradientId={`pass${id}-${i}`} />)}
     </svg>
   );
 }
 
-// passes: [{ studentId, name, sectionLine, lrn, photoSrc, qrSrc, principalName, principalTitle }]
+// passes: [{ studentId, name, sectionLine, photoSrc, qrSrc, signatureSrc, principalName, principalTitle }]
 export function TempPassSheets({ passes }) {
   const sheets = useMemo(() => chunkSheets(passes), [passes]);
   return (
@@ -58,8 +72,8 @@ export function TempPassSheets({ passes }) {
       <style>{TEMP_PASS_PRINT_STYLES}</style>
       {sheets.map((sheet, index) => (
         <div className="temp-pass-sheet" key={index}>
-          {sheet.map(({ studentId, name, sectionLine, lrn, photoSrc, qrSrc, principalName, principalTitle }) => (
-            <TempPassCard key={studentId} {...{ name, sectionLine, lrn, photoSrc, qrSrc, principalName, principalTitle }} />
+          {sheet.map(({ studentId, name, sectionLine, photoSrc, qrSrc, signatureSrc, principalName, principalTitle }) => (
+            <TempPassCard key={studentId} {...{ name, sectionLine, photoSrc, qrSrc, signatureSrc, principalName, principalTitle }} />
           ))}
         </div>
       ))}

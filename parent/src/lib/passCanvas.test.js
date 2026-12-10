@@ -1,51 +1,54 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { CARD, CARD_MM, SLOTS_MM } from '../../../shared/tempPassCard.js';
-import { PAGE_PX, drawCard, drawPage, textPlan } from './passCanvas.js';
+import { PAGE_PX, drawCard, drawPage, textFit } from './passCanvas.js';
 
 globalThis.Path2D ??= class { constructor(d) { this.d = d; } }; // Node has none
 
-const pass = { name: 'CRUZ, ANA B.', sectionLine: 'GRADE 7 – RIZAL', lrn: '100000000001', principalName: 'Paul O. Orong', principalTitle: 'Secondary Principal IV', hasPhoto: true };
+const pass = { name: 'CRUZ, ANA B.', sectionLine: 'GRADE 7 – RIZAL', lrn: '100000000001', principalName: 'Paul O. Orong', principalTitle: 'Secondary Principal IV', hasPhoto: true, hasSignature: true };
 const picture = (name, width = 600, height = 600) => ({ name, width, height });
-const images = { logo: picture('logo'), photo: picture('photo', 800, 600), qr: picture('qr', 420, 420) };
+const images = { logo: picture('logo'), photo: picture('photo', 800, 600), qr: picture('qr', 420, 420), signature: picture('signature', 900, 300) };
 // Records every call; text is 10 units wide per character.
 function fakeContext() {
   const calls = [];
+  const answers = {
+    measureText: (text) => ({ width: text.length * 10 }),
+    createLinearGradient: (...args) => { calls.push(['createLinearGradient', ...args]); return { addColorStop: (...stop) => calls.push(['addColorStop', ...stop]) }; },
+  };
   const ctx = new Proxy({ calls }, {
-    get: (target, key) => (key in target ? target[key] : key === 'measureText' ? (text) => ({ width: text.length * 10 }) : (...args) => { calls.push([key, ...args]); }),
+    get: (target, key) => (key in target ? target[key] : answers[key] ?? ((...args) => { calls.push([key, ...args]); })),
     set: (target, key, value) => { calls.push(['set', key, value]); return true; },
   });
   return { ctx, calls, of: (name) => calls.filter(([key]) => key === name) };
 }
 
-describe('textPlan', () => {
-  const measure = (text) => text.length * 10;
+describe('textFit', () => {
   it('leaves a fitting text alone and starts centred text half its width back', () => {
-    expect(textPlan(measure, { text: 'ABCD', maxWidth: 100 })).toEqual({ glyphs: [{ text: 'ABCD', dx: 0 }], scale: 1, start: 0 });
-    expect(textPlan(measure, { text: 'ABCD', anchor: 'middle' }).start).toBe(-20);
+    expect(textFit(40, { maxWidth: 100 })).toEqual({ scale: 1, start: 0 });
+    expect(textFit(40, { anchor: 'middle' })).toEqual({ scale: 1, start: -20 });
   });
   it('squeezes only a text that runs wider than its box', () => {
-    expect(textPlan(measure, { text: 'ABCD', maxWidth: 20, anchor: 'middle' })).toMatchObject({ scale: 0.5, start: -10 });
+    expect(textFit(40, { maxWidth: 20, anchor: 'middle' })).toEqual({ scale: 0.5, start: -10 });
   });
-  it('gives a pinned text exactly its width', () => {
-    expect(textPlan(measure, { text: 'ABCD', maxWidth: 80, pinned: true }).scale).toBe(2);
-  });
-  it('spaces letters one by one', () => {
-    expect(textPlan(measure, { text: 'AB', letterSpacing: 5 }).glyphs).toEqual([{ text: 'A', dx: 0 }, { text: 'B', dx: 15 }]);
-  });
-  it('handles an empty text', () => {
-    expect(textPlan(measure, { text: '', maxWidth: 20, pinned: true })).toEqual({ glyphs: [{ text: '', dx: 0 }], scale: 1, start: 0 });
-  });
+  it('gives a pinned text exactly its width', () => { expect(textFit(40, { maxWidth: 80, pinned: true }).scale).toBe(2); });
+  it('handles an empty text', () => { expect(textFit(0, { maxWidth: 20, pinned: true, anchor: 'middle' })).toEqual({ scale: 1, start: 0 }); });
 });
 
 describe('drawCard', () => {
-  it('draws the logo, the photo cropped to a square, and the QR', () => {
+  it('draws the seal, the photo cropped to a square, the QR and the whole signature', () => {
     const { ctx, of } = fakeContext();
     drawCard(ctx, pass, images);
-    expect(of('drawImage').map(([, img]) => img.name)).toEqual(['logo', 'photo', 'qr']);
-    const [, photo, ...box] = of('drawImage')[1];
-    expect(photo).toBe(images.photo);
-    expect(box.map((n) => Math.round(n * 1000) / 1000)).toEqual([100, 0, 600, 600, 209, 190, 177, 177]);
+    const drawn = Object.fromEntries(of('drawImage').map(([, img, ...box]) => [img.name, box.map((n) => Math.round(n * 1000) / 1000)]));
+    expect(Object.keys(drawn)).toEqual(['logo', 'photo', 'qr', 'signature']);
+    expect(drawn.photo).toEqual([100, 0, 600, 600, 288, 496, 600, 600]);
+    // 900 × 300 in 440 × 240: full width, standing on the foot of the space.
+    expect(drawn.signature).toEqual([0, 0, 900, 300, 622, 1564.333, 440, 146.667]);
+  });
+  it('fills with gradients', () => {
+    const { ctx, of } = fakeContext();
+    drawCard(ctx, pass, images);
+    expect(of('createLinearGradient')).toHaveLength(2);
+    expect(of('addColorStop')).toHaveLength(5);
   });
   it('kerns text as SVG does', () => {
     const { ctx, calls, of } = fakeContext();
@@ -55,12 +58,12 @@ describe('drawCard', () => {
     expect(kerning.length).toBeGreaterThan(0);
     expect(kerning.every(([, , value]) => value === 'normal')).toBe(true);
   });
-  it('draws a dashed frame and no photo when there is none', () => {
+  it('draws a dashed frame without a photo and nothing without a signature', () => {
     const { ctx, of } = fakeContext();
-    drawCard(ctx, { ...pass, hasPhoto: false }, { ...images, photo: null });
+    drawCard(ctx, { ...pass, hasPhoto: false, hasSignature: false }, { ...images, photo: null, signature: null });
     expect(of('drawImage').map(([, img]) => img.name)).toEqual(['logo', 'qr']);
-    expect(of('setLineDash')).toContainEqual(['setLineDash', [8, 6]]);
-    expect(of('fillText').map(([, text]) => text)).toContain('Attach 1×1 photo');
+    expect(of('setLineDash')).toContainEqual(['setLineDash', [18, 14]]);
+    expect(of('fillText').map(([, text]) => text)).toContain('Attach photo');
   });
 });
 

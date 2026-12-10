@@ -1,92 +1,293 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
 exports[`card artwork > with a photo 1`] = `
-"<svg aria-label="Temporary ID pass for CRUZ, JUAN D." class="temp-pass-card" font-family="Arial, Helvetica, sans-serif" role="img" viewBox="0 0 591 937" xmlns="http://www.w3.org/2000/svg">
-<rect fill="#FFF8F1" height="937" width="591">
+"<svg aria-label="Temporary ID pass for CRUZ, JUAN D." class="temp-pass-card" role="img" viewBox="0 0 1176 2000" xmlns="http://www.w3.org/2000/svg">
+<rect fill="#FDFDFD" height="2000" width="1176">
 </rect>
-<path d="M0 0H473V40C473 120 440 165 380 190V300H0Z" fill="#00BF63">
+<path d="M0 1010L750 1760H330L0 1430Z" fill="#F6F6F6">
 </path>
-<image height="82" href="/src/assets/bnhs_logo.png" width="82" x="17" y="38">
+<path d="M700 1092L1176 1568V1180L900 904Z" fill="#F6F6F6">
+</path>
+<linearGradient gradientUnits="userSpaceOnUse" id="pass_R_0_-3" x1="0" x2="1176" y1="0" y2="0">
+<stop offset="0" stop-color="#035D63">
+</stop>
+<stop offset="0.5" stop-color="#026A70">
+</stop>
+<stop offset="1" stop-color="#016F78">
+</stop>
+</linearGradient>
+<path d="M0 0H1176V167C783 362 392 428 0 379Z" fill="url(#pass_R_0_-3)">
+</path>
+<linearGradient gradientUnits="userSpaceOnUse" id="pass_R_0_-4" x1="0" x2="1176" y1="0" y2="0">
+<stop offset="0" stop-color="#147579">
+</stop>
+<stop offset="1" stop-color="#158F95">
+</stop>
+</linearGradient>
+<path d="M0 0H1176V42C780 181 390 211 0 119Z" fill="url(#pass_R_0_-4)">
+</path>
+<path d="M428 404C700 379 937 318 1176 204V307C937 387 700 418 428 404Z" fill="#016F78">
+</path>
+<image height="210" href="/src/assets/bnhs_logo.png" width="210" x="48" y="83">
 </image>
-<text fill="#0A0A0A" font-size="28" font-weight="700" x="122" y="75">BUKIDNON NATIONAL</text>
-<text fill="#0A0A0A" font-size="28" font-weight="700" x="122" y="104">HIGH SCHOOL</text>
-<text fill="#0A0A0A" font-size="60" font-weight="700" lengthAdjust="spacingAndGlyphs" textLength="411" transform="translate(519 25) rotate(90)">BNHS ID PASS</text>
-<image height="177" href="data:image/jpeg;base64,AAAA" preserveAspectRatio="xMidYMid slice" width="177" x="209" y="190">
-</image>
-<text fill="#0A0A0A" font-size="46" font-weight="700" text-anchor="middle" x="297" y="474">CRUZ, JUAN D.</text>
-<text fill="#0A0A0A" font-size="25" letter-spacing="5" text-anchor="middle" x="297" y="514">GRADE 11 – RIZAL · STEM</text>
-<text fill="#0A0A0A" font-size="32" text-anchor="middle" x="297" y="558">LRN: 123456789012</text>
-<text fill="#0A0A0A" font-size="14" x="18" y="598">STUDENT&#x27;S TEMPORARY QR CODE:</text>
-<rect fill="#FFFFFF" height="250" width="250" x="19" y="610">
+<rect fill="#FFFFFF" height="190" width="6" x="272" y="95">
 </rect>
-<image height="250" href="data:image/png;base64,BBBB" width="250" x="19" y="610">
+<text fill="#FFFFFF" font-family="&quot;SMARTA Pass&quot;, Arial, Helvetica, sans-serif" font-size="70" font-weight="600" x="310" y="180">BUKIDNON NATIONAL</text>
+<text fill="#FFFFFF" font-family="&quot;SMARTA Pass&quot;, Arial, Helvetica, sans-serif" font-size="70" font-weight="600" x="310" y="247">HIGH SCHOOL</text>
+<rect fill="#9C9C9C" height="55" width="6" x="231.5" y="484">
+</rect>
+<text fill="#9C9C9C" font-family="Arial, Helvetica, sans-serif" font-size="49" lengthAdjust="spacingAndGlyphs" textLength="488" transform="translate(252 1040) rotate(-90)">TEMPORARY ID PASS</text>
+<rect fill="#9C9C9C" height="55" width="6" x="231.5" y="1053">
+</rect>
+<rect fill="#9C9C9C" height="55" width="6" x="938.5" y="484">
+</rect>
+<text fill="#9C9C9C" font-family="Arial, Helvetica, sans-serif" font-size="49" lengthAdjust="spacingAndGlyphs" textLength="488" transform="translate(924 552) rotate(90)">TEMPORARY ID PASS</text>
+<rect fill="#9C9C9C" height="55" width="6" x="938.5" y="1053">
+</rect>
+<image height="600" href="data:image/jpeg;base64,AAAA" preserveAspectRatio="xMidYMid slice" width="600" x="288" y="496">
 </image>
-<text fill="#0A0A0A" font-size="30" font-weight="700" text-anchor="middle" x="430" y="680">PAUL O. ORONG</text>
-<text fill="#0A0A0A" font-size="14" text-anchor="middle" x="430" y="704">SECONDARY PRINCIPAL IV</text>
-<text fill="#E53935" font-size="16" font-weight="700" x="284" y="790">Note: This temporary ID pass is issued</text>
-<text fill="#E53935" font-size="16" font-weight="700" x="284" y="810">only to students without an official ID</text>
-<text fill="#E53935" font-size="16" font-weight="700" x="284" y="830">card and expires once the official ID is</text>
-<text fill="#E53935" font-size="16" font-weight="700" x="284" y="850">issued.</text>
+<text fill="#016F78" font-family="&quot;SMARTA Pass&quot;, Arial, Helvetica, sans-serif" font-size="104" font-weight="700" text-anchor="middle" x="588" y="1243">CRUZ, JUAN D.</text>
+<text fill="#016F78" font-family="&quot;SMARTA Pass&quot;, Arial, Helvetica, sans-serif" font-size="44" font-weight="700" text-anchor="middle" x="588" y="1308">GRADE 11 – RIZAL · STEM</text>
+<path d="M0 1706C392 1706 783 1838 1176 1751V2000H0Z" fill="#E1E1E1">
+</path>
+<path d="M0 1708C392 1708 783 1840 1176 1753V2000H0Z" fill="#FFFFFF">
+</path>
+<path d="M0 1745C60 1737 110 1733 160 1732V1764C100 1766 50 1773 0 1783Z" fill="#16959C">
+</path>
+<path d="M1136 1794L1176 1787V1794Z" fill="#16959C">
+</path>
+<path d="M0 1816C392 1739 783 1830 1176 1828V2000H0Z" fill="#016F78">
+</path>
+<text fill="#0A0A0A" font-family="&quot;SMARTA Pass&quot;, Arial, Helvetica, sans-serif" font-size="30" font-weight="600" x="27" y="1501">STUDENT’S TEMPORARY QR CODE:</text>
+<rect fill="#FFFFFF" height="460" stroke-width="6" stroke="#000000" width="460" x="45" y="1515">
+</rect>
+<image height="454" href="data:image/png;base64,BBBB" width="454" x="48" y="1518">
+</image>
+<image height="240" href="data:image/png;base64,CCCC" preserveAspectRatio="xMidYMax meet" width="440" x="622" y="1471">
+</image>
+<text fill="#0A0A0A" font-family="&quot;SMARTA Pass&quot;, Arial, Helvetica, sans-serif" font-size="64" font-weight="700" text-anchor="middle" x="842" y="1696">MARIA SANTOS</text>
+<text fill="#0A0A0A" font-family="&quot;SMARTA Pass&quot;, Arial, Helvetica, sans-serif" font-size="35" font-weight="400" text-anchor="middle" x="842" y="1739">PRINCIPAL IV</text>
+<text fill="#FFFFFF" font-family="Arial, Helvetica, sans-serif" font-size="29" font-weight="700" x="532" y="1885">Note: This temporary ID pass is issued only</text>
+<text fill="#FFFFFF" font-family="Arial, Helvetica, sans-serif" font-size="29" font-weight="700" x="532" y="1918">to students without an official ID card and</text>
+<text fill="#FFFFFF" font-family="Arial, Helvetica, sans-serif" font-size="29" font-weight="700" x="532" y="1951">expires once the official ID is issued.</text>
 </svg>"
 `;
 
 exports[`card artwork > with long texts 1`] = `
-"<svg aria-label="Temporary ID pass for DELA CRUZ-VILLANUEVA, MARIA CRISTINA ANGELICA S. III" class="temp-pass-card" font-family="Arial, Helvetica, sans-serif" role="img" viewBox="0 0 591 937" xmlns="http://www.w3.org/2000/svg">
-<rect fill="#FFF8F1" height="937" width="591">
+"<svg aria-label="Temporary ID pass for DELA CRUZ-VILLANUEVA, MARIA CRISTINA ANGELICA S. III" class="temp-pass-card" role="img" viewBox="0 0 1176 2000" xmlns="http://www.w3.org/2000/svg">
+<rect fill="#FDFDFD" height="2000" width="1176">
 </rect>
-<path d="M0 0H473V40C473 120 440 165 380 190V300H0Z" fill="#00BF63">
+<path d="M0 1010L750 1760H330L0 1430Z" fill="#F6F6F6">
 </path>
-<image height="82" href="/src/assets/bnhs_logo.png" width="82" x="17" y="38">
+<path d="M700 1092L1176 1568V1180L900 904Z" fill="#F6F6F6">
+</path>
+<linearGradient gradientUnits="userSpaceOnUse" id="pass_R_0_-3" x1="0" x2="1176" y1="0" y2="0">
+<stop offset="0" stop-color="#035D63">
+</stop>
+<stop offset="0.5" stop-color="#026A70">
+</stop>
+<stop offset="1" stop-color="#016F78">
+</stop>
+</linearGradient>
+<path d="M0 0H1176V167C783 362 392 428 0 379Z" fill="url(#pass_R_0_-3)">
+</path>
+<linearGradient gradientUnits="userSpaceOnUse" id="pass_R_0_-4" x1="0" x2="1176" y1="0" y2="0">
+<stop offset="0" stop-color="#147579">
+</stop>
+<stop offset="1" stop-color="#158F95">
+</stop>
+</linearGradient>
+<path d="M0 0H1176V42C780 181 390 211 0 119Z" fill="url(#pass_R_0_-4)">
+</path>
+<path d="M428 404C700 379 937 318 1176 204V307C937 387 700 418 428 404Z" fill="#016F78">
+</path>
+<image height="210" href="/src/assets/bnhs_logo.png" width="210" x="48" y="83">
 </image>
-<text fill="#0A0A0A" font-size="28" font-weight="700" x="122" y="75">BUKIDNON NATIONAL</text>
-<text fill="#0A0A0A" font-size="28" font-weight="700" x="122" y="104">HIGH SCHOOL</text>
-<text fill="#0A0A0A" font-size="60" font-weight="700" lengthAdjust="spacingAndGlyphs" textLength="411" transform="translate(519 25) rotate(90)">BNHS ID PASS</text>
-<image height="177" href="data:image/jpeg;base64,AAAA" preserveAspectRatio="xMidYMid slice" width="177" x="209" y="190">
-</image>
-<text fill="#0A0A0A" font-size="27.599999999999998" font-weight="700" lengthAdjust="spacingAndGlyphs" text-anchor="middle" textLength="551" x="297" y="474">DELA CRUZ-VILLANUEVA, MARIA CRISTINA ANGELICA S. III</text>
-<text fill="#0A0A0A" font-size="16.100178890876563" lengthAdjust="spacingAndGlyphs" letter-spacing="3.2200357781753124" text-anchor="middle" textLength="540" x="297" y="514">GRADE 12 – SAINT LORENZO RUIZ · TVL-ICT</text>
-<text fill="#0A0A0A" font-size="32" text-anchor="middle" x="297" y="558">LRN: 123456789012</text>
-<text fill="#0A0A0A" font-size="14" x="18" y="598">STUDENT&#x27;S TEMPORARY QR CODE:</text>
-<rect fill="#FFFFFF" height="250" width="250" x="19" y="610">
+<rect fill="#FFFFFF" height="190" width="6" x="272" y="95">
 </rect>
-<image height="250" href="data:image/png;base64,BBBB" width="250" x="19" y="610">
+<text fill="#FFFFFF" font-family="&quot;SMARTA Pass&quot;, Arial, Helvetica, sans-serif" font-size="70" font-weight="600" x="310" y="180">BUKIDNON NATIONAL</text>
+<text fill="#FFFFFF" font-family="&quot;SMARTA Pass&quot;, Arial, Helvetica, sans-serif" font-size="70" font-weight="600" x="310" y="247">HIGH SCHOOL</text>
+<rect fill="#9C9C9C" height="55" width="6" x="231.5" y="484">
+</rect>
+<text fill="#9C9C9C" font-family="Arial, Helvetica, sans-serif" font-size="49" lengthAdjust="spacingAndGlyphs" textLength="488" transform="translate(252 1040) rotate(-90)">TEMPORARY ID PASS</text>
+<rect fill="#9C9C9C" height="55" width="6" x="231.5" y="1053">
+</rect>
+<rect fill="#9C9C9C" height="55" width="6" x="938.5" y="484">
+</rect>
+<text fill="#9C9C9C" font-family="Arial, Helvetica, sans-serif" font-size="49" lengthAdjust="spacingAndGlyphs" textLength="488" transform="translate(924 552) rotate(90)">TEMPORARY ID PASS</text>
+<rect fill="#9C9C9C" height="55" width="6" x="938.5" y="1053">
+</rect>
+<image height="600" href="data:image/jpeg;base64,AAAA" preserveAspectRatio="xMidYMid slice" width="600" x="288" y="496">
 </image>
-<text fill="#0A0A0A" font-size="18" font-weight="700" lengthAdjust="spacingAndGlyphs" text-anchor="middle" textLength="280" x="430" y="680">MARIA CRISTINA DELA CRUZ-VILLANUEVA</text>
-<text fill="#0A0A0A" font-size="14" text-anchor="middle" x="430" y="704">SECONDARY PRINCIPAL IV</text>
-<text fill="#E53935" font-size="16" font-weight="700" x="284" y="790">Note: This temporary ID pass is issued</text>
-<text fill="#E53935" font-size="16" font-weight="700" x="284" y="810">only to students without an official ID</text>
-<text fill="#E53935" font-size="16" font-weight="700" x="284" y="830">card and expires once the official ID is</text>
-<text fill="#E53935" font-size="16" font-weight="700" x="284" y="850">issued.</text>
+<text fill="#016F78" font-family="&quot;SMARTA Pass&quot;, Arial, Helvetica, sans-serif" font-size="46.800000000000004" font-weight="700" text-anchor="middle" x="588" y="1243">DELA CRUZ-VILLANUEVA, MARIA CRISTINA ANGELICA S. III</text>
+<text fill="#016F78" font-family="&quot;SMARTA Pass&quot;, Arial, Helvetica, sans-serif" font-size="37.74928774928775" font-weight="700" text-anchor="middle" x="588" y="1308">GRADE 12 – SAINT LORENZO RUIZ · TVL-ICT</text>
+<path d="M0 1706C392 1706 783 1838 1176 1751V2000H0Z" fill="#E1E1E1">
+</path>
+<path d="M0 1708C392 1708 783 1840 1176 1753V2000H0Z" fill="#FFFFFF">
+</path>
+<path d="M0 1745C60 1737 110 1733 160 1732V1764C100 1766 50 1773 0 1783Z" fill="#16959C">
+</path>
+<path d="M1136 1794L1176 1787V1794Z" fill="#16959C">
+</path>
+<path d="M0 1816C392 1739 783 1830 1176 1828V2000H0Z" fill="#016F78">
+</path>
+<text fill="#0A0A0A" font-family="&quot;SMARTA Pass&quot;, Arial, Helvetica, sans-serif" font-size="30" font-weight="600" x="27" y="1501">STUDENT’S TEMPORARY QR CODE:</text>
+<rect fill="#FFFFFF" height="460" stroke-width="6" stroke="#000000" width="460" x="45" y="1515">
+</rect>
+<image height="454" href="data:image/png;base64,BBBB" width="454" x="48" y="1518">
+</image>
+<image height="240" href="data:image/png;base64,CCCC" preserveAspectRatio="xMidYMax meet" width="440" x="622" y="1471">
+</image>
+<text fill="#0A0A0A" font-family="&quot;SMARTA Pass&quot;, Arial, Helvetica, sans-serif" font-size="28.8" font-weight="700" text-anchor="middle" x="842" y="1696">MARIA CRISTINA DELA CRUZ-VILLANUEVA</text>
+<text fill="#0A0A0A" font-family="&quot;SMARTA Pass&quot;, Arial, Helvetica, sans-serif" font-size="35" font-weight="400" text-anchor="middle" x="842" y="1739">PRINCIPAL IV</text>
+<text fill="#FFFFFF" font-family="Arial, Helvetica, sans-serif" font-size="29" font-weight="700" x="532" y="1885">Note: This temporary ID pass is issued only</text>
+<text fill="#FFFFFF" font-family="Arial, Helvetica, sans-serif" font-size="29" font-weight="700" x="532" y="1918">to students without an official ID card and</text>
+<text fill="#FFFFFF" font-family="Arial, Helvetica, sans-serif" font-size="29" font-weight="700" x="532" y="1951">expires once the official ID is issued.</text>
 </svg>"
 `;
 
 exports[`card artwork > without a photo 1`] = `
-"<svg aria-label="Temporary ID pass for CRUZ, JUAN D." class="temp-pass-card" font-family="Arial, Helvetica, sans-serif" role="img" viewBox="0 0 591 937" xmlns="http://www.w3.org/2000/svg">
-<rect fill="#FFF8F1" height="937" width="591">
+"<svg aria-label="Temporary ID pass for CRUZ, JUAN D." class="temp-pass-card" role="img" viewBox="0 0 1176 2000" xmlns="http://www.w3.org/2000/svg">
+<rect fill="#FDFDFD" height="2000" width="1176">
 </rect>
-<path d="M0 0H473V40C473 120 440 165 380 190V300H0Z" fill="#00BF63">
+<path d="M0 1010L750 1760H330L0 1430Z" fill="#F6F6F6">
 </path>
-<image height="82" href="/src/assets/bnhs_logo.png" width="82" x="17" y="38">
+<path d="M700 1092L1176 1568V1180L900 904Z" fill="#F6F6F6">
+</path>
+<linearGradient gradientUnits="userSpaceOnUse" id="pass_R_0_-3" x1="0" x2="1176" y1="0" y2="0">
+<stop offset="0" stop-color="#035D63">
+</stop>
+<stop offset="0.5" stop-color="#026A70">
+</stop>
+<stop offset="1" stop-color="#016F78">
+</stop>
+</linearGradient>
+<path d="M0 0H1176V167C783 362 392 428 0 379Z" fill="url(#pass_R_0_-3)">
+</path>
+<linearGradient gradientUnits="userSpaceOnUse" id="pass_R_0_-4" x1="0" x2="1176" y1="0" y2="0">
+<stop offset="0" stop-color="#147579">
+</stop>
+<stop offset="1" stop-color="#158F95">
+</stop>
+</linearGradient>
+<path d="M0 0H1176V42C780 181 390 211 0 119Z" fill="url(#pass_R_0_-4)">
+</path>
+<path d="M428 404C700 379 937 318 1176 204V307C937 387 700 418 428 404Z" fill="#016F78">
+</path>
+<image height="210" href="/src/assets/bnhs_logo.png" width="210" x="48" y="83">
 </image>
-<text fill="#0A0A0A" font-size="28" font-weight="700" x="122" y="75">BUKIDNON NATIONAL</text>
-<text fill="#0A0A0A" font-size="28" font-weight="700" x="122" y="104">HIGH SCHOOL</text>
-<text fill="#0A0A0A" font-size="60" font-weight="700" lengthAdjust="spacingAndGlyphs" textLength="411" transform="translate(519 25) rotate(90)">BNHS ID PASS</text>
-<rect fill="#FFFFFF" height="177" stroke-dasharray="8 6" stroke-width="2" stroke="#555555" width="177" x="209" y="190">
+<rect fill="#FFFFFF" height="190" width="6" x="272" y="95">
 </rect>
-<text fill="#555555" font-size="16" text-anchor="middle" x="297.5" y="284">Attach 1×1 photo</text>
-<text fill="#0A0A0A" font-size="46" font-weight="700" text-anchor="middle" x="297" y="474">CRUZ, JUAN D.</text>
-<text fill="#0A0A0A" font-size="25" letter-spacing="5" text-anchor="middle" x="297" y="514">GRADE 11 – RIZAL · STEM</text>
-<text fill="#0A0A0A" font-size="32" text-anchor="middle" x="297" y="558">LRN: 123456789012</text>
-<text fill="#0A0A0A" font-size="14" x="18" y="598">STUDENT&#x27;S TEMPORARY QR CODE:</text>
-<rect fill="#FFFFFF" height="250" width="250" x="19" y="610">
+<text fill="#FFFFFF" font-family="&quot;SMARTA Pass&quot;, Arial, Helvetica, sans-serif" font-size="70" font-weight="600" x="310" y="180">BUKIDNON NATIONAL</text>
+<text fill="#FFFFFF" font-family="&quot;SMARTA Pass&quot;, Arial, Helvetica, sans-serif" font-size="70" font-weight="600" x="310" y="247">HIGH SCHOOL</text>
+<rect fill="#9C9C9C" height="55" width="6" x="231.5" y="484">
 </rect>
-<image height="250" href="data:image/png;base64,BBBB" width="250" x="19" y="610">
+<text fill="#9C9C9C" font-family="Arial, Helvetica, sans-serif" font-size="49" lengthAdjust="spacingAndGlyphs" textLength="488" transform="translate(252 1040) rotate(-90)">TEMPORARY ID PASS</text>
+<rect fill="#9C9C9C" height="55" width="6" x="231.5" y="1053">
+</rect>
+<rect fill="#9C9C9C" height="55" width="6" x="938.5" y="484">
+</rect>
+<text fill="#9C9C9C" font-family="Arial, Helvetica, sans-serif" font-size="49" lengthAdjust="spacingAndGlyphs" textLength="488" transform="translate(924 552) rotate(90)">TEMPORARY ID PASS</text>
+<rect fill="#9C9C9C" height="55" width="6" x="938.5" y="1053">
+</rect>
+<rect fill="#FFFFFF" height="600" stroke-dasharray="18 14" stroke-width="4" stroke="#555555" width="600" x="288" y="496">
+</rect>
+<text fill="#555555" font-family="Arial, Helvetica, sans-serif" font-size="44" text-anchor="middle" x="588" y="790">Attach photo</text>
+<text fill="#555555" font-family="Arial, Helvetica, sans-serif" font-size="36" text-anchor="middle" x="588" y="842">1.5 × 1.5 in</text>
+<text fill="#016F78" font-family="&quot;SMARTA Pass&quot;, Arial, Helvetica, sans-serif" font-size="104" font-weight="700" text-anchor="middle" x="588" y="1243">CRUZ, JUAN D.</text>
+<text fill="#016F78" font-family="&quot;SMARTA Pass&quot;, Arial, Helvetica, sans-serif" font-size="44" font-weight="700" text-anchor="middle" x="588" y="1308">GRADE 11 – RIZAL · STEM</text>
+<path d="M0 1706C392 1706 783 1838 1176 1751V2000H0Z" fill="#E1E1E1">
+</path>
+<path d="M0 1708C392 1708 783 1840 1176 1753V2000H0Z" fill="#FFFFFF">
+</path>
+<path d="M0 1745C60 1737 110 1733 160 1732V1764C100 1766 50 1773 0 1783Z" fill="#16959C">
+</path>
+<path d="M1136 1794L1176 1787V1794Z" fill="#16959C">
+</path>
+<path d="M0 1816C392 1739 783 1830 1176 1828V2000H0Z" fill="#016F78">
+</path>
+<text fill="#0A0A0A" font-family="&quot;SMARTA Pass&quot;, Arial, Helvetica, sans-serif" font-size="30" font-weight="600" x="27" y="1501">STUDENT’S TEMPORARY QR CODE:</text>
+<rect fill="#FFFFFF" height="460" stroke-width="6" stroke="#000000" width="460" x="45" y="1515">
+</rect>
+<image height="454" href="data:image/png;base64,BBBB" width="454" x="48" y="1518">
 </image>
-<text fill="#0A0A0A" font-size="30" font-weight="700" text-anchor="middle" x="430" y="680">PAUL O. ORONG</text>
-<text fill="#0A0A0A" font-size="14" text-anchor="middle" x="430" y="704">SECONDARY PRINCIPAL IV</text>
-<text fill="#E53935" font-size="16" font-weight="700" x="284" y="790">Note: This temporary ID pass is issued</text>
-<text fill="#E53935" font-size="16" font-weight="700" x="284" y="810">only to students without an official ID</text>
-<text fill="#E53935" font-size="16" font-weight="700" x="284" y="830">card and expires once the official ID is</text>
-<text fill="#E53935" font-size="16" font-weight="700" x="284" y="850">issued.</text>
+<image height="240" href="data:image/png;base64,CCCC" preserveAspectRatio="xMidYMax meet" width="440" x="622" y="1471">
+</image>
+<text fill="#0A0A0A" font-family="&quot;SMARTA Pass&quot;, Arial, Helvetica, sans-serif" font-size="64" font-weight="700" text-anchor="middle" x="842" y="1696">MARIA SANTOS</text>
+<text fill="#0A0A0A" font-family="&quot;SMARTA Pass&quot;, Arial, Helvetica, sans-serif" font-size="35" font-weight="400" text-anchor="middle" x="842" y="1739">PRINCIPAL IV</text>
+<text fill="#FFFFFF" font-family="Arial, Helvetica, sans-serif" font-size="29" font-weight="700" x="532" y="1885">Note: This temporary ID pass is issued only</text>
+<text fill="#FFFFFF" font-family="Arial, Helvetica, sans-serif" font-size="29" font-weight="700" x="532" y="1918">to students without an official ID card and</text>
+<text fill="#FFFFFF" font-family="Arial, Helvetica, sans-serif" font-size="29" font-weight="700" x="532" y="1951">expires once the official ID is issued.</text>
+</svg>"
+`;
+
+exports[`card artwork > without a signature 1`] = `
+"<svg aria-label="Temporary ID pass for CRUZ, JUAN D." class="temp-pass-card" role="img" viewBox="0 0 1176 2000" xmlns="http://www.w3.org/2000/svg">
+<rect fill="#FDFDFD" height="2000" width="1176">
+</rect>
+<path d="M0 1010L750 1760H330L0 1430Z" fill="#F6F6F6">
+</path>
+<path d="M700 1092L1176 1568V1180L900 904Z" fill="#F6F6F6">
+</path>
+<linearGradient gradientUnits="userSpaceOnUse" id="pass_R_0_-3" x1="0" x2="1176" y1="0" y2="0">
+<stop offset="0" stop-color="#035D63">
+</stop>
+<stop offset="0.5" stop-color="#026A70">
+</stop>
+<stop offset="1" stop-color="#016F78">
+</stop>
+</linearGradient>
+<path d="M0 0H1176V167C783 362 392 428 0 379Z" fill="url(#pass_R_0_-3)">
+</path>
+<linearGradient gradientUnits="userSpaceOnUse" id="pass_R_0_-4" x1="0" x2="1176" y1="0" y2="0">
+<stop offset="0" stop-color="#147579">
+</stop>
+<stop offset="1" stop-color="#158F95">
+</stop>
+</linearGradient>
+<path d="M0 0H1176V42C780 181 390 211 0 119Z" fill="url(#pass_R_0_-4)">
+</path>
+<path d="M428 404C700 379 937 318 1176 204V307C937 387 700 418 428 404Z" fill="#016F78">
+</path>
+<image height="210" href="/src/assets/bnhs_logo.png" width="210" x="48" y="83">
+</image>
+<rect fill="#FFFFFF" height="190" width="6" x="272" y="95">
+</rect>
+<text fill="#FFFFFF" font-family="&quot;SMARTA Pass&quot;, Arial, Helvetica, sans-serif" font-size="70" font-weight="600" x="310" y="180">BUKIDNON NATIONAL</text>
+<text fill="#FFFFFF" font-family="&quot;SMARTA Pass&quot;, Arial, Helvetica, sans-serif" font-size="70" font-weight="600" x="310" y="247">HIGH SCHOOL</text>
+<rect fill="#9C9C9C" height="55" width="6" x="231.5" y="484">
+</rect>
+<text fill="#9C9C9C" font-family="Arial, Helvetica, sans-serif" font-size="49" lengthAdjust="spacingAndGlyphs" textLength="488" transform="translate(252 1040) rotate(-90)">TEMPORARY ID PASS</text>
+<rect fill="#9C9C9C" height="55" width="6" x="231.5" y="1053">
+</rect>
+<rect fill="#9C9C9C" height="55" width="6" x="938.5" y="484">
+</rect>
+<text fill="#9C9C9C" font-family="Arial, Helvetica, sans-serif" font-size="49" lengthAdjust="spacingAndGlyphs" textLength="488" transform="translate(924 552) rotate(90)">TEMPORARY ID PASS</text>
+<rect fill="#9C9C9C" height="55" width="6" x="938.5" y="1053">
+</rect>
+<image height="600" href="data:image/jpeg;base64,AAAA" preserveAspectRatio="xMidYMid slice" width="600" x="288" y="496">
+</image>
+<text fill="#016F78" font-family="&quot;SMARTA Pass&quot;, Arial, Helvetica, sans-serif" font-size="104" font-weight="700" text-anchor="middle" x="588" y="1243">CRUZ, JUAN D.</text>
+<text fill="#016F78" font-family="&quot;SMARTA Pass&quot;, Arial, Helvetica, sans-serif" font-size="44" font-weight="700" text-anchor="middle" x="588" y="1308">GRADE 11 – RIZAL · STEM</text>
+<path d="M0 1706C392 1706 783 1838 1176 1751V2000H0Z" fill="#E1E1E1">
+</path>
+<path d="M0 1708C392 1708 783 1840 1176 1753V2000H0Z" fill="#FFFFFF">
+</path>
+<path d="M0 1745C60 1737 110 1733 160 1732V1764C100 1766 50 1773 0 1783Z" fill="#16959C">
+</path>
+<path d="M1136 1794L1176 1787V1794Z" fill="#16959C">
+</path>
+<path d="M0 1816C392 1739 783 1830 1176 1828V2000H0Z" fill="#016F78">
+</path>
+<text fill="#0A0A0A" font-family="&quot;SMARTA Pass&quot;, Arial, Helvetica, sans-serif" font-size="30" font-weight="600" x="27" y="1501">STUDENT’S TEMPORARY QR CODE:</text>
+<rect fill="#FFFFFF" height="460" stroke-width="6" stroke="#000000" width="460" x="45" y="1515">
+</rect>
+<image height="454" href="data:image/png;base64,BBBB" width="454" x="48" y="1518">
+</image>
+<text fill="#0A0A0A" font-family="&quot;SMARTA Pass&quot;, Arial, Helvetica, sans-serif" font-size="64" font-weight="700" text-anchor="middle" x="842" y="1696">MARIA SANTOS</text>
+<text fill="#0A0A0A" font-family="&quot;SMARTA Pass&quot;, Arial, Helvetica, sans-serif" font-size="35" font-weight="400" text-anchor="middle" x="842" y="1739">PRINCIPAL IV</text>
+<text fill="#FFFFFF" font-family="Arial, Helvetica, sans-serif" font-size="29" font-weight="700" x="532" y="1885">Note: This temporary ID pass is issued only</text>
+<text fill="#FFFFFF" font-family="Arial, Helvetica, sans-serif" font-size="29" font-weight="700" x="532" y="1918">to students without an official ID card and</text>
+<text fill="#FFFFFF" font-family="Arial, Helvetica, sans-serif" font-size="29" font-weight="700" x="532" y="1951">expires once the official ID is issued.</text>
 </svg>"
 `;

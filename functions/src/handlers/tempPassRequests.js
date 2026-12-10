@@ -7,6 +7,7 @@ import { enforceRateLimit, LIMITS } from '../callable.js';
 import { loadSchoolActor, inboxRef } from './schoolAccess.js';
 import { currentYear } from './advisorySlips.js';
 import { issueInTransaction } from './tempPasses.js';
+import { SIGNATURE_DOC } from './principalSignature.js';
 import { isSectionAdviser } from '../../shared/learnerRequests.js';
 import { canApprovePasses, canManagePasses, passGrades } from '../../shared/tempPass.js';
 import {
@@ -14,6 +15,7 @@ import {
   canPrintGrade, cleanPassText, declinedNotice, isActivePassFor, isSelfPrint, passRequestBlocker, passRequestsOpen, readyNotice, reasonError,
 } from '../../shared/tempPassRequests.js';
 import { passSectionLine } from '../../shared/tempPassCard.js';
+import { usableSignature } from '../../shared/principalSignature.js';
 import { fullName as cardName } from '../../shared/sf2/names.js';
 import { fullName } from '../lib/format.js';
 
@@ -472,8 +474,8 @@ export async function getApprovedTempPasses(deps, input) {
   requireAdviser(actor, input.sectionId);
   const { schoolYear } = actor;
   await enforceRateLimit(db, uid, 'tempPassOpen', LIMITS.tempPassOpen, clock(deps).getTime());
-  const [section, principal, found] = await Promise.all([
-    currentSection(db, input.sectionId, schoolYear), requirePrincipal(db), readAll(db, ids.map((id) => requestsOf(db).doc(id))),
+  const [section, principal, signed, found] = await Promise.all([
+    currentSection(db, input.sectionId, schoolYear), requirePrincipal(db), db.doc(SIGNATURE_DOC).get(), readAll(db, ids.map((id) => requestsOf(db).doc(id))),
   ]);
   // Anyone else's request is reported exactly like a missing one.
   const own = found.map((r) => (r?.requestedByUid === uid && r.sectionId === section.id && r.schoolYear === schoolYear && identifier(r.studentId) ? r : null));
@@ -495,5 +497,6 @@ export async function getApprovedTempPasses(deps, input) {
   });
   // The record is written before any code leaves the server.
   if (passes.length) await batch.commit();
-  return { passes, skipped, ...principal };
+  // The signature leaves the server only with a pass to print it on.
+  return { passes, skipped, ...principal, signature: passes.length ? usableSignature(signed.data(), principal.principalName) : null };
 }

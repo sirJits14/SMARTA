@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const calls = vi.hoisted(() => ({ fulfil: [], issue: [], photo: [], fulfilResult: null, issueResult: null, photos: {} }));
+const calls = vi.hoisted(() => ({ fulfil: [], issue: [], photo: [], fulfilResult: null, issueResult: null, photos: {}, signature: null, font: null }));
 vi.mock('../../firebase.js', () => ({ db: {}, functions: {} }));
 vi.mock('../../data/tempPasses.js', () => ({
   fulfilTempPassRequests: vi.fn(async (ids) => { calls.fulfil.push(ids); return calls.fulfilResult(ids); }),
@@ -11,6 +11,8 @@ vi.mock('../../data/photos.js', () => ({
   getStudentPhoto: vi.fn(async (id) => { calls.photo.push(id); return calls.photos[id]; }),
   photoDataUrl: (photo) => (photo?.contentBase64 ? `data:image/jpeg;base64,${photo.contentBase64}` : ''),
 }));
+vi.mock('../../data/principalSignature.js', () => ({ getPrincipalSignature: vi.fn(async (name) => calls.signature(name)) }));
+vi.mock('../../../shared/passFont/index.js', () => ({ loadPassFont: vi.fn(async () => calls.font()) }));
 vi.mock('../../components/TempPassPrintable.jsx', () => ({ TEMP_PASS_LOGO_URL: 'logo.png' }));
 
 import { splitTargets, preparePasses, markableRequestIds, notifiedText, stillCurrent, PREPARE_ABORTED } from './usePassPrinting.js';
@@ -25,6 +27,8 @@ const prepare = (targets) => preparePasses({ targets, principalName: 'P', princi
 beforeEach(() => {
   Object.assign(calls, { fulfil: [], issue: [], photo: [], photos: {} });
   loaded.length = 0;
+  calls.signature = () => ({ status: 'none', contentBase64: null });
+  calls.font = () => {};
   calls.fulfilResult = (ids) => ({ issued: ids.map((requestId) => ({ requestId, studentId: requestId.replace('r', 's'), code: `C-${requestId}` })), skipped: [] });
   calls.issueResult = (ids) => ({ issued: ids.map((studentId) => ({ studentId, code: `C-${studentId}` })), skipped: [] });
 });
@@ -58,7 +62,7 @@ describe('preparePasses', () => {
       { studentId: 's2', requestId: null, code: 'C-s2', name: 'S2, ANA', lrn: 'Ls2', photoSrc: 'data:image/jpeg;base64,P2', sectionLine: 'GRADE 8 – RIZAL' },
     ]);
     expect(items[0].qrSrc).toMatch(/^data:image\/png;base64,/);
-    expect(loaded[0]).toBe('logo.png');
+    expect(loaded).toContain('logo.png');
   });
   it('never asks for the photo of a learner without one, and prints the frame instead', async () => {
     const { items } = await prepare([target('s1', 'r1', { photo: null }), target('s2', undefined, { photo: { path: '' } })]);
@@ -107,6 +111,32 @@ describe('preparePasses', () => {
     expect(calls.fulfil.map((c) => c.length)).toEqual([200, 1]);
     expect(items).toHaveLength(201);
   }, 60000); // 201 real QR codes
+});
+
+describe('the signature and the font', () => {
+  it('puts the signature on every card, asked for once under the name being printed', async () => {
+    const asked = [];
+    calls.signature = (name) => { asked.push(name); return { status: 'ready', contentBase64: 'SIG' }; };
+    const { items } = await prepare([target('s1', 'r1', { photo: null }), target('s2', undefined, { photo: null })]);
+    expect(asked).toEqual(['P']);
+    expect(items.map((i) => i.signatureSrc)).toEqual(['data:image/png;base64,SIG', 'data:image/png;base64,SIG']);
+    expect(loaded).toContain('data:image/png;base64,SIG');
+  });
+  it.each(['none', 'name-changed'])('prints a space to sign when the signature is %s', async (status) => {
+    calls.signature = () => ({ status, contentBase64: null });
+    const { items } = await prepare([target('s1', 'r1', { photo: null })]);
+    expect(items.map((i) => i.signatureSrc)).toEqual(['']);
+  });
+  it.each([
+    ['the signature cannot be fetched', () => { calls.signature = () => { throw new Error('down'); }; }],
+    ['the signature cannot be shown', () => { calls.signature = () => ({ status: 'ready', contentBase64: 'BROKEN' }); }],
+    ['the font cannot be loaded', () => { calls.font = () => { throw new Error('down'); }; }],
+  ])('issues nothing when %s', async (_, arrange) => {
+    arrange();
+    await expect(prepare([target('s1', 'r1', { photo: null }), target('s2', undefined, { photo: null })])).rejects.toThrow();
+    expect(calls.fulfil).toEqual([]);
+    expect(calls.issue).toEqual([]);
+  });
 });
 
 describe('a selection that stops being current while preparing', () => {
