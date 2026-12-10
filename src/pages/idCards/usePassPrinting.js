@@ -7,6 +7,9 @@ import { getStudentPhoto, photoDataUrl } from '../../data/photos.js';
 import { fullName } from '../../lib/roster.js';
 import { passSectionLine, mapWithLimit, loadImage, livePreviewCheck, ignoreWhenStale } from '../../lib/tempPass.js';
 import { PASS_QR_OPTIONS } from '../../../shared/tempPassCard.js';
+import { getPrincipalSignature } from '../../data/principalSignature.js';
+import { signatureDataUrl } from '../../../shared/principalSignature.js';
+import { loadPassFont } from '../../../shared/passFont/index.js';
 
 // The prepare → confirm → print → mark-as-printed flow shared by the Requests and
 // Temporary passes tabs (spec 2026-11-27 requests).
@@ -50,7 +53,13 @@ export async function preparePasses({ targets, principalName, principalTitle }, 
     seen.add(target.studentId);
     unique.push(target);
   }
-  await load(TEMP_PASS_LOGO_URL);
+  // What every card shares comes before anything is issued: if it fails, no pass exists and no lost code is replaced.
+  const loadSignature = async () => {
+    const src = signatureDataUrl((await getPrincipalSignature(principalName)).contentBase64);
+    if (src) await load(src);
+    return src;
+  };
+  const [signatureSrc] = await Promise.all([loadSignature(), load(TEMP_PASS_LOGO_URL), loadPassFont()]);
   // No photo on record: the card prints a frame to attach one (photoSrc null, nothing fetched).
   const photos = await mapWithLimit(unique, PHOTO_CONCURRENCY, async ({ studentId, student, section }) => {
     if (!student || !section) return { skip: 'not-found' };
@@ -104,7 +113,7 @@ export async function preparePasses({ targets, principalName, principalTitle }, 
       await load(qrSrc);
     } catch { return { skip: 'qr-failed', studentId, requestId }; }
     return { studentId, requestId, code, name: fullName(student), sectionLine: passSectionLine(section), lrn: student.lrn,
-      photoSrc, qrSrc, principalName, principalTitle };
+      photoSrc, qrSrc, signatureSrc, principalName, principalTitle };
   });
   for (const card of cards) if (card.skip) notPrepared.push({ studentId: card.studentId, requestId: card.requestId, reason: card.skip });
   return { items: cards.filter((card) => !card.skip), notPrepared };
