@@ -13,7 +13,7 @@ const learners = [
   { studentId: 'S3', displayName: 'DIZON, DAN', hasPhoto: true, hasActivePass: true, blocker: 'already-requested' },
 ];
 const list = (props) => renderToStaticMarkup(createElement(PassRequestList, {
-  learners, picks: {}, note: '', busy: false, loading: false, error: '', onToggle() {}, onChoose() {}, onNote() {}, onSend() {}, onClose() {}, ...props,
+  learners, picks: {}, note: '', busy: false, loading: false, error: '', method: 'office', onMethod() {}, onToggle() {}, onChoose() {}, onNote() {}, onSend() {}, onClose() {}, ...props,
 }));
 const row = (html, name) => html.split('<li').find((part) => part.includes(name)) || '';
 const sendButton = (html) => html.match(/<button[^>]*class="p-btn p-btn--solid[^>]*>[^<]*<\/button>/)?.[0] || '';
@@ -32,7 +32,7 @@ describe('PassRequestList', () => {
     expect(box).toContain('disabled=""');
     expect(box).not.toContain('checked=""');
     expect(blocked).toContain(S.passBlockedRequested);
-    expect(inputs(blocked, 'radio')).toEqual([]);
+    expect(inputs(blocked, 'radio').filter((i) => i.includes('name="pass-reason-'))).toEqual([]);
   });
   it('asks Lost or Damaged only for a learner who already has a pass', () => {
     const html = list();
@@ -154,14 +154,36 @@ describe('PassRequestHistory', () => {
   it('locks Withdraw while busy', () => {
     expect(history({ busy: true }).match(/<button[^>]*>/)[0]).toContain('disabled=""');
   });
+  it('shows an approved request as Approved while printable and Ended after', () => {
+    const approved = { ...base, reason: 'new', status: 'approved', method: 'self' };
+    const html = history({ requests: [{ ...approved, id: 'a', displayName: 'ABAD, BEN', printable: true }, { ...approved, id: 'b', displayName: 'CRUZ, CARLA', printable: false }] });
+    expect(row(html, 'ABAD, BEN')).toContain(`>${S.passRequestApproved}<`);
+    expect(row(html, 'CRUZ, CARLA')).toContain(`>${S.passRequestEnded}<`);
+    expect(html).not.toContain(S.passRequestWithdraw);
+  });
   it('says when there is nothing yet', () => {
     expect(history({ requests: [] })).toContain(S.passRequestEmpty);
   });
 });
 
+describe('who prints', () => {
+  it('offers both choices with neither preselected, and holds the send until one is made', () => {
+    const html = list({ picks: { S1: '' }, method: '' });
+    for (const text of [S.passMethodTitle, S.passMethodOffice, S.passMethodOfficeHint, S.passMethodMissing]) expect(html).toContain(text);
+    const radios = inputs(html, 'radio').filter((i) => i.includes('name="pass-method"'));
+    expect(radios).toHaveLength(2);
+    for (const radio of radios) expect(radio).not.toContain('checked=""');
+    expect(sendButton(html)).toContain('disabled=""');
+    expect(sendButton(list({ picks: { S1: '' }, method: 'self' }))).not.toContain('disabled=""');
+  });
+  it('does not ask before a learner is ticked', () => {
+    expect(list({ picks: {}, method: '' })).not.toContain(S.passMethodMissing);
+  });
+});
+
 describe('requests switched off', () => {
   const choosing = (props) => renderToStaticMarkup(createElement(PassRequestChoosing, {
-    learners, picks: { S1: '' }, note: '', busy: false, loading: false, error: '', onToggle() {}, onChoose() {}, onNote() {}, onSend() {}, onClose() {}, ...props,
+    learners, picks: { S1: '' }, note: '', busy: false, loading: false, error: '', method: 'office', onMethod() {}, onToggle() {}, onChoose() {}, onNote() {}, onSend() {}, onClose() {}, ...props,
   }));
   it('uses the same words as the server', () => {
     expect(S.passRequestClosed).toBe(PASS_REQUESTS_CLOSED);

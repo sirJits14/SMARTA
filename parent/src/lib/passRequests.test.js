@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import S from '../strings.js';
-import { blockerText, createOneAtATime, loadedList, passItems, passListFor, prunePicks, sendOutcome, skipText, unchosenCount } from './passRequests.js';
+import { blockerText, createOneAtATime, loadedList, pageCount, passItems, passListFor, prunePicks, readyPasses, requestStatus, sendOutcome, skipText, unchosenCount } from './passRequests.js';
 
 const learner = (studentId, extra = {}) => ({ studentId, displayName: `NAME ${studentId}`, hasPhoto: true, hasActivePass: false, blocker: null, ...extra });
 
@@ -142,5 +142,23 @@ describe('createOneAtATime', () => {
     expect(refreshed).toBe(1);
     expect(await once(async () => 1, async () => { throw new Error('offline'); })).toEqual({ value: 1 });
     expect(await once(async () => 2, async () => {})).toEqual({ value: 2 });
+  });
+});
+
+describe('passes the adviser prints', () => {
+  const r = (id, studentId, over = {}) => ({ id, studentId, displayName: `Old ${studentId}`, status: 'approved', method: 'self', printable: true, ...over });
+  it('lists printable passes in class order with the current name and photo state', () => {
+    const learners = [learner('A', { hasPhoto: false }), learner('B')];
+    expect(readyPasses([r('1', 'B'), r('2', 'A'), r('3', 'A', { printable: false }), r('4', 'Z'), r('5', 'B', { status: 'pending', printable: false })], learners)).toEqual([
+      { id: '2', studentId: 'A', displayName: 'NAME A', hasPhoto: false }, { id: '1', studentId: 'B', displayName: 'NAME B', hasPhoto: true }]);
+    expect(readyPasses(null, null)).toEqual([]);
+  });
+  it('calls an approved request Approved only while it can be printed', () => {
+    expect(requestStatus(r('1', 'A'))).toEqual({ label: S.passRequestApproved, chip: 'approved' });
+    expect(requestStatus(r('1', 'A', { printable: false }))).toEqual({ label: S.passRequestEnded, chip: 'withdrawn' });
+    expect(requestStatus({ status: 'declined' })).toEqual({ label: S.passRequestDeclined, chip: 'declined' });
+  });
+  it('counts four passes to a page', () => {
+    expect([0, 1, 4, 5, 8, 40].map(pageCount)).toEqual([0, 1, 1, 2, 2, 10]);
   });
 });

@@ -4,15 +4,18 @@ import { callable } from '../../firebase.js';
 import { schoolError } from '../../lib/school.js';
 import { usePassRequests } from '../../hooks/usePassRequests.js';
 import {
-  REPLACE_LABEL, STATUS_LABEL, blockerText, createOneAtATime, passItems, prunePicks, sendOutcome, unchosenCount,
+  REPLACE_LABEL, blockerText, createOneAtATime, passItems, prunePicks, readyPasses, requestStatus, sendOutcome, unchosenCount,
 } from '../../lib/passRequests.js';
-import { MAX_PENDING_PASS_REQUESTS, PASS_NOTE_MAX, REPLACE_REASONS } from '../../../../shared/tempPassRequests.js';
+import { MAX_PENDING_PASS_REQUESTS, PASS_NOTE_MAX, PASS_PRINT_METHODS, REPLACE_REASONS } from '../../../../shared/tempPassRequests.js';
 import { Banner, Btn, Spinner } from '../../components/ui.jsx';
 import Sheet from '../../components/Sheet.jsx';
+import PassPrintView from './PassPrintView.jsx';
+
+const METHOD_TEXT = { self: [S.passMethodSelf, S.passMethodSelfHint], office: [S.passMethodOffice, S.passMethodOfficeHint] };
 
 // The class list with its choices, kept apart from the portal so it can be rendered on its own in tests.
 // `loading` holds the send while the list is being refreshed.
-export function PassRequestList({ learners, picks, note, busy, loading, error, onToggle, onChoose, onNote, onSend, onClose }) {
+export function PassRequestList({ learners, picks, note, busy, loading, error, method, onMethod, onToggle, onChoose, onNote, onSend, onClose }) {
   const count = passItems(learners, picks).length;
   const unchosen = unchosenCount(learners, picks);
   const full = learners.filter((l) => !l.blocker && Object.hasOwn(picks, l.studentId)).length >= MAX_PENDING_PASS_REQUESTS;
@@ -50,6 +53,15 @@ export function PassRequestList({ learners, picks, note, busy, loading, error, o
           })}
         </ul>
       )}
+      <fieldset className="pass-method" disabled={busy}>
+        <legend>{S.passMethodTitle}</legend>
+        {PASS_PRINT_METHODS.map((value) => (
+          <label key={value}>
+            <input type="radio" name="pass-method" value={value} checked={method === value} onChange={() => onMethod(value)} />
+            <span>{METHOD_TEXT[value][0]}<small>{METHOD_TEXT[value][1]}</small></span>
+          </label>
+        ))}
+      </fieldset>
       <label className="p-field">
         <span className="p-field-label">{S.passRequestNote}</span>
         <textarea className="p-input" rows={3} maxLength={PASS_NOTE_MAX} value={note} disabled={busy} onChange={(e) => onNote(e.target.value)} />
@@ -59,9 +71,10 @@ export function PassRequestList({ learners, picks, note, busy, loading, error, o
         {/* In the foot, so what holds the send back (or why it failed) is seen beside the button. */}
         {error && <Banner tone="danger">{error}</Banner>}
         {unchosen > 0 && <Banner tone="warn">{(unchosen === 1 ? S.passRequestChooseOne : S.passRequestChooseMany).replace('{n}', unchosen)}</Banner>}
+        {count > 0 && !method && <Banner tone="warn">{S.passMethodMissing}</Banner>}
         {full && <Banner>{S.passRequestLimit.replace('{n}', MAX_PENDING_PASS_REQUESTS)}</Banner>}
         <Btn variant="ghost" disabled={busy} onClick={onClose}>{S.requestsClose}</Btn>
-        <Btn disabled={busy || loading || unchosen > 0 || count === 0} onClick={onSend}>{busy ? S.learnerSending : `${S.passRequestSend} (${count})`}</Btn>
+        <Btn disabled={busy || loading || unchosen > 0 || count === 0 || !method} onClick={onSend}>{busy ? S.learnerSending : `${S.passRequestSend} (${count})`}</Btn>
       </div>
     </>
   );
@@ -90,12 +103,13 @@ export function PassRequestHistory({ requests, busy, onWithdraw }) {
   return (
     <ul className="request-list" aria-label={S.passRequestHistory}>
       {requests.map((request) => {
+        const { label, chip } = requestStatus(request);
         const detail = [REPLACE_LABEL[request.reason], request.note].filter(Boolean).join(' · ');
         return (
           <li key={request.id} className="request-row">
             <div className="request-row-top">
               <span className="request-row-title">{request.displayName}</span>
-              <span className={`class-chip class-chip--${request.status}`}>{STATUS_LABEL[request.status]}</span>
+              <span className={`class-chip class-chip--${chip}`}>{label}</span>
             </div>
             {detail && <div className="request-row-detail">{detail}</div>}
             {request.status === 'declined' && request.declineReason && <div className="request-row-reason">{S.requestReasonLabel}: {request.declineReason}</div>}
@@ -126,8 +140,9 @@ export function answerErrorFor({ listShown, closed, error }) {
 // The caller keys it by class, so choices never carry over to another one.
 export default function PassRequestSheet({ sectionId, classLabel, onClose }) {
   const { learners, requests, closed, loading, error: loadError, refresh } = usePassRequests(sectionId);
-  const [view, setView] = useState('choose'); // 'choose' | 'sent'
+  const [view, setView] = useState('choose'); // 'choose' | 'ready' | 'sent'
   const [picks, setPicks] = useState({});
+  const [method, setMethod] = useState('');
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(''); // why the last send or withdrawal failed
@@ -135,6 +150,7 @@ export default function PassRequestSheet({ sectionId, classLabel, onClose }) {
   const [once] = useState(createOneAtATime);
   const answerBox = useRef(null);
   const choosing = view === 'choose';
+  const readyCount = readyPasses(requests, learners).length;
   const listShown = choosing && Boolean(learners) && !closed;
   const answerError = answerErrorFor({ listShown, closed: choosing && closed, error });
   useEffect(() => { if (learners) setPicks((current) => prunePicks(current, learners)); }, [learners]);
@@ -150,10 +166,10 @@ export default function PassRequestSheet({ sectionId, classLabel, onClose }) {
   };
   const send = () => {
     const items = passItems(learners, picks);
-    if (!items.length || unchosenCount(learners, picks)) return;
+    if (!items.length || !method || unchosenCount(learners, picks)) return;
     run(async () => {
-      const { data } = await callable('requestTempPassesFn')({ sectionId, items, note: note.trim() });
-      setPicks({}); setNote('');
+      const { data } = await callable('requestTempPassesFn')({ sectionId, items, note: note.trim(), method });
+      setPicks({}); setNote(''); setMethod('');
       const { sent, skipped } = sendOutcome(data, learners);
       return { message: sent ? S.passRequestSent : '', skipped };
     });
@@ -173,8 +189,9 @@ export default function PassRequestSheet({ sectionId, classLabel, onClose }) {
   return (
     <Sheet title={S.passRequestTitle} hint={choosing && !closed ? `${classLabel} · ${S.passRequestHint}` : classLabel} busy={busy} onClose={onClose}>
       <div className="class-session-switch pass-switch" role="group" aria-label={S.passRequestTitle}>
-        <button type="button" aria-pressed={choosing} disabled={busy} onClick={() => show('choose')}>{S.passRequestChoose}</button>
-        <button type="button" aria-pressed={!choosing} disabled={busy} onClick={() => show('sent')}>{S.passRequestHistory}</button>
+        {[['choose', S.passRequestChoose], ['ready', readyCount ? `${S.passReadyTab} (${readyCount})` : S.passReadyTab], ['sent', S.passRequestHistory]].map(([key, label]) => (
+          <button key={key} type="button" aria-pressed={view === key} disabled={busy} onClick={() => show(key)}>{label}</button>
+        ))}
       </div>
       <div ref={answerBox} className="pass-answer">
         <PassRequestAnswer answer={answer} error={answerError} />
@@ -183,9 +200,11 @@ export default function PassRequestSheet({ sectionId, classLabel, onClose }) {
       {!learners && loading && <Spinner label={S.loading} />}
       {choosing && learners && (
         <PassRequestChoosing closed={closed} learners={learners} picks={picks} note={note} busy={busy} loading={loading} error={error}
+          method={method} onMethod={setMethod}
           onToggle={toggle} onChoose={choose} onNote={setNote} onSend={send} onClose={onClose} />
       )}
-      {!choosing && requests && <PassRequestHistory requests={requests} busy={busy} onWithdraw={withdraw} />}
+      {view === 'ready' && requests && <PassPrintView sectionId={sectionId} classLabel={classLabel} requests={requests} learners={learners} />}
+      {view === 'sent' && requests && <PassRequestHistory requests={requests} busy={busy} onWithdraw={withdraw} />}
       {!listShown && <Btn variant="ghost" disabled={busy} onClick={onClose} style={{ width: '100%', marginTop: 10 }}>{S.requestsClose}</Btn>}
     </Sheet>
   );

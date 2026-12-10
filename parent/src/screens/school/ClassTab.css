@@ -81,7 +81,7 @@
 .photo-foot .p-banner, .pass-foot .p-banner { flex: 1 0 100%; box-sizing: border-box; margin: 0; }
 /* Temporary pass requests: the two views, the class list and what the server answered. */
 .class-session-switch.pass-switch { display: flex; margin-bottom: 12px; }
-.pass-switch button { flex: 1 1 0; }
+.pass-switch button { flex: 1 1 0; min-width: 0; padding: 4px 8px; line-height: 1.2; }
 .pass-switch button:disabled { cursor: default; opacity: 0.6; }
 .pass-list { margin: 0 0 16px; padding: 0; list-style: none; }
 .pass-row { padding: 4px 0; border-top: 1px solid var(--t-border); }
@@ -144,4 +144,27 @@
   html.slip-printing body > *:not(.slip-print-root) { display: none !important; }
   html.slip-printing .slip-print-root { display: block; }
   html.slip-printing .slip-print-root img { display: block; width: 97mm; height: 39mm; }
+}
+
+/* Printing approved temporary passes (spec 2026-12-10). */
+.pass-method { display: grid; gap: 4px; margin: 0 0 16px; padding: 0; border: 0; }
+.pass-method legend { margin-bottom: 4px; padding: 0; font-weight: 600; }
+.pass-method label { display: flex; align-items: flex-start; gap: 12px; min-height: 48px; padding: 4px 0; cursor: pointer; }
+.pass-method input { flex: 0 0 auto; width: 22px; height: 22px; margin: 2px 0 0; scroll-margin-bottom: 96px; }
+.pass-method small { display: block; color: var(--t-muted); font-size: 13px; line-height: 1.4; }
+.pass-pages { margin-top: 16px; }
+.pass-previews { display: flex; gap: 8px; margin: 12px 0; overflow-x: auto; }
+.pass-previews img { flex: 0 0 auto; width: 120px; height: auto; border: 1px solid var(--t-border); border-radius: 4px; }
+.pass-pages-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.pass-pages-actions .p-btn { flex: 1 1 0; }
+.pass-print-root { display: none; }
+@media print {
+  /* Only while PassPrintView's print portal is mounted (it adds pass-printing to <html> and the @page rule). */
+  html.pass-printing, html.pass-printing body { margin: 0; padding: 0; }
+  html.pass-printing body > *:not(.pass-print-root) { display: none !important; }
+  html.pass-printing .pass-print-root { display: block; }
+  /* 1 mm short of A4 so rounding never adds a blank page; the foot of a page is white. */
+  html.pass-printing .pass-print-page { height: 296mm; overflow: hidden; break-inside: avoid; }
+  html.pass-printing .pass-print-page:not(:last-child) { break-after: page; }
+  html.pass-printing .pass-print-page img { display: block; width: 210mm; height: 297mm; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
 }
