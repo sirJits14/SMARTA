@@ -676,7 +676,7 @@ describe('passes the adviser prints (spec 2026-12-10)', () => {
       await approve([a, b]);
       const result = await open([b, a]);
       expect(result).toEqual({
-        ...PRINCIPAL, skipped: [],
+        ...PRINCIPAL, skipped: [], signature: null,
         passes: [
           { requestId: b, studentId: 'S3', name: 'TEST, S3', sectionLine: 'GRADE 7 – RIZAL', lrn: 'lrn-S3', code: (await passOf('S3')).code, hasPhoto: false },
           { requestId: a, studentId: 'S1', name: expect.stringMatching(/^CRUZ, ANA/), sectionLine: 'GRADE 7 – RIZAL', lrn: '100000000001', code: (await passOf('S1')).code, hasPhoto: true },
@@ -692,6 +692,18 @@ describe('passes the adviser prints (spec 2026-12-10)', () => {
       await approve([id]);
       const first = await open([id]);
       expect(await open([id])).toEqual(first);
+    });
+    it('brings the principal’s signature only with a printable pass and only under the right name', async () => {
+      const signature = db().doc('settings/principal_signature');
+      const id = await selfFiled('S1');
+      await signature.set({ png: 'QUJD', principalName: PRINCIPAL.principalName });
+      expect(await open([id])).toMatchObject({ passes: [], signature: null });
+      await approve([id]);
+      expect(await open([id])).toMatchObject({ passes: [{ requestId: id }], signature: 'QUJD' });
+      await signature.update({ principalName: 'Someone Else' });
+      expect((await open([id])).signature).toBeNull();
+      await signature.delete();
+      expect((await open([id])).signature).toBeNull();
     });
     it('makes an older approved request for the same learner unprintable once a Lost one is approved', async () => {
       const old = await selfFiled('S1');

@@ -436,6 +436,21 @@ describe('logistic operator: nothing else', () => {
   });
 });
 
+// Only functions read it (spec 2026-12-10 new layout).
+describe('the principal’s signature', () => {
+  beforeEach(() => seed(env, (db) => db.doc('settings/principal_signature').set({ png: 'QUJD', principalName: 'Maria Santos' })));
+  for (const [label, who] of [['administrator', STAFF], ['role admin', ADMIN_NEW], ['coordinator', GLC8], ['logistic operator', LOGISTIC],
+    ['kiosk', KIOSK], ['guardian', GUARDIAN_A], ['anonymous sign-in', ANON]]) {
+    it(`is closed to the ${label}`, async () => {
+      const ref = as(env, who).doc('settings/principal_signature');
+      await refused(ref.get());
+      await refused(ref.set({ png: 'X' }));
+      await refused(ref.delete());
+      await refused(as(env, who).collection('settings').get());
+    });
+  }
+});
+
 describe('logistic operator account states', () => {
   for (const [label, change] of [
     ['who is disabled', { disabled: true }],
