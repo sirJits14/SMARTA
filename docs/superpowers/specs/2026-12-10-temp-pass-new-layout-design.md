@@ -1,7 +1,7 @@
 # New temporary ID pass layout and principal's signature — Design
 
 Date: 2026-12-10
-Status: Approved 2026-12-10. Not implemented.
+Status: Approved 2026-12-10. Implemented in PR 136 and published 2026-12-10.
 Builds on: [2026-12-10-adviser-pass-printing-design.md](2026-12-10-adviser-pass-printing-design.md) (live).
 Artwork: [assets/2026-12-10-temp-pass-layout-reference.png](assets/2026-12-10-temp-pass-layout-reference.png).
 The photo, the QR code and the signature are covered in this copy because the repository is public.

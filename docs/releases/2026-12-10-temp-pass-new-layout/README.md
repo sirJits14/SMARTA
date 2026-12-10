@@ -1,6 +1,6 @@
 # Release: new temporary ID pass layout and principal's signature
 
-Spec: `docs/superpowers/specs/2026-12-10-temp-pass-new-layout-design.md`. Status: not published.
+Spec: `docs/superpowers/specs/2026-12-10-temp-pass-new-layout-design.md`. Status: **published 2026-12-10 (19:36–19:38 UTC)**; see `docs/audits/deployments/2026-12-11-temp-pass-new-layout/`.
 
 Production differs from `master`. Start from the newest record under `docs/audits/deployments/` (when this was
 written, `2026-12-10-adviser-pass-printing`), and follow the detailed steps and traps in
