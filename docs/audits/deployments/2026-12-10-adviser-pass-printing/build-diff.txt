@@ -1,0 +1,8 @@
+CHANGED  assets/AccountsPage-BteJMfjZ.js (7192 B) -> assets/AccountsPage-Bh8yx--N.js (7192 B)
+CHANGED  assets/IDCardsPage-BY3-yhUl.js (59755 B) -> assets/IDCardsPage-BeKYBLVW.js (63593 B)
+CHANGED  assets/IdCardPrintConfirm-CgpRyB1O.js (12651 B) -> assets/IdCardPrintConfirm-CoYpy0xR.js (12651 B)
+CHANGED  assets/SectionsPage-23Emy3Sw.js (27072 B) -> assets/SectionsPage-MMrZ4zen.js (27072 B)
+CHANGED  assets/StudentsPage-Xqh0_eZn.js (25801 B) -> assets/StudentsPage-Bm6gAoWj.js (25801 B)
+CHANGED  assets/announcements-CboPPaBA.js (3872 B) -> assets/announcements-Bez5uAP_.js (3872 B)
+CHANGED  assets/index-RpNoCjo9.js (214649 B) -> assets/index-DBL-SFkM.js (214705 B)
+identical after normalisation: 63
