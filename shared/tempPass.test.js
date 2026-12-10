@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { PASS_ALPHABET, isTempPassCode, makePassCode, passGrades, canManagePasses, isOfficialCardPrinted, tempPassBlocker } from './tempPass.js';
+import { PASS_ALPHABET, isTempPassCode, makePassCode, passGrades, canManagePasses, canApprovePasses, isOfficialCardPrinted, tempPassBlocker } from './tempPass.js';
 
 describe('pass codes', () => {
   it('is prefix plus ten unambiguous characters', () => {
@@ -53,5 +53,14 @@ describe('eligibility', () => {
   });
   it('treats a card printed for an old LRN as not printed', () => {
     expect(isOfficialCardPrinted({ lrn: '2', idCard: { printedAt: 1, lrn: '1' } })).toBe(false);
+  });
+});
+
+describe('canApprovePasses', () => {
+  it('is for administrators and grade level coordinators with a grade', () => {
+    for (const profile of [{ role: 'admin' }, { role: 'glc', gradeLevel: 8 }]) expect(canApprovePasses(profile), JSON.stringify(profile)).toBe(true);
+    for (const profile of [null, { role: 'logistic' }, { role: 'jhs_coord' }, { role: 'shs_coord' }, { role: 'teacher' }, { role: 'glc', gradeLevel: 13 }]) {
+      expect(canApprovePasses(profile), JSON.stringify(profile)).toBe(false);
+    }
   });
 });

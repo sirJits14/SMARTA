@@ -1,5 +1,6 @@
 import S from '../strings.js';
 import { MAX_PENDING_PASS_REQUESTS, REPLACE_REASONS } from '../../../shared/tempPassRequests.js';
+import { PASSES_PER_SHEET } from '../../../shared/tempPassCard.js';
 
 const BLOCKERS = new Map([
   ['official-printed', S.passBlockedOfficial], ['already-requested', S.passBlockedRequested], ['no-lrn', S.passBlockedNoLrn],
@@ -11,9 +12,21 @@ export const blockerText = (blocker) => (blocker ? BLOCKERS.get(blocker) || S.pa
 export const skipText = (reason) => (reason === 'reason' ? S.passRequestChoiceChanged : blockerText(reason));
 
 export const STATUS_LABEL = {
-  pending: S.passRequestWaiting, printed: S.passRequestPrinted, declined: S.passRequestDeclined, withdrawn: S.passRequestWithdrawn,
+  pending: S.passRequestWaiting, approved: S.passRequestApproved, printed: S.passRequestPrinted, declined: S.passRequestDeclined, withdrawn: S.passRequestWithdrawn,
 };
 export const REPLACE_LABEL = { lost: S.passRequestLost, damaged: S.passRequestDamaged };
+
+// An approved request whose pass was replaced, revoked or overtaken by the official ID has ended.
+export const requestStatus = ({ status, printable }) => (status === 'approved' && !printable
+  ? { label: S.passRequestEnded, chip: 'withdrawn' } : { label: STATUS_LABEL[status], chip: status });
+
+// Approved passes this adviser can print now, in class list order.
+export function readyPasses(requests, learners) {
+  const byLearner = new Map((requests || []).filter((r) => r.printable).map((r) => [r.studentId, r.id]));
+  return (learners || []).filter((l) => byLearner.has(l.studentId))
+    .map(({ studentId, displayName, hasPhoto }) => ({ id: byLearner.get(studentId), studentId, displayName, hasPhoto }));
+}
+export const pageCount = (passes) => Math.ceil(passes / PASSES_PER_SHEET);
 
 // `picks` holds the ticked learners: studentId -> 'lost' | 'damaged', or '' when no choice is made.
 // Only the current list decides what is sent: a blocked or missing learner is left out, and a learner

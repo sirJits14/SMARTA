@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { passRequestBlocker, reasonError, isActivePassFor, cleanPassText, readyNotice, declinedNotice, canPrintGrade,
+import { passRequestBlocker, reasonError, isActivePassFor, cleanPassText, readyNotice, declinedNotice, approvedNotice, isSelfPrint, canPrintGrade,
   MAX_PENDING_PASS_REQUESTS, PASS_NOTE_MAX, passRequestsOpen, PASS_REQUESTS_CLOSED } from './tempPassRequests.js';
 
 const year = '2026-2027';
@@ -74,5 +74,15 @@ describe('the adviser request switch', () => {
   });
   it('has one closed message', () => {
     expect(PASS_REQUESTS_CLOSED).toBe('Temporary pass requests are closed for now.');
+  });
+});
+
+describe('adviser printing', () => {
+  it('treats a request without a method as office printing', () => {
+    expect(isSelfPrint({ method: 'self' })).toBe(true);
+    for (const request of [undefined, {}, { method: 'office' }, { method: 'other' }]) expect(isSelfPrint(request)).toBe(false);
+  });
+  it('tells the adviser the pass can be printed', () => {
+    expect(approvedNotice({ name: 'Ana B. Cruz' })).toEqual({ title: 'Temporary pass approved', body: 'Temporary pass for Ana B. Cruz is approved. You can print it now.' });
   });
 });

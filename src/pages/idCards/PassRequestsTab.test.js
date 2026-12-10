@@ -6,7 +6,7 @@ const fixture = vi.hoisted(() => ({ settings: null }));
 vi.mock('../../firebase.js', () => ({ db: {}, functions: {} }));
 vi.mock('../../data/tempPasses.js', () => ({
   issueTempPasses: vi.fn(), listTempPassRequests: vi.fn(() => new Promise(() => {})),
-  fulfilTempPassRequests: vi.fn(), markTempPassRequestsPrinted: vi.fn(), declineTempPassRequest: vi.fn(),
+  fulfilTempPassRequests: vi.fn(), markTempPassRequestsPrinted: vi.fn(), declineTempPassRequest: vi.fn(), approveTempPassRequests: vi.fn(),
 }));
 vi.mock('../../data/photos.js', () => ({ getStudentPhoto: vi.fn(), photoDataUrl: vi.fn() }));
 vi.mock('../../hooks/useCollection.js', () => ({
@@ -127,5 +127,39 @@ describe('requestTargets', () => {
   it('leaves out a request whose learner or section is not loaded here', () => {
     const studentsById = new Map([['s1', students[0]]]);
     expect(requestTargets([requests[0], requests[1]], { studentsById, enrolled: new Map(), sectionsById: new Map() })).toEqual([]);
+  });
+});
+
+describe('requests the adviser will print', () => {
+  const self = (id, studentId, over = {}) => request(id, studentId, { method: 'self', ...over });
+  const pendingOf = (rows) => ({ pending: { requests: rows, truncated: false, loading: false, error: null, reload: () => {} } });
+  const rows = [self('r1', 's1'), request('r2', 's2', { method: 'office' }), self('r3', 's3', { blocker: 'official-printed' })];
+
+  it.each([[{ role: 'admin' }], [{ role: 'glc', gradeLevel: 8 }]])('lets %o approve or decline them', (me) => {
+    const html = render(me, pendingOf(rows));
+    const abad = row(html, 'ABAD, ANA');
+    expect(abad).toContain('>Adviser will print<');
+    expect(abad).toContain('aria-label="Approve ABAD, ANA"');
+    expect(abad).not.toContain('aria-label="Select ABAD, ANA"');
+    expect(abad).toContain('>Decline<');
+    expect(row(html, 'BAUTISTA, ANA')).toContain('aria-label="Select BAUTISTA, ANA"');
+    expect(row(html, 'BAUTISTA, ANA')).not.toContain('Adviser will print');
+    expect(row(html, 'CRUZ, ANA')).toMatch(/<input[^>]*aria-label="Approve CRUZ, ANA"[^>]*disabled=""/);
+    expect(html).toContain('>Approve (0)<');
+    expect(html).toContain('>Prepare passes (0)<');
+  });
+  it('shows them to a logistic operator without any control', () => {
+    const html = render({ role: 'logistic' }, pendingOf(rows));
+    const abad = row(html, 'ABAD, ANA');
+    expect(abad).toContain('>Adviser will print<');
+    expect(abad).toContain('Needs approval');
+    expect(abad).not.toContain('<input');
+    expect(abad).not.toContain('<button');
+    expect(html).not.toContain('>Approve (');
+    expect(row(html, 'BAUTISTA, ANA')).toContain('>Decline<');
+  });
+  it('has an Approved filter', () => {
+    const html = render({ role: 'admin' });
+    expect([...html.matchAll(/aria-pressed="(?:true|false)"[^>]*>([^<]*)</g)].map((m) => m[1])).toEqual(['Waiting', 'Approved', 'Printed', 'Declined']);
   });
 });

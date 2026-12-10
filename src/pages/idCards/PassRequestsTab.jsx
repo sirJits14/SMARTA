@@ -3,7 +3,8 @@ import { useDocResource } from '../../hooks/useCollection.js';
 import { Badge, Btn, Card, EmptyState, Field, Modal } from '../../components/ui.jsx';
 import { TempPassSheets } from '../../components/TempPassPrintable.jsx';
 import { declineTempPassRequest, listTempPassRequests } from '../../data/tempPasses.js';
-import { DECLINE_REASON_MAX } from '../../../shared/tempPassRequests.js';
+import { canApprovePasses } from '../../../shared/tempPass.js';
+import { DECLINE_REASON_MAX, isSelfPrint } from '../../../shared/tempPassRequests.js';
 import { isAdmin } from '../../lib/access.js';
 import { fullName } from '../../lib/roster.js';
 import { passSectionLine, previewKey } from '../../lib/tempPass.js';
@@ -11,9 +12,11 @@ import { S, T } from '../../styles.js';
 import { usePassPrinting } from './usePassPrinting.js';
 import { NotPreparedList, PrintButtons, PrintMessages } from './PassPrintParts.jsx';
 import RequestSwitch from './RequestSwitch.jsx';
+import ApprovePasses from './ApprovePasses.jsx';
 
 // Adviser requests for temporary passes (spec 2026-11-27 requests): administrators, grade level
 // coordinators (own grade) and logistic operators prepare, print and mark them, or decline them.
+// Advisers' own printing is approved by administrators and grade level coordinators (spec 2026-12-10).
 export const REASON_LABELS = { new: 'New pass', lost: 'Lost', damaged: 'Damaged' };
 const BLOCKER_TEXT = {
   'not-in-class': 'No longer enrolled in the requested class',
@@ -21,9 +24,10 @@ const BLOCKER_TEXT = {
   'no-lrn': 'No LRN on record',
   'official-printed': 'Official ID already issued',
 };
-const FILTERS = [['pending', 'Waiting'], ['printed', 'Printed'], ['declined', 'Declined']];
+const FILTERS = [['pending', 'Waiting'], ['approved', 'Approved'], ['printed', 'Printed'], ['declined', 'Declined']];
 const EMPTY = {
   pending: ['No requests waiting', 'Requests from class advisers appear here.'],
+  approved: ['No approved requests', 'Passes approved for advisers to print this school year appear here.'],
   printed: ['No printed requests yet', 'Requests marked as printed this school year appear here.'],
   declined: ['No declined requests', 'Requests declined this school year appear here.'],
 };
@@ -112,6 +116,7 @@ function DeclineDialog({ request, name, onClose, onDeclined, onRefused }) {
 // tab label and the Temporary passes tab). onRequestsChanged reloads them.
 export default function PassRequestsTab({ me, schoolYear, sections, enrollments, students, passes, pending, onRequestsChanged }) {
   const admin = isAdmin(me);
+  const approver = canApprovePasses(me);
   const settingsResource = useDocResource('settings/app');
   const principalName = String(settingsResource.data?.principalName ?? '').trim();
   const principalTitle = String(settingsResource.data?.principalTitle ?? '').trim();
@@ -131,12 +136,17 @@ export default function PassRequestsTab({ me, schoolYear, sections, enrollments,
   const targetOf = useMemo(() => new Map(requestTargets(waiting, { studentsById, enrolled, sectionsById }).map((t) => [t.requestId, t])),
     [waiting, studentsById, enrolled, sectionsById]);
   // A request that can no longer be met is declined, even when prepared (the server allows that), never printed.
-  const tickable = useCallback((r) => !r.blocker && targetOf.has(r.id), [targetOf]);
+  const tickable = useCallback((r) => !isSelfPrint(r) && !r.blocker && targetOf.has(r.id), [targetOf]);
   const printableIds = useMemo(() => waiting.filter(tickable).map((r) => r.id), [waiting, tickable]);
 
   const [picked, setPicked] = useState(() => new Set());
   const selected = useMemo(() => printableIds.filter((id) => picked.has(id)), [printableIds, picked]);
   const allSelected = printableIds.length > 0 && selected.length === printableIds.length;
+  // Approving has its own selection: these passes are printed by the adviser, never here.
+  const approvable = useMemo(() => (approver ? waiting.filter((r) => isSelfPrint(r) && !r.blocker) : []), [approver, waiting]);
+  const [toApprove, setToApprove] = useState(() => new Set());
+  const approving = useMemo(() => approvable.filter((r) => toApprove.has(r.id)), [approvable, toApprove]);
+  const allApproving = approvable.length > 0 && approving.length === approvable.length;
   // The selection does not depend on the filter, so the filter is not part of the key.
   const selectionKey = previewKey({ sectionId: 'requests', principalName, principalTitle,
     learners: selected.map((requestId) => {
@@ -151,11 +161,9 @@ export default function PassRequestsTab({ me, schoolYear, sections, enrollments,
   const [declining, setDeclining] = useState(null);
   const [declined, setDeclined] = useState('');
 
-  const toggle = (id) => setPicked((prev) => {
-    const next = new Set(prev);
-    if (next.has(id)) next.delete(id); else next.add(id);
-    return next;
-  });
+  const flip = (set) => (id) => set((prev) => { const next = new Set(prev); if (next.has(id)) next.delete(id); else next.add(id); return next; });
+  const toggle = flip(setPicked);
+  const toggleApprove = flip(setToApprove);
   const toggleAll = () => setPicked(allSelected ? new Set() : new Set(printableIds));
   const prepare = () => { setDeclined(''); printing.prepare(selected.map((id) => targetOf.get(id))); };
   const nameOfRequest = (r) => {
@@ -192,6 +200,11 @@ export default function PassRequestsTab({ me, schoolYear, sections, enrollments,
               </div>
             )}
           </div>
+          {isWaiting && approver && (
+            <ApprovePasses selected={approving} total={approvable.length} allSelected={allApproving} disabled={preparing} canApprove={canPrepare}
+              nameOf={nameOfRequest} onToggleAll={() => setToApprove(allApproving ? new Set() : new Set(approvable.map((r) => r.id)))}
+              onDone={() => onRequestsChanged?.()} />
+          )}
           {list?.truncated && <p style={{ margin: '10px 0 0', fontSize: 13, color: T.inkMuted }}>Only the first 200 requests are shown.</p>}
         </Card>
 
@@ -222,17 +235,25 @@ export default function PassRequestsTab({ me, schoolYear, sections, enrollments,
                 <tbody>{rows.map((r) => {
                   const name = nameOfRequest(r);
                   const suggest = isWaiting && !!r.blocker;
-                  const missing = isWaiting && !suggest && !targetOf.has(r.id);
+                  const self = isSelfPrint(r);
+                  const missing = isWaiting && !self && !suggest && !targetOf.has(r.id);
                   return (
                     <tr key={r.id}>
                       {isWaiting && <td style={S.td}>
-                        <input type="checkbox" aria-label={`Select ${name}`} checked={selected.includes(r.id)}
-                          disabled={!tickable(r) || preparing} onChange={() => toggle(r.id)} />
+                        {!self ? (
+                          <input type="checkbox" aria-label={`Select ${name}`} checked={selected.includes(r.id)}
+                            disabled={!tickable(r) || preparing} onChange={() => toggle(r.id)} />
+                        ) : approver && (
+                          <input type="checkbox" aria-label={`Approve ${name}`} checked={approving.includes(r)}
+                            disabled={!approvable.includes(r) || preparing} onChange={() => toggleApprove(r.id)} />
+                        )}
                       </td>}
                       <td style={S.tdStrong}>
                         {name}
-                        {(suggest || r.prepared || missing) && (
+                        {(self || suggest || r.prepared || missing) && (
                           <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center', marginTop: 4, fontWeight: 400 }}>
+                            {self && <Badge tone="accent">Adviser will print</Badge>}
+                            {self && isWaiting && !approver && <span style={{ color: T.inkMuted }}>Needs approval</span>}
                             {r.prepared && isWaiting && <Badge tone="info">Prepared</Badge>}
                             {suggest && <Badge tone="warning">Decline suggested</Badge>}
                             {r.blocker && isWaiting && <span style={{ color: T.inkMuted }}>{BLOCKER_TEXT[r.blocker] ?? 'Can no longer be met'}</span>}
@@ -247,7 +268,7 @@ export default function PassRequestsTab({ me, schoolYear, sections, enrollments,
                       <td style={{ ...S.td, minWidth: 180, maxWidth: 320, overflowWrap: 'break-word' }}>{r.note || '—'}</td>
                       <td style={S.td}>{r.hasPhoto ? 'Yes' : <Badge tone="neutral">No photo</Badge>}</td>
                       {isWaiting && <td style={S.tdActions}>
-                        {(!r.prepared || r.blocker) && (
+                        {(!self || approver) && (!r.prepared || r.blocker) && (
                           <Btn variant="ghost-danger" aria-label={`Decline the request for ${name}`} disabled={preparing}
                             onClick={() => { setDeclined(''); setDeclining(r); }}>Decline</Btn>
                         )}

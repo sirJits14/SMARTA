@@ -4,7 +4,11 @@ import { isOfficialCardPrinted, passGrades } from './tempPass.js';
 
 export const PASS_REQUEST_REASONS = ['new', 'lost', 'damaged'];
 export const REPLACE_REASONS = ['lost', 'damaged'];
-export const PASS_REQUEST_STATUSES = ['pending', 'printed', 'declined', 'withdrawn'];
+export const PASS_REQUEST_STATUSES = ['pending', 'approved', 'printed', 'declined', 'withdrawn'];
+// Who prints: the adviser, once approved ('self'), or the ID office. Requests from before this choice
+// existed have no method and belong to the office.
+export const PASS_PRINT_METHODS = ['self', 'office'];
+export const isSelfPrint = (request) => request?.method === 'self';
 export const MAX_PENDING_PASS_REQUESTS = 40;
 export const PASS_NOTE_MAX = 500;
 export const DECLINE_REASON_MAX = 300;
@@ -54,6 +58,11 @@ export function readyNotice({ name, place }) {
       : `Temporary pass for ${name} is ready for pick-up.`,
   };
 }
+
+export const approvedNotice = ({ name }) => ({
+  title: 'Temporary pass approved',
+  body: `Temporary pass for ${name} is approved. You can print it now.`,
+});
 
 export const declinedNotice = ({ name, reason }) => ({
   title: 'Temporary pass request declined',

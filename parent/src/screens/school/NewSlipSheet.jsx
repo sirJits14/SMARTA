@@ -4,6 +4,7 @@ import S from '../../strings.js';
 import { callable } from '../../firebase.js';
 import { schoolError } from '../../lib/school.js';
 import { saveWithFallback } from '../../lib/sf2.js';
+import { startPrinting } from '../../lib/printRoot.js';
 import { canvasFile, slipCanvas, slipFileName } from '../../lib/slipImage.js';
 import { SLIP_REASONS, SLIP_REASON_MAX, formatCodeForPrint, slipReasonText } from '../../../../shared/activationSlip.js';
 import { Banner, Btn } from '../../components/ui.jsx';
@@ -13,16 +14,8 @@ export const SLIP_PRINTING = 'slip-printing';
 const PAGE_RULE = '@page { size: A4 portrait; margin: 8mm; }';
 
 // While the slip print portal is mounted, <html> carries slip-printing (ClassTab.css hides everything
-// else for print only then) and an @page rule is added, since @page cannot be scoped by a class. Both
-// go when the portal unmounts, so printing any other Parent page afterwards is untouched.
-export function startSlipPrinting(doc) {
-  const root = doc.documentElement;
-  const style = doc.createElement('style');
-  style.textContent = PAGE_RULE;
-  doc.head.appendChild(style);
-  root.classList.add(SLIP_PRINTING);
-  return () => { root.classList.remove(SLIP_PRINTING); style.remove(); };
-}
+// else for print only then) and the @page rule is added; both go when the portal unmounts.
+export const startSlipPrinting = (doc) => startPrinting(doc, SLIP_PRINTING, PAGE_RULE);
 
 // Closing before the slip is saved or printed would lose the one-time code, so ask first.
 export const closeNeedsConfirm = (slip, kept) => Boolean(slip) && !kept;

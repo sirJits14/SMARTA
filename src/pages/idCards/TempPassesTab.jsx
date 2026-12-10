@@ -4,6 +4,7 @@ import { Badge, Btn, Card, Confirm, EmptyState, Field, Sel } from '../../compone
 import { TempPassSheets } from '../../components/TempPassPrintable.jsx';
 import { revokeTempPass } from '../../data/tempPasses.js';
 import { passGrades } from '../../../shared/tempPass.js';
+import { isSelfPrint } from '../../../shared/tempPassRequests.js';
 import { isAdmin } from '../../lib/access.js';
 import { depedSort, fullName } from '../../lib/roster.js';
 import { passRowStatus, passSectionLine, previewKey } from '../../lib/tempPass.js';
@@ -55,10 +56,12 @@ export default function TempPassesTab({ me, schoolYear, sections, enrollments, s
     });
   }, [section, enrollments, students, livePasses, schoolYear]);
   const rowsById = useMemo(() => new Map(rows.map((r) => [r.student.id, r])), [rows]);
-  const printableIds = useMemo(() => rows.filter((r) => r.status.printable).map((r) => r.student.id), [rows]);
-  const withoutPhoto = rows.filter((r) => !r.student.photo?.path).length;
   const requestOf = useMemo(() => new Map((pending?.requests ?? [])
     .filter((r) => r.status === 'pending' && r.studentId).map((r) => [r.studentId, r])), [pending]);
+  // The adviser prints these once approved in Requests; printing one here would bypass that.
+  const awaitsApproval = (id) => isSelfPrint(requestOf.get(id));
+  const printableIds = useMemo(() => rows.filter((r) => r.status.printable && !isSelfPrint(requestOf.get(r.student.id))).map((r) => r.student.id), [rows, requestOf]);
+  const withoutPhoto = rows.filter((r) => !r.student.photo?.path).length;
 
   const [picked, setPicked] = useState(() => new Set());
   // Only learners who can still print count, so a status change narrows the selection.
@@ -170,14 +173,14 @@ export default function TempPassesTab({ me, schoolYear, sections, enrollments, s
                     <tr key={student.id}>
                       <td style={S.td}>
                         <input type="checkbox" aria-label={`Select ${name}`} checked={selected.includes(student.id)}
-                          disabled={!status.printable || preparing} onChange={() => toggle(student.id)} />
+                          disabled={!status.printable || awaitsApproval(student.id) || preparing} onChange={() => toggle(student.id)} />
                       </td>
                       <td style={S.tdStrong}>{name}</td>
                       <td style={{ ...S.td, ...T.num }}>{student.lrn || '—'}</td>
                       <td style={S.td}>
                         <span style={{ display: 'inline-flex', gap: 6, flexWrap: 'wrap' }}>
                           <Badge tone={status.tone}>{status.label}</Badge>
-                          {requestOf.has(student.id) && <Badge tone="accent">Requested</Badge>}
+                          {requestOf.has(student.id) && <Badge tone="accent">{awaitsApproval(student.id) ? 'Waiting for approval' : 'Requested'}</Badge>}
                         </span>
                       </td>
                       {admin && <td style={S.tdActions}>

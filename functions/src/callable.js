@@ -31,6 +31,8 @@ export const LIMITS = {
   tempPass: { windowMs: 60 * 60 * 1000, max: 300 },
   // Adviser requests for temporary passes: one call per class batch (up to 40 learners).
   tempPassRequest: { windowMs: 60 * 60 * 1000, max: 60 },
+  // An adviser opening approved passes to save or print them: one call per batch (up to 40 learners).
+  tempPassOpen: { windowMs: 60 * 60 * 1000, max: 60 },
   // Adviser QR reprint request filings (spec 2026-12-04 Part 1).
   qrReprintRequest: { windowMs: 60 * 60 * 1000, max: 60 },
 };
