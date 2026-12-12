@@ -34,6 +34,24 @@ what is waiting. Coordinators land on what they approve, logistic operators on w
 | 7 | Decline reason in pass history | Not shown. The pass list does not return it, and adding it would need a functions deploy. |
 | 8 | Server | No change to rules, functions or the Parent App. SIMS hosting only. |
 
+## Who can do what
+
+Unchanged by this design: the screens follow the permissions the server already enforces.
+
+| | Administrator | Grade Level Coordinator | Logistic Operator |
+|---|---|---|---|
+| Approve passes the adviser prints (To approve) | All grades | Own grades only | No (tab hidden) |
+| Print passes the office prints (To print, Print by section) | All grades | Own grades only | All grades |
+| Decline pass requests | All | Own grades only | Office-print only |
+| Anything with QR codes: Reprint requests, New learners, Saved batch, QR printing | Yes | No | No |
+
+- Approving passes: `canApprovePasses` in `shared/tempPass.js` (administrators and coordinators); the grades
+  come from `passGrades`. A coordinator with no grades assigned sees no ID Cards tabs, as today.
+- QR codes: `listQrReprintRequestsFn`, `approveQrReprintFn` and `declineQrReprintFn` are administrator-only
+  calls (`adminCall` in `functions/index.js`), so the server refuses anyone else even outside the screens.
+- Because of that, SIMS loads the waiting QR reprint list (and its count) **only for administrators**. A
+  coordinator's or logistic operator's page never calls it.
+
 ## Page structure
 
 | Group | Tabs (in order) | Who sees it |
@@ -140,7 +158,8 @@ was approved. They need their first card." Print now and Move to Saved batch unc
   `legacyTabKey(saved, me)`; `landingTab(saved, me)`; `splitWaiting(requests)` → `{ toApprove, toPrint }`;
   `countLabel(label, count, truncated, failed)`.
 - **`src/pages/IDCardsPage.jsx`** — draws the group switch and tabs from `idCardGroups`, keeps the counts,
-  holds the waiting QR list (`useQrRequestList('pending')`, moved up from `QrRequestsTab`), renders
+  holds the waiting QR list (`useQrRequestList('pending')`, moved up from `QrRequestsTab`, enabled only for
+  administrators), renders
   `RequestSwitch` above the Temporary pass tabs.
 - **Split `src/pages/idCards/PassRequestsTab.jsx`** into:
   - `PassRequestTable.jsx` — the request table, `DeclineDialog`, `REASON_LABELS`, `requestTargets`,
@@ -169,6 +188,7 @@ was approved. They need their first card." Print now and Move to Saved batch unc
 - **`idCardTabs.js`:** tabs for an administrator, a coordinator and a logistic operator; every old tab key;
   the landing tab with and without a saved tab; the split by `method` (a missing `method` is office); count
   labels for 0, n, cut lists and failed loads.
+- **Page:** a coordinator's and a logistic operator's page never calls `listQrReprintRequests`.
 - **`addSelectedToBatch`:** all added, some failing, all failing; names taken before the reload.
 - **Component tests:** update `PassRequestsTab.test.js` into tests for the new tabs (one kind of tick box per
   tab, Decline on every row, the Lost confirmation, Prepared rows); `QrRequestsTab.test.js` for Select all,
