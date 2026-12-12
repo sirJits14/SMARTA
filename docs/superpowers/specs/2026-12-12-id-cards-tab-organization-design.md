@@ -83,7 +83,7 @@ Unchanged by this design: the screens follow the permissions the server already 
 
 ## Temporary pass tabs
 
-The waiting list is loaded once (`usePassRequestList('pending')`, already in `IDCardsPage`) and split by
+The waiting list is loaded once in `IDCardsPage` (`useRequestList(listTempPassRequests, 'pending')`) and split by
 `method`. It reloads when any pass tab is opened, as today.
 
 **To approve** (administrators, coordinators for their grades)
@@ -139,7 +139,7 @@ request is handled. Selection rules and Revoke are unchanged.
   needs `listQrReprintRequests('approved')` on this tab.
 - Empty: "No reprint requests waiting" / "QR reprint requests from class advisers appear here."
 
-**New learners** — today's Recently approved, renamed. Line above: "New learners whose enrollment request
+**New learners** — today's Recently approved, renamed. Line above: "New learners whose add request
 was approved. They need their first card." Print now and Move to Saved batch unchanged.
 
 **Saved batch** — unchanged, including its own History view.
@@ -158,20 +158,23 @@ was approved. They need their first card." Print now and Move to Saved batch unc
   `legacyTabKey(saved, me)`; `landingTab(saved, me)`; `splitWaiting(requests)` → `{ toApprove, toPrint }`;
   `countLabel(label, count, truncated, failed)`.
 - **`src/pages/IDCardsPage.jsx`** — draws the group switch and tabs from `idCardGroups`, keeps the counts,
-  holds the waiting QR list (`useQrRequestList('pending')`, moved up from `QrRequestsTab`, enabled only for
-  administrators), renders
-  `RequestSwitch` above the Temporary pass tabs.
+  holds the waiting QR list (`useRequestList(listQrReprintRequests, 'pending')`, moved up from `QrRequestsTab`,
+  enabled only for administrators through `waitingLists(me)`), renders `RequestSwitch` above the Temporary
+  pass tabs.
+- **New shared parts:** `useRequestList.js` (any request list as state, newest load wins) and
+  `RequestParts.jsx` (request date, loading/error/empty states, status filter, "first 200" note).
 - **Split `src/pages/idCards/PassRequestsTab.jsx`** into:
-  - `PassRequestTable.jsx` — the request table, `DeclineDialog`, `REASON_LABELS`, `requestTargets`,
-    `usePassRequestList`;
+  - `PassRequestTable.jsx` — the request table, `DeclineDialog`, `REASON_LABELS`, `requestTargets`;
   - `PassApproveTab.jsx` — To approve, with `ApprovePasses` as its header;
   - `PassPrintTab.jsx` — To print;
   - `PassHistoryTab.jsx` — Temporary pass › Request history.
 - **`src/pages/idCards/QrRequestsTab.jsx`** — waiting list with Select all and bulk add, the "Approved:
   needs action" table; exports `addSelectedToBatch(selected, nameOf, approve)` for tests.
 - **New `src/pages/idCards/QrHistoryTab.jsx`** — Official QR ID › Request history.
-- **`TempPassesTab.jsx`, `RecentlyApprovedTab.jsx`, `BySectionTab.jsx`** — wording only.
-- `requestsTabLabel` and its export from `IDCardsPage.jsx` are removed; `countLabel` replaces it.
+- **`TempPassesTab.jsx`, `RecentlyApprovedTab.jsx`, `src/lib/idCardBatchLog.js`** — wording only (the batch
+  log's "via Recently approved" becomes "via New learners").
+- `requestsTabLabel` (from `IDCardsPage.jsx`) and `approvedTabLabel` (from `idCardQueue.js`) are removed;
+  `countLabel` replaces them.
 
 ## Errors
 
@@ -188,15 +191,20 @@ was approved. They need their first card." Print now and Move to Saved batch unc
 - **`idCardTabs.js`:** tabs for an administrator, a coordinator and a logistic operator; every old tab key;
   the landing tab with and without a saved tab; the split by `method` (a missing `method` is office); count
   labels for 0, n, cut lists and failed loads.
-- **Page:** a coordinator's and a logistic operator's page never calls `listQrReprintRequests`.
+- **Page:** a coordinator's and a logistic operator's page never calls `listQrReprintRequests`: the page
+  enables that list only from `waitingLists(me)`, which is tested per role (server-rendered tests do not run
+  effects, so the call itself cannot be observed there).
 - **`addSelectedToBatch`:** all added, some failing, all failing; names taken before the reload.
 - **Component tests:** update `PassRequestsTab.test.js` into tests for the new tabs (one kind of tick box per
   tab, Decline on every row, the Lost confirmation, Prepared rows); `QrRequestsTab.test.js` for Select all,
   bulk add and the "Approved: needs action" table; `TempPassesTab.test.js` for the new labels;
   `RecentlyApprovedTab.test.js` for the new wording.
-- **Browser check (emulator):** sign in as an administrator, a coordinator and a logistic operator. Each sees
-  the right groups and tabs and lands on the right one; counts match the lists; Approve, Prepare and print,
-  Mark as printed, Add to Saved batch and Decline work; an old saved tab opens its new tab.
+- **Browser check (synthetic preview):** `tests/browser/id-cards.html` runs the real page against an
+  in-memory backend, as an administrator, a coordinator and a logistic operator. Each sees the right groups
+  and tabs and lands on the right one; counts match the lists; Approve, Add to Saved batch (including a
+  partial failure), Add to batch again and Decline work; an old saved tab opens its new tab. Preparing and
+  printing passes is unchanged code and is not exercised there; server permissions are unchanged and
+  already covered by the emulator suites.
 
 ## Release
 
