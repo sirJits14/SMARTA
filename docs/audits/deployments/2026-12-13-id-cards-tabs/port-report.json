@@ -1,0 +1,56 @@
+{
+  "from": "37ff380",
+  "to": "48f64d3",
+  "copied": [
+    "src/data/settings.js",
+    "src/lib/idCardBatchLog.js",
+    "src/lib/idCardBatchLog.test.js",
+    "src/pages/idCards/ApprovePasses.jsx",
+    "src/pages/idCards/ApprovePasses.test.js",
+    "src/pages/idCards/PassPrintParts.jsx",
+    "src/pages/idCards/QrRequestsTab.jsx",
+    "src/pages/idCards/QrRequestsTab.test.js",
+    "src/pages/idCards/RecentlyApprovedTab.jsx",
+    "src/pages/idCards/RecentlyApprovedTab.test.js",
+    "src/pages/idCards/RequestSwitch.jsx",
+    "src/pages/idCards/TempPassesTab.jsx"
+  ],
+  "added": [
+    "src/lib/idCardTabs.js",
+    "src/lib/idCardTabs.test.js",
+    "src/pages/IDCardsPage.test.js",
+    "src/pages/idCards/PassApproveTab.jsx",
+    "src/pages/idCards/PassApproveTab.test.js",
+    "src/pages/idCards/PassHistoryTab.jsx",
+    "src/pages/idCards/PassHistoryTab.test.js",
+    "src/pages/idCards/PassPrintTab.jsx",
+    "src/pages/idCards/PassPrintTab.test.js",
+    "src/pages/idCards/PassRequestTable.jsx",
+    "src/pages/idCards/PassRequestTable.test.js",
+    "src/pages/idCards/QrHistoryTab.jsx",
+    "src/pages/idCards/QrHistoryTab.test.js",
+    "src/pages/idCards/RequestParts.jsx",
+    "src/pages/idCards/RequestParts.test.js",
+    "src/pages/idCards/useRequestList.js",
+    "tests/browser/id-cards-fixture.js",
+    "tests/browser/id-cards.config.mjs",
+    "tests/browser/id-cards.html",
+    "tests/browser/id-cards.jsx"
+  ],
+  "removed": [
+    "src/pages/idCards/PassRequestsTab.jsx",
+    "src/pages/idCards/PassRequestsTab.test.js"
+  ],
+  "handPort": [
+    "tests/browser/README.md",
+    "tests/browser/registrar-fixture.js"
+  ],
+  "handPorted": [
+    "src/pages/IDCardsPage.jsx",
+    "src/pages/idCards/TempPassesTab.test.js",
+    "src/pages/IDCardsPage.test.js",
+    "src/lib/idCardQueue.js",
+    "src/lib/idCardQueue.test.js",
+    "tests/browser/registrar-recovery.jsx"
+  ]
+}
