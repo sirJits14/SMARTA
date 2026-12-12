@@ -3,11 +3,15 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('../../firebase.js', () => ({ db: {}, functions: {} }));
-const approvedList = vi.hoisted(() => ({ value: null }));
-vi.mock('./useRequestList.js', () => ({ useRequestList: () => approvedList.value ?? { requests: [], truncated: false, loading: true, error: null, reload() {} } }));
+const approvedList = vi.hoisted(() => ({ value: null, calls: [] }));
+vi.mock('./useRequestList.js', () => ({ useRequestList: (...args) => {
+  approvedList.calls.push(args);
+  return approvedList.value ?? { requests: [], truncated: false, loading: true, error: null, reload() {} };
+} }));
 vi.mock('../../data/qrReprints.js', () => ({ listQrReprintRequests: vi.fn(() => new Promise(() => {})), approveQrReprint: vi.fn(), declineQrReprint: vi.fn() }));
 
 import QrRequestsTab, { QrRequestTable, addSelectedToBatch, needsAction } from './QrRequestsTab.jsx';
+import { listQrReprintRequests } from '../../data/qrReprints.js';
 
 const h = React.createElement;
 const row = (id, over = {}) => ({ id, studentId: `s${id}`, displayName: `Learner ${id}`, lrn: `10000000000${id}`, sectionName: 'Rizal', gradeLevel: 8,
@@ -92,9 +96,15 @@ describe('Reprint requests tab', () => {
     expect(html).toContain('aria-label="Select Learner 1"');
     expect(html).toMatch(/<input[^>]*aria-label="Select Learner 2"[^>]*disabled=""/);
   });
-  const approvedOf = (requests) => ({ requests, truncated: false, loading: false, error: null, reload() {} });
+  const approvedOf = (requests, over = {}) => ({ requests, truncated: false, loading: false, error: null, reload() {}, ...over });
   const inBatch = row('3', { status: 'approved', inBatch: true });
-  afterEach(() => { approvedList.value = null; });
+  afterEach(() => { approvedList.value = null; approvedList.calls.length = 0; });
+  const cut = 'Only the first 200 requests are shown.';
+  const fromApproved = (html) => html.slice(html.indexOf('>Approved: needs action</h2>'));
+  it('asks for the approved requests', () => {
+    render(pendingOf([]));
+    expect(approvedList.calls).toEqual([[listQrReprintRequests, 'approved']]);
+  });
   it('lists only the approved requests that need action', () => {
     approvedList.value = approvedOf([inBatch, row('4', { status: 'approved', inBatch: false })]);
     const html = render(pendingOf([]));
@@ -105,7 +115,28 @@ describe('Reprint requests tab', () => {
   });
   it('leaves the second table out when every approved request is in the batch', () => {
     approvedList.value = approvedOf([inBatch]);
-    expect(render(pendingOf([]))).not.toContain('Approved: needs action');
+    const html = render(pendingOf([]));
+    expect(html).not.toContain('Approved: needs action');
+    expect(html).not.toContain(cut);
+  });
+  it('says the approved list is cut, inside its section, above the rows that need action', () => {
+    approvedList.value = approvedOf([row('4', { status: 'approved', inBatch: false })], { truncated: true });
+    const html = render(pendingOf([]));
+    expect(html).toContain('>Approved: needs action</h2>');
+    expect(fromApproved(html)).toContain(cut);
+    expect(fromApproved(html)).toContain('Learner 4');
+    expect(html.split(cut)).toHaveLength(2);
+  });
+  it('still says the approved list is cut when none of the first 200 needs action, with no empty table', () => {
+    approvedList.value = approvedOf([inBatch], { truncated: true });
+    const html = render(pendingOf([]));
+    expect(html).toContain('>Approved: needs action</h2>');
+    expect(fromApproved(html)).toContain(cut);
+    expect(html).not.toContain('<table');
+  });
+  it('says when the approved requests could not be loaded', () => {
+    approvedList.value = approvedOf([], { error: new Error('x') });
+    expect(render(pendingOf([]))).toContain('Could not load the approved requests.');
   });
   it('says when nothing is waiting', () => {
     const html = render(pendingOf([]));

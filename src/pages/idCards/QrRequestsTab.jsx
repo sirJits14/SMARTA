@@ -183,10 +183,11 @@ export default function QrRequestsTab({ pending, onChanged }) {
           <Btn variant="ghost" onClick={() => approved.reload()}>Try again</Btn>
         </Card>
       )}
-      {attention.length > 0 && (
+      {(attention.length > 0 || approved.truncated) && (
         <Card style={{ marginBottom: 16 }}>
           <h2 style={{ margin: 0, padding: '16px 20px 4px', fontSize: 14, fontWeight: 600 }}>Approved: needs action</h2>
-          <QrRequestTable rows={attention} filter="approved" busy={busy} label="Approved: needs action" onApprove={addAgain} onDecline={decline} />
+          {approved.truncated && <div style={{ padding: '0 20px 12px' }}><TruncatedNote list={approved} /></div>}
+          {attention.length > 0 && <QrRequestTable rows={attention} filter="approved" busy={busy} label="Approved: needs action" onApprove={addAgain} onDecline={decline} />}
         </Card>
       )}
       {declining && (
