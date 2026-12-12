@@ -25,9 +25,10 @@ describe('approve controls', () => {
     expect(button(render({ selected: [r('1')], disabled: true }))).toContain('disabled=""');
   });
   it('offers Select all only when something can be approved', () => {
-    expect(render()).toContain('>Select all to approve<');
-    expect(render({ allSelected: true })).toContain('>Clear approval selection<');
-    expect(render({ total: 0 })).toMatch(/disabled=""[^>]*>Select all to approve</);
+    expect(render()).toContain('>Select all<');
+    expect(render({ allSelected: true })).toContain('>Clear selection<');
+    expect(render({ total: 0 })).toMatch(/disabled=""[^>]*>Select all</);
+    expect(render()).not.toContain('Passes advisers will print');
   });
 });
 

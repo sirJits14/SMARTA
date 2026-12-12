@@ -63,3 +63,16 @@ npm exec vite -- --config tests/browser/grade-export.config.mjs
 ```
 
 Open http://127.0.0.1:5192/tests/browser/grade-export.html?checks (add `&theme=dark` for dark mode). Six PASS lines cover the Export image button (every role that opens Sections, current school year only), the downloaded PNG (file name, 2160 px width, light background, not blank), the whole grade being exported while the search box filters the table, the Grade 11 export, a failed export that logs its cause, shows an alert, recovers and drops the alert when the grade or school year changes, and dark mode still producing a light image. Each exported image is shown below the checks so the Grade 8 (junior high) and Grade 11 (Strand column, missing-sex note) layouts can be checked by eye. The real page runs against synthetic collections; it never calls production services.
+
+## ID Cards page
+
+```powershell
+npm exec vite -- --config tests/browser/id-cards.config.mjs
+```
+
+Open http://127.0.0.1:5194/tests/browser/id-cards.html for an administrator, or add `?me=glc` (Grade 8
+Grade Level Coordinator) or `?me=logistic`. Add `fail=qr` to make the QR reprint list fail and
+`theme=dark` for dark mode. The real page runs against an in-memory backend (`id-cards-fixture.js`):
+adviser-print and office-print pass requests, QR reprint requests (adding Angelica Garcia to the batch
+always fails) and one new learner. Changes last until the page reloads. Preparing and printing passes is
+not available here. It never calls production services.

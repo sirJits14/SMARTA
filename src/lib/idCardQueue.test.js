@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   isIdCardPrinted, sectionShortLabel, sortIdCardBatch, groupBySection, cardsLabel,
-  enrolledEntries, buildBatchView, sheetFillLabel, buildApprovedView, approvedTabLabel, approvalText,
+  enrolledEntries, buildBatchView, sheetFillLabel, buildApprovedView, approvalText,
   SECTION_PRINT_COLORS, sectionColorMap, sectionLegendLabel, SECTION_BORDER_OPACITY, sectionBorderColor,
   adviserNoticeSummary, adviserNoticeText, ADVISER_NOTICE_LINE,
 } from './idCardQueue.js';
@@ -238,13 +238,6 @@ describe('buildApprovedView', () => {
     expect(printable).toEqual([]);
     expect(notPrintable.map((e) => [e.id, e.student?.id ?? null, e.approval.requestId]))
       .toEqual([['gone', 'gone', 'R-gone'], ['missing', null, 'R-missing']]);
-  });
-});
-
-describe('approvedTabLabel', () => {
-  it('shows the count only when someone is waiting', () => {
-    expect(approvedTabLabel(0)).toBe('Recently approved');
-    expect(approvedTabLabel(3)).toBe('Recently approved · 3');
   });
 });
 

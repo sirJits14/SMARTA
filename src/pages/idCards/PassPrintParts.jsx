@@ -1,6 +1,16 @@
 import { ActionFeedback, Btn, Card } from '../../components/ui.jsx';
 import { skipReasonText } from '../../lib/tempPass.js';
 
+// The principal's name and title print on every pass, so nothing is prepared or approved without them.
+export function PrincipalMissing({ admin }) {
+  return (
+    <p role="alert" className="sims-feedback">
+      {admin ? "Add the principal's name and title in Settings before printing."
+        : "Ask an administrator to add the principal's name and title in Settings before printing."}
+    </p>
+  );
+}
+
 // Messages above the controls of both pass tabs (printing: the usePassPrinting result).
 export function PrintMessages({ printing, admin, principalMissing }) {
   return (
@@ -8,12 +18,7 @@ export function PrintMessages({ printing, admin, principalMissing }) {
       <ActionFeedback action={printing.action} />
       {printing.notice && <p role="status" style={{ margin: '0 0 8px', fontSize: 13 }}>{printing.notice}</p>}
       {printing.confirmTimedOut && printing.waiting && <p role="alert" className="sims-feedback">Could not confirm the passes. Prepare them again.</p>}
-      {principalMissing && (
-        <p role="alert" className="sims-feedback">
-          {admin ? "Add the principal's name and title in Settings before printing."
-            : "Ask an administrator to add the principal's name and title in Settings before printing."}
-        </p>
-      )}
+      {principalMissing && <PrincipalMissing admin={admin} />}
     </>
   );
 }

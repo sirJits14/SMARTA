@@ -129,8 +129,6 @@ export function buildApprovedView({ approvedDocs, enrolled, students }) {
   };
 }
 
-export const approvedTabLabel = (n) => (n > 0 ? `Recently approved · ${n}` : 'Recently approved');
-
 // approvedAt is a Firestore Timestamp, or null for a moment after the server writes it.
 export const approvalText = (approval) =>
   [`Approved by ${personText(approval?.approvedByName) || 'staff'}`, whenText(approval?.approvedAt?.toMillis?.() ?? null)]

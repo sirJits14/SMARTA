@@ -13,7 +13,7 @@ const sectionLabel = (s) => `Grade ${s.gradeLevel} - ${s.name}${s.strand ? ` · 
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 const row = { display: 'flex', alignItems: 'center', gap: 8, padding: '4px 0', fontSize: 13, flexWrap: 'wrap' };
 
-// New learners whose add request was approved, waiting for their first card (plan 2026-10-30).
+// New learners (was Recently approved): add request approved, waiting for their first card (plan 2026-10-30).
 // Pick some or all, then print them now or move them to the saved batch.
 export default function RecentlyApprovedTab({ me, students, enrollments, sections, schoolYear, approvedDocs }) {
   const enrolled = useMemo(() => enrolledEntries({ students, enrollments, sections, schoolYear }),
@@ -59,6 +59,7 @@ export default function RecentlyApprovedTab({ me, students, enrollments, section
   return (
     <>
       <div className="id-cards-controls" style={{ fontFamily: T.body, color: T.ink }}>
+        <p style={{ margin: '0 0 12px', fontSize: 13, color: T.inkMuted }}>New learners whose add request was approved. They need their first card.</p>
         <ActionFeedback action={action} />
         {notice}
         {printable.length > 0 && (
@@ -122,7 +123,7 @@ export default function RecentlyApprovedTab({ me, students, enrollments, section
         <Confirm
           title="Dismiss these learners?"
           label="Dismiss"
-          message={`Remove ${plural(chosenIds.length, 'learner', 'learners')} from Recently approved? Their cards are not printed and they are not added to the saved batch.`}
+          message={`Remove ${plural(chosenIds.length, 'learner', 'learners')} from New learners? Their cards are not printed and they are not added to the saved batch.`}
           onYes={async () => { await dismissApproved(chosenIds); clearSelection(); setConfirmDismiss(false); }}
           onNo={() => setConfirmDismiss(false)}
         />
