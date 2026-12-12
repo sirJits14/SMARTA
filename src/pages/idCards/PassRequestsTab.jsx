@@ -1,10 +1,10 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { useDocResource } from '../../hooks/useCollection.js';
-import { Badge, Btn, Card, EmptyState, Field, Modal } from '../../components/ui.jsx';
+import { Badge, Btn, Card, EmptyState } from '../../components/ui.jsx';
 import { TempPassSheets } from '../../components/TempPassPrintable.jsx';
-import { declineTempPassRequest, listTempPassRequests } from '../../data/tempPasses.js';
+import { listTempPassRequests } from '../../data/tempPasses.js';
 import { canApprovePasses } from '../../../shared/tempPass.js';
-import { DECLINE_REASON_MAX, isSelfPrint } from '../../../shared/tempPassRequests.js';
+import { isSelfPrint } from '../../../shared/tempPassRequests.js';
 import { isAdmin } from '../../lib/access.js';
 import { fullName } from '../../lib/roster.js';
 import { passSectionLine, previewKey } from '../../lib/tempPass.js';
@@ -13,17 +13,12 @@ import { usePassPrinting } from './usePassPrinting.js';
 import { NotPreparedList, PrintButtons, PrintMessages } from './PassPrintParts.jsx';
 import RequestSwitch from './RequestSwitch.jsx';
 import ApprovePasses from './ApprovePasses.jsx';
+import { BLOCKER_TEXT, DeclineDialog, REASON_LABELS, requestTargets } from './PassRequestTable.jsx';
+import { useRequestList } from './useRequestList.js';
 
 // Adviser requests for temporary passes (spec 2026-11-27 requests): administrators, grade level
 // coordinators (own grade) and logistic operators prepare, print and mark them, or decline them.
 // Advisers' own printing is approved by administrators and grade level coordinators (spec 2026-12-10).
-export const REASON_LABELS = { new: 'New pass', lost: 'Lost', damaged: 'Damaged' };
-const BLOCKER_TEXT = {
-  'not-in-class': 'No longer enrolled in the requested class',
-  inactive: 'Learner is not active',
-  'no-lrn': 'No LRN on record',
-  'official-printed': 'Official ID already issued',
-};
 const FILTERS = [['pending', 'Waiting'], ['approved', 'Approved'], ['printed', 'Printed'], ['declined', 'Declined']];
 const EMPTY = {
   pending: ['No requests waiting', 'Requests from class advisers appear here.'],
@@ -32,85 +27,10 @@ const EMPTY = {
   declined: ['No declined requests', 'Requests declined this school year appear here.'],
 };
 
-// listTempPassRequests(status) as state. A reload that is overtaken by a newer one (or a newer
-// status) is ignored, so a slow answer never replaces a newer list.
-export function usePassRequestList(status, enabled = true) {
-  const [state, setState] = useState({ status, requests: [], truncated: false, loading: enabled, error: null });
-  const ticket = useRef(0);
-  const reload = useCallback(async () => {
-    const mine = ++ticket.current;
-    setState((s) => ({ ...(s.status === status ? s : { requests: [], truncated: false }), status, loading: true, error: null }));
-    // Resolves to the fresh requests, or null when the load failed or a newer one overtook it.
-    try {
-      const result = await listTempPassRequests(status);
-      if (mine !== ticket.current) return null;
-      const requests = result?.requests ?? [];
-      setState({ status, requests, truncated: !!result?.truncated, loading: false, error: null });
-      return requests;
-    } catch (error) {
-      if (mine === ticket.current) setState((s) => ({ ...s, loading: false, error }));
-      return null;
-    }
-  }, [status]);
-  useEffect(() => {
-    if (!enabled) { ticket.current += 1; return; }
-    reload();
-  }, [enabled, reload]);
-  // Rows of another status are never shown while the new ones load.
-  const current = state.status === status ? state : { requests: [], truncated: false, loading: enabled, error: null };
-  return { ...current, reload };
-}
+// Waiting requests as state. IDCardsPage uses it until the tabs are reorganized (Task 9 deletes this file).
+export const usePassRequestList = (status, enabled = true) => useRequestList(listTempPassRequests, status, enabled);
 
 export const requestsTabLabel = (count, truncated = false) => (count > 0 ? `Requests · ${count}${truncated ? '+' : ''}` : 'Requests');
-
-// Each request prints for its learner, with the learner's current section (the one the pass is placed
-// in). A request whose learner or section is not loaded here cannot be prepared from this page.
-export function requestTargets(requests, { studentsById, enrolled, sectionsById }) {
-  return requests.flatMap((request) => {
-    const student = studentsById.get(request.studentId);
-    const section = sectionsById.get(enrolled.get(request.studentId)?.sectionId);
-    return student && section ? [{ studentId: request.studentId, requestId: request.id, student, section }] : [];
-  });
-}
-
-const callableMessage = (error, fallback) => (String(error?.code ?? '').startsWith('functions/') && error.code !== 'functions/internal' && error.message
-  ? error.message : fallback);
-
-function DeclineDialog({ request, name, onClose, onDeclined, onRefused }) {
-  const [reason, setReason] = useState('');
-  const [error, setError] = useState('');
-  const [busy, setBusy] = useState(false);
-  const lock = useRef(false);
-  const submit = async (event) => {
-    event.preventDefault();
-    if (lock.current) return;
-    const text = reason.trim();
-    if (!text) { setError('Tell the adviser why the request is declined.'); return; }
-    lock.current = true; setBusy(true); setError('');
-    try {
-      await declineTempPassRequest(request.id, text);
-      onDeclined();
-    } catch (failure) {
-      setError(callableMessage(failure, 'The request could not be declined. Please try again.'));
-      onRefused();
-    } finally { lock.current = false; setBusy(false); }
-  };
-  return (
-    <Modal title="Decline request?" onClose={onClose} dismissible={!busy}>
-      <form onSubmit={submit} noValidate>
-        <p className="sims-dialog-body">{`Request for ${name}. The adviser sees this reason in the Parent App.`}</p>
-        <Field label="Reason" error={error || undefined}>
-          <textarea className="sims-input" rows={3} maxLength={DECLINE_REASON_MAX} required value={reason}
-            onChange={(e) => setReason(e.target.value)} autoFocus />
-        </Field>
-        <div className="sims-dialog-actions">
-          <Btn type="button" variant="ghost" disabled={busy} onClick={onClose}>Cancel</Btn>
-          <Btn type="submit" variant="danger" loading={busy}>Decline</Btn>
-        </div>
-      </form>
-    </Modal>
-  );
-}
 
 // pending: the waiting requests from usePassRequestList('pending') (IDCardsPage shares them with the
 // tab label and the Temporary passes tab). onRequestsChanged reloads them.

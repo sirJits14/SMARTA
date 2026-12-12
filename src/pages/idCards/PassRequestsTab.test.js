@@ -13,7 +13,7 @@ vi.mock('../../hooks/useCollection.js', () => ({
   useDocResource: () => ({ data: fixture.settings, loading: false, error: null }),
 }));
 
-import PassRequestsTab, { requestTargets } from './PassRequestsTab.jsx';
+import PassRequestsTab from './PassRequestsTab.jsx';
 
 const h = React.createElement;
 const schoolYear = '2026-2027';
@@ -110,23 +110,6 @@ describe('pass requests tab', () => {
     const logistic = render({ role: 'logistic' });
     expect(logistic).toContain('>Adviser requests: Off<');
     expect(logistic).not.toContain('Enable requests');
-  });
-});
-
-describe('requestTargets', () => {
-  it('prints each request for its learner, in the learner’s current section', () => {
-    const studentsById = new Map(students.map((s) => [s.id, s]));
-    const enrolled = new Map(enrollments.map((e) => [e.studentId, e]));
-    const sectionsById = new Map(sections.map((s) => [s.id, s]));
-    const moved = { ...requests[0], sectionId: 'g11' };
-    expect(requestTargets([moved, requests[3]], { studentsById, enrolled, sectionsById })).toEqual([
-      { studentId: 's1', requestId: 'r1', student: students[0], section: sections[0] },
-      { studentId: 's4', requestId: 'r4', student: students[3], section: sections[1] },
-    ]);
-  });
-  it('leaves out a request whose learner or section is not loaded here', () => {
-    const studentsById = new Map([['s1', students[0]]]);
-    expect(requestTargets([requests[0], requests[1]], { studentsById, enrolled: new Map(), sectionsById: new Map() })).toEqual([]);
   });
 });
 
