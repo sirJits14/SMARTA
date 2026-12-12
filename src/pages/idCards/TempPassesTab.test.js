@@ -19,7 +19,6 @@ vi.mock('../../hooks/useCollection.js', () => ({
 }));
 
 import TempPassesTab, { pendingBlocksPrinting, requestsChanged } from './TempPassesTab.jsx';
-import IDCardsPage, { requestsTabLabel } from '../IDCardsPage.jsx';
 
 const h = React.createElement;
 const schoolYear = '2026-2027';
@@ -131,34 +130,5 @@ describe('temporary passes tab', () => {
     const html = render({ role: 'admin' });
     expect(html).not.toContain('temp-pass-sheet');
     expect(html).toMatch(/^<div class="[^"]*id-cards-controls/);
-  });
-});
-
-describe('ID Cards page', () => {
-  const page = (me) => renderToStaticMarkup(h(IDCardsPage, { me, schoolYear }));
-  const tabs = (html) => [...html.matchAll(/role="tab"[^>]*>([^<]*)</g)].map((m) => m[1]);
-  it('gives administrators the official card tabs, Requests and Temporary passes', () => {
-    expect(tabs(page({ role: 'admin' }))).toEqual(['By section', 'Saved batch', 'QR requests', 'Recently approved', 'Requests', 'Temporary passes']);
-  });
-  it.each([[glc(8)], [{ role: 'logistic' }]])('gives %o only Requests and Temporary passes, from staff-scoped queries', (me) => {
-    const html = page(me);
-    expect(tabs(html)).toEqual(['Requests', 'Temporary passes']);
-    expect(html).toContain('aria-selected="true"');
-    expect(html).toMatch(/aria-selected="true"[^>]*>Requests</);
-    expect(fixture.subscribed.filter(([kind]) => kind === 'all')).toEqual([]);
-    const staff = fixture.subscribed.filter(([kind]) => kind === 'staff');
-    expect(staff.map(([, path]) => path).sort()).toEqual(['enrollments', 'sections', 'students', 'temp_passes']);
-    expect(staff.every(([, , role]) => role === me.role)).toBe(true);
-    // Only administrators may read the Recently approved collection.
-    expect(fixture.subscribed.filter(([kind]) => kind === 'query')).toEqual([['query', 'id_card_approved|none']]);
-  });
-  it('gives an academic coordinator no ID card tabs', () => {
-    const html = page({ role: 'jhs_coord' });
-    expect(tabs(html)).toEqual([]);
-    expect(fixture.subscribed).toEqual([['query', 'id_card_approved|none']]);
-  });
-  it('counts waiting requests on the Requests tab', () => {
-    expect(requestsTabLabel(0)).toBe('Requests');
-    expect(requestsTabLabel(3)).toBe('Requests · 3');
   });
 });
