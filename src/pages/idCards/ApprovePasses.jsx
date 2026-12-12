@@ -17,8 +17,8 @@ export async function approveSelected(selected, nameOf, approve = approveTempPas
 const serverMessage = (error) => (error?.code === 'functions/failed-precondition' || error?.code === 'functions/permission-denied' ? error.message : '')
   || 'The passes could not be approved. Please try again.';
 
-// Approves waiting requests that advisers will print themselves (spec 2026-12-10). Kept apart from the
-// office's Prepare and Print, with its own selection, so one click never does both.
+// The To approve controls (spec 2026-12-10, tabs 2026-12-12): Select all and Approve for requests that
+// advisers print themselves. Office printing lives in To print, so one click never does both.
 export default function ApprovePasses({ selected, total, allSelected, disabled, canApprove, nameOf, onToggleAll, onDone }) {
   const [busy, setBusy] = useState(false);
   const [confirming, setConfirming] = useState(false);
@@ -34,10 +34,9 @@ export default function ApprovePasses({ selected, total, allSelected, disabled, 
     finally { lock.current = false; setBusy(false); onDone(); }
   };
   return (
-    <div style={{ marginTop: 12 }}>
+    <div>
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
-        <span style={{ fontSize: 13 }}>Passes advisers will print:</span>
-        <Btn variant="ghost" disabled={disabled || busy || total === 0} onClick={onToggleAll}>{allSelected ? 'Clear approval selection' : 'Select all to approve'}</Btn>
+        <Btn variant="ghost" disabled={disabled || busy || total === 0} onClick={onToggleAll}>{allSelected ? 'Clear selection' : 'Select all'}</Btn>
         <Btn loading={busy} disabled={disabled || !canApprove || selected.length === 0} onClick={() => (lost ? setConfirming(true) : run())}>{`Approve (${selected.length})`}</Btn>
       </div>
       {error && <p role="alert" className="sims-feedback">{error}</p>}
