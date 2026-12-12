@@ -44,8 +44,8 @@ describe('temporary passes tab', () => {
   it('leaves a learner whose adviser will print to the approval', () => {
     const pending = { requests: [{ id: 'r3', studentId: 's3', status: 'pending', method: 'self', blocker: null, prepared: false }], truncated: false, loading: false, error: null };
     const html = render({ role: 'admin' }, { pending });
-    expect(html).toMatch(/CRUZ, ANA<\/td>(?:(?!<\/tr>)[\s\S])*>Waiting for approval</);
-    expect(html).not.toContain('>Requested<');
+    expect(html).toMatch(/CRUZ, ANA<\/td>(?:(?!<\/tr>)[\s\S])*>In To approve</);
+    expect(html).not.toContain('>In To print<');
     expect(html).toMatch(/<input[^>]*aria-label="Select CRUZ, ANA"[^>]*disabled=""/);
     expect(render({ role: 'admin' })).not.toMatch(/<input[^>]*aria-label="Select CRUZ, ANA"[^>]*disabled=""/);
   });
@@ -82,15 +82,15 @@ describe('temporary passes tab', () => {
   it('marks learners with a waiting request', () => {
     const pending = { requests: [{ id: 'r2', studentId: 's2', status: 'pending', blocker: null, prepared: false }], truncated: false, loading: false, error: null };
     const html = render({ role: 'admin' }, { pending });
-    expect(html.match(/>Requested</g)).toHaveLength(1);
+    expect(html.match(/>In To print</g)).toHaveLength(1);
     // In Bautista's own row.
-    expect(html).toMatch(/BAUTISTA, ANA<\/td>(?:(?!<\/tr>)[\s\S])*>Requested</);
-    expect(render({ role: 'admin' })).not.toContain('>Requested<');
+    expect(html).toMatch(/BAUTISTA, ANA<\/td>(?:(?!<\/tr>)[\s\S])*>In To print</);
+    expect(render({ role: 'admin' })).not.toContain('>In To print<');
   });
   it.each([
     [{ loading: true }, 'Checking waiting requests…'],
     [{ error: new Error('x') }, 'Could not load the waiting requests. Printing is paused so a requested pass is not printed here by mistake.'],
-    [{ truncated: true }, 'More than 200 requests are waiting. A learner with a waiting request is printed from Requests.'],
+    [{ truncated: true }, 'More than 200 requests are waiting. A learner with a waiting request is handled in To approve or To print.'],
   ])('holds printing back until the waiting requests are known (%o)', (state, text) => {
     const html = render({ role: 'admin' }, { pending: { requests: [], truncated: false, loading: false, error: null, ...state } });
     expect(html).toContain(text);

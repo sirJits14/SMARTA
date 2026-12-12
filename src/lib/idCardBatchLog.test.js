@@ -36,7 +36,7 @@ describe('History words', () => {
   });
   it('lists how the learner got there, the reprint flag and seeded rows', () => {
     expect(logDetails({ source: 'approved', approvedBy: 'Cleo', requestedBy: 'Ava', reprint: true, seeded: false }))
-      .toBe('via Recently approved · approved by CLEO · asked by AVA · Reprint');
+      .toBe('via New learners · approved by CLEO · asked by AVA · Reprint');
     expect(logDetails({ source: 'before', approvedBy: '', requestedBy: '', reprint: false, seeded: true })).toBe(SEEDED_TEXT);
     expect(SEEDED_TEXT).toBe('Recorded before history started');
   });

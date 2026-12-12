@@ -9,7 +9,7 @@ const who = (name, email) => personText(name || email) || 'staff';
 
 export const WAITING_TEXT = 'Waiting to print';
 export const SEEDED_TEXT = 'Recorded before history started';
-const SOURCE_TEXT = Object.freeze({ search: 'via search', approved: 'via Recently approved', qr: 'via QR request', before: '' });
+const SOURCE_TEXT = Object.freeze({ search: 'via search', approved: 'via New learners', qr: 'via QR request', before: '' });
 const EVENTS = Object.freeze({
   added: ['Added', 'info'], printed: ['Printed', 'success'], removed: ['Removed', 'neutral'], cleared: ['Cleared', 'neutral'], declined: ['Declined', 'warning'],
 });

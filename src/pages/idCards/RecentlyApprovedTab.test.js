@@ -37,6 +37,7 @@ describe('RecentlyApprovedTab', () => {
     expect(html).toContain('Select all (1)');
     for (const label of ['Print selected', 'Add to saved batch', 'Dismiss']) expect(html).toContain(label);
     expect(html).toContain('Select learners to print or add to the saved batch');
+    expect(html).toContain('New learners whose add request was approved. They need their first card.');
   });
   it('lists a learner who is no longer enrolled apart, to dismiss', () => {
     const html = render([approval('dan')]);

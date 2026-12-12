@@ -25,7 +25,7 @@ export function requestsChanged(selected, fresh) {
 }
 
 // pending: the waiting requests ({ requests }) from listTempPassRequests. A learner with one is
-// prepared through it, and "Mark as printed" then closes it, exactly as in the Requests tab.
+// prepared through it, and "Mark as printed" then closes it, exactly as in To print.
 export default function TempPassesTab({ me, schoolYear, sections, enrollments, students, passes, pending = NO_REQUESTS, onRequestsChanged, initialSectionId = '' }) {
   const admin = isAdmin(me);
   const grades = passGrades(me);
@@ -58,7 +58,7 @@ export default function TempPassesTab({ me, schoolYear, sections, enrollments, s
   const rowsById = useMemo(() => new Map(rows.map((r) => [r.student.id, r])), [rows]);
   const requestOf = useMemo(() => new Map((pending?.requests ?? [])
     .filter((r) => r.status === 'pending' && r.studentId).map((r) => [r.studentId, r])), [pending]);
-  // The adviser prints these once approved in Requests; printing one here would bypass that.
+  // The adviser prints these once approved in To approve; printing one here would bypass that.
   const awaitsApproval = (id) => isSelfPrint(requestOf.get(id));
   const printableIds = useMemo(() => rows.filter((r) => r.status.printable && !isSelfPrint(requestOf.get(r.student.id))).map((r) => r.student.id), [rows, requestOf]);
   const withoutPhoto = rows.filter((r) => !r.student.photo?.path).length;
@@ -122,7 +122,7 @@ export default function TempPassesTab({ me, schoolYear, sections, enrollments, s
             </div>
           )}
           {pending?.truncated && (
-            <p role="alert" className="sims-feedback">More than 200 requests are waiting. A learner with a waiting request is printed from Requests.</p>
+            <p role="alert" className="sims-feedback">More than 200 requests are waiting. A learner with a waiting request is handled in To approve or To print.</p>
           )}
           {changed && <p role="status" style={{ margin: '0 0 8px', fontSize: 13 }}>Waiting requests changed for the selected learners. Check the list and prepare again.</p>}
           <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', alignItems: 'flex-end' }}>
@@ -180,7 +180,7 @@ export default function TempPassesTab({ me, schoolYear, sections, enrollments, s
                       <td style={S.td}>
                         <span style={{ display: 'inline-flex', gap: 6, flexWrap: 'wrap' }}>
                           <Badge tone={status.tone}>{status.label}</Badge>
-                          {requestOf.has(student.id) && <Badge tone="accent">{awaitsApproval(student.id) ? 'Waiting for approval' : 'Requested'}</Badge>}
+                          {requestOf.has(student.id) && <Badge tone="accent">{awaitsApproval(student.id) ? 'In To approve' : 'In To print'}</Badge>}
                         </span>
                       </td>
                       {admin && <td style={S.tdActions}>
