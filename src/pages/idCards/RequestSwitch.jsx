@@ -13,7 +13,7 @@ export async function saveSwitch(open, { setBusy, setFailed }) {
   finally { setBusy(false); }
 }
 
-// Whether class advisers can send new requests. Everyone on the Requests tab sees the state;
+// Whether class advisers can send new requests. Everyone on the Temporary pass tabs sees the state;
 // administrators change it. Waiting requests can be handled either way.
 export default function RequestSwitch({ me, settings, loading, error }) {
   const [busy, setBusy] = useState(false);

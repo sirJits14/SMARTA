@@ -2,13 +2,23 @@ import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-const fixture = vi.hoisted(() => ({ settings: null, subscribed: [], approved: [] }));
+const fixture = vi.hoisted(() => ({ settings: null, subscribed: [], approved: [], lists: {}, listCalls: [], reload: null }));
 vi.mock('../firebase.js', () => ({ db: {}, functions: {} }));
 vi.mock('../data/tempPasses.js', () => ({
   issueTempPasses: vi.fn(), revokeTempPass: vi.fn(), listTempPassRequests: vi.fn(() => new Promise(() => {})),
   fulfilTempPassRequests: vi.fn(), markTempPassRequestsPrinted: vi.fn(), declineTempPassRequest: vi.fn(), approveTempPassRequests: vi.fn(),
 }));
 vi.mock('../data/qrReprints.js', () => ({ listQrReprintRequests: vi.fn(() => new Promise(() => {})), approveQrReprint: vi.fn(), declineQrReprint: vi.fn() }));
+// Effects do not run in a server render, so the waiting lists come from the fixture. Only the waiting
+// ('pending') lists have rows; a tab's own list (for example the approved reprints) stays empty.
+vi.mock('./idCards/useRequestList.js', () => ({
+  useRequestList: (load, status, enabled = true) => {
+    fixture.listCalls.push({ load, status, enabled });
+    const kind = load === listTempPassRequests ? 'passes' : load === listQrReprintRequests ? 'qr' : null;
+    const given = enabled && status === 'pending' ? fixture.lists[kind] : null;
+    return { status, requests: [], truncated: false, loading: false, error: null, reload: () => fixture.reload(kind), ...given };
+  },
+}));
 vi.mock('../data/photos.js', () => ({ getStudentPhoto: vi.fn(), photoDataUrl: vi.fn() }));
 vi.mock('../data/idCards.js', () => ({ markIdCardsPrinted: vi.fn(), addToIdCardBatch: vi.fn(), removeFromIdCardBatch: vi.fn(), clearIdCardBatch: vi.fn(), markBatchPrinted: vi.fn(), addApprovedToBatch: vi.fn(), dismissApproved: vi.fn() }));
 vi.mock('../hooks/useCollection.js', () => ({
@@ -20,6 +30,8 @@ vi.mock('../hooks/useCollection.js', () => ({
 }));
 
 import IDCardsPage from './IDCardsPage.jsx';
+import { listTempPassRequests } from '../data/tempPasses.js';
+import { listQrReprintRequests } from '../data/qrReprints.js';
 
 const h = React.createElement;
 const page = (me) => renderToStaticMarkup(h(IDCardsPage, { me, schoolYear: '2026-2027' }));
@@ -27,13 +39,26 @@ const tabs = (html) => [...html.matchAll(/role="tab"[^>]*>([^<]*)</g)].map((m) =
 const selected = (html) => html.match(/role="tab"[^>]*aria-selected="true"[^>]*>([^<]*)</)?.[1];
 const glc = { role: 'glc', gradeLevel: 8 };
 let saved = '';
+let stored = [];
+const passRow = (id, over = {}) => ({ id, studentId: `s${id}`, displayName: `Learner ${id}`, lrn: `10000000000${id}`, gradeLevel: 8,
+  sectionName: 'Rizal', reason: 'lost', note: '', requestedByName: 'Ava Adviser', hasPhoto: true, blocker: null, ...over });
+// One the adviser prints (To approve) and two the office prints: one says so, one has no method.
+const mixedPasses = () => [passRow('1', { method: 'self' }), passRow('2', { method: 'office' }), passRow('3')];
+const qrRows = (n) => Array.from({ length: n }, (_, i) => passRow(`q${i}`, { inBatch: false }));
+// The number beside a card type in the switch ('' when it shows none).
+const groupTotal = (html, label) => html.match(new RegExp(`>${label}(?:<span class="sims-segment-count"><span class="sims-sr-only"> \\(</span>([^<]*)<span[^>]*>\\)</span></span>)?</button>`))?.[1] ?? '';
+const pendingCalls = (load) => fixture.listCalls.filter((c) => c.load === load && c.status === 'pending').map((c) => c.enabled);
 
 beforeEach(() => {
   fixture.settings = { principalName: 'Paul O. Orong', principalTitle: 'Secondary Principal IV' };
   fixture.subscribed = [];
   fixture.approved = [];
+  fixture.lists = {};
+  fixture.listCalls = [];
+  fixture.reload = vi.fn();
   saved = '';
-  vi.stubGlobal('localStorage', { getItem: () => saved, setItem: () => {} });
+  stored = [];
+  vi.stubGlobal('localStorage', { getItem: () => saved, setItem: (key, value) => stored.push([key, value]) });
 });
 afterEach(() => vi.unstubAllGlobals());
 
@@ -86,5 +111,75 @@ describe('ID Cards page', () => {
     expect(tabs(html)).toEqual([]);
     expect(html).toContain('ID cards and temporary passes are handled by administrators, grade level coordinators and logistic operators.');
     expect(fixture.subscribed).toEqual([['query', 'id_card_approved|none']]);
+  });
+});
+
+describe('ID Cards waiting counts', () => {
+  it('splits the waiting passes between To approve and To print', () => {
+    fixture.lists.passes = { requests: mixedPasses() };
+    const html = page({ role: 'admin' });
+    expect(tabs(html)).toEqual(['To approve · 1', 'To print · 2', 'Print by section', 'Request history']);
+    expect(groupTotal(html, 'Temporary pass')).toBe('3');
+  });
+  it('counts the reprint requests and totals both card types for an administrator', () => {
+    saved = 'qr-requests';
+    fixture.approved = [{ id: 'a' }, { id: 'b' }];
+    fixture.lists = { passes: { requests: mixedPasses() }, qr: { requests: qrRows(4) } };
+    const html = page({ role: 'admin' });
+    expect(tabs(html).slice(0, 2)).toEqual(['Reprint requests · 4', 'New learners · 2']);
+    expect(groupTotal(html, 'Official QR ID')).toBe('6');
+    expect(groupTotal(html, 'Temporary pass')).toBe('3');
+  });
+  it('marks a list cut at 200 with a plus, on its tab and in the total', () => {
+    saved = 'qr-batch';
+    fixture.lists = { passes: { requests: mixedPasses(), truncated: true }, qr: { requests: qrRows(200), truncated: true } };
+    const html = page({ role: 'admin' });
+    expect(tabs(html)[0]).toBe('Reprint requests · 200+');
+    expect(groupTotal(html, 'Official QR ID')).toBe('200+');
+    expect(groupTotal(html, 'Temporary pass')).toBe('3+');
+    saved = 'pass-history';
+    expect(tabs(page({ role: 'admin' })).slice(0, 2)).toEqual(['To approve · 1+', 'To print · 2+']);
+  });
+  it('shows no count for a list that failed to load', () => {
+    const error = new Error('offline');
+    saved = 'qr-batch';
+    fixture.approved = [{ id: 'a' }];
+    fixture.lists = { passes: { requests: mixedPasses(), error }, qr: { requests: qrRows(4), error } };
+    const html = page({ role: 'admin' });
+    expect(tabs(html).slice(0, 2)).toEqual(['Reprint requests', 'New learners · 1']);
+    expect(groupTotal(html, 'Official QR ID')).toBe('1');
+    expect(groupTotal(html, 'Temporary pass')).toBe('');
+    saved = 'pass-history';
+    expect(tabs(page({ role: 'admin' })).slice(0, 2)).toEqual(['To approve', 'To print']);
+  });
+  it.each([[glc, false], [{ role: 'logistic' }, false], [{ role: 'admin' }, true]])(
+    'asks for the waiting reprint requests for %o: %s', (me, enabled) => {
+      page(me);
+      expect(pendingCalls(listQrReprintRequests)).toEqual([enabled]);
+      expect(pendingCalls(listTempPassRequests)).toEqual([true]);
+    });
+});
+
+// No DOM here: the page's element tree is taken from a server render and the switch's handlers are called.
+describe('ID Cards card type switch', () => {
+  const switchButtons = (me) => {
+    let tree;
+    const Probe = () => { tree = IDCardsPage({ me, schoolYear: '2026-2027' }); return tree; };
+    renderToStaticMarkup(h(Probe));
+    const find = (node) => Array.isArray(node) ? node.flatMap(find)
+      : !React.isValidElement(node) ? []
+      : node.props['aria-label'] === 'Card type' ? React.Children.toArray(node.props.children)
+      : find(node.props.children);
+    return find(tree);
+  };
+  it('stays on the open tab when its own card type is clicked, and opens the other at its first tab', () => {
+    saved = 'pass-history';
+    const [official, pass] = switchButtons({ role: 'admin' });
+    pass.props.onClick();
+    expect(stored).toEqual([]);
+    expect(fixture.reload).not.toHaveBeenCalled();
+    official.props.onClick();
+    expect(stored).toEqual([['sims.idCards.tab', 'qr-requests']]);
+    expect(fixture.reload.mock.calls).toEqual([['qr']]);
   });
 });

@@ -115,7 +115,7 @@ export default function IDCardsPage({ me, schoolYear }) {
             const total = groupCount(g, counts);
             const text = countText(total.count, total.truncated);
             return (
-              <button key={g.key} type="button" className="sims-segment" aria-pressed={g.key === group.key} onClick={() => setTab(g.tabs[0].key)}>
+              <button key={g.key} type="button" className="sims-segment" aria-pressed={g.key === group.key} onClick={() => { if (g.key !== group.key) setTab(g.tabs[0].key); }}>
                 {g.label}{text && <SegmentCount count={text} />}
               </button>
             );
